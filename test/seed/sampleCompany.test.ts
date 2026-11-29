@@ -1,5 +1,6 @@
 // The sample company's data pins (docs/design.md section 9, build plan A5).
 import { describe, expect, it } from 'vitest';
+import { DAILY_TOKEN_CAP, EVAL_RUN_TOKENS, SAMPLE_CHECK_TOKENS, SAMPLE_PAIRS } from '../../src/ai/budget';
 import { checkPlan, computeScore, requirements } from '../../src/engine';
 import {
   EVIDENCE_PAGES, ids, OFFICE_MOVES_SENTENCE, toStorageFormat,
@@ -86,10 +87,12 @@ describe('the sample company data', () => {
     expect(new Set(pairs.map((p) => `${p.reqId}|${p.title}`)).size).toBe(96);
   });
 
-  it('[design 9] the token estimate is at most 90,000', () => {
+  it('[design 9] a full sample check is at most 112,500 tokens and leaves room for two eval runs', () => {
     const pairs = confirmedPages.reduce((n, p) => n + p.reqIds.length, 0);
-    // 650 input tokens and 120 output tokens per pair (design section 9).
-    expect(pairs * (650 + 120)).toBeLessThanOrEqual(90_000);
+    expect(pairs).toBe(SAMPLE_PAIRS);
+    // test/ai/budget.test.ts recomputes 112,500 from these page texts, pair by pair.
+    expect(SAMPLE_CHECK_TOKENS).toBeLessThanOrEqual(112_500);
+    expect(SAMPLE_CHECK_TOKENS + 2 * EVAL_RUN_TOKENS).toBeLessThanOrEqual(DAILY_TOKEN_CAP);
   });
 
   it('[ours] ids expands single numbers and ranges into canonical requirement IDs', () => {

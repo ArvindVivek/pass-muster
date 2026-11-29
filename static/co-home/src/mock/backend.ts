@@ -12,6 +12,7 @@ import {
 import { closeoutDates, daysBetween } from '@engine/dates';
 import { rowCost } from '@engine/score';
 import { reqIdByNumber } from '@engine/table';
+import { DAILY_TOKEN_CAP, EVAL_LIMIT_TEXT, EVAL_RUNS_PER_DAY, SAMPLE_CHECK_TOKENS } from '../../../../src/ai/budget';
 import { SAMPLE_PROJECT, SAMPLE_SPECIAL, sampleEngineState } from '../../../../src/seed/sampleCompany';
 import ruleTests from '../../../../src/generated/rule-tests.json';
 
@@ -68,7 +69,7 @@ interface Db {
   confirmed: Map<ReqId, { by: string; at: string; note: string | null }>;
   notes: Map<ReqId, string>;
   recheckRound: number; lastAssessment: AssessmentRow | null;
-  jobs: Map<string, Job>; nextId: number; evalRanOn: string | null;
+  jobs: Map<string, Job>; nextId: number; evalRanOn: string | null; evalRuns: number;
 }
 
 function seededDb(): Partial<Db> {
@@ -94,7 +95,7 @@ function emptyDb(): Db {
     projectKey: null, aiOn: params.get('ai') !== 'off', seed: 'none',
     engine: { statuses: {}, planItems: [] }, conditionalDate: null,
     evidence: new Map(), verdicts: new Map(), checked: false, confirmed: new Map(), notes: new Map(),
-    recheckRound: 0, lastAssessment: null, jobs: new Map(), nextId: 1, evalRanOn: null,
+    recheckRound: 0, lastAssessment: null, jobs: new Map(), nextId: 1, evalRanOn: null, evalRuns: 0,
   };
 }
 
@@ -199,7 +200,7 @@ function mathView(): MathView {
       { name: 'keyword', accuracy: 0.68, offTopicCalledOnTopic: 6, n: 40 },
       { name: 'closeout', accuracy: 0.9, offTopicCalledOnTopic: 0, n: 40 },
     ],
-    canRerun: db.evalRanOn === null,
+    canRerun: db.evalRuns < EVAL_RUNS_PER_DAY,
   };
 }
 
@@ -220,7 +221,7 @@ function finishJob(job: Job): void {
   if (job.kind === 'evidence') db.checked = true;
   if (job.kind === 'seed') db = { ...db, ...seededDb(), aiOn: db.aiOn, checked: false };
   if (job.kind === 'remove') db = { ...emptyDb(), aiOn: db.aiOn, jobs: db.jobs, nextId: db.nextId };
-  if (job.kind === 'eval') db.evalRanOn = `${today}T${new Date().toISOString().slice(11)}`;
+  if (job.kind === 'eval') { db.evalRanOn = `${today}T${new Date().toISOString().slice(11)}`; db.evalRuns += 1; }
 }
 
 function setStatus(reqId: ReqId, status: Status, partial: ResolverCalls['setStatus']['payload']['partial'], note?: string): void {
@@ -286,7 +287,7 @@ const handlers: { [N in ResolverName]: Handler<N> } = {
   },
   getMath: () => mathView(),
   startEval: () => {
-    if (db.evalRanOn !== null) throw fail('CONFLICT', 'You can run this once a day per site.');
+    if (db.evalRuns >= EVAL_RUNS_PER_DAY) throw fail('CONFLICT', EVAL_LIMIT_TEXT);
     return newJob('eval', 40);
   },
   getSetup: () => setupView(),
@@ -312,11 +313,6 @@ export async function mockTransport(name: string, payload: unknown): Promise<unk
   }
 }
 
-// Why 74,000: one full sample check, 96 pairs at about 770 tokens each (design.md section 9).
-const SAMPLE_CHECK_TOKENS = 74_000;
-// Why 150,000: the kit's default LLM_DAILY_TOKENS_PER_INSTALL (design.md section 12).
-const DAILY_TOKEN_LIMIT = 150_000;
-
 /**
  * The two resolvers the kit adds with registerKitResolvers (kit contract C14). The kit UI calls
  * them through @forge/bridge and reads bare values, with no ApiResult envelope:
@@ -334,7 +330,8 @@ export async function mockKitCall(name: string, payload: unknown): Promise<unkno
   if (name === 'kit.limits') {
     const midnight = new Date(`${today}T00:00:00.000Z`);
     midnight.setUTCDate(midnight.getUTCDate() + 1);
-    return { aiOn: db.aiOn, usedTokens: db.checked ? SAMPLE_CHECK_TOKENS : 0, dailyLimit: DAILY_TOKEN_LIMIT, resetsAt: midnight.toISOString() };
+    // The same numbers the real kit shows after one full sample check (src/ai/budget.ts).
+    return { aiOn: db.aiOn, usedTokens: db.checked ? SAMPLE_CHECK_TOKENS : 0, dailyLimit: DAILY_TOKEN_CAP, resetsAt: midnight.toISOString() };
   }
   throw new Error(`mock bridge has no kit resolver named ${name}`);
 }

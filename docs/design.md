@@ -78,7 +78,7 @@ This tab has its own layout. It is not Day Zero's "Check quality" design: rule t
    - Rows: "A link exists, so it counts", "Keyword match" and "Closeout".
    - Columns: "Off topic called On topic" (the headline, first column) and "Accuracy".
    - Under the table: the label hash, the prompt hash, the model, the run date, and the note "40 written test pairs, labeled before the prompt was tuned. Real evidence is screenshots, exports and settings."
-   - A **Run again** button, gated by `canRerun`. When it is blocked: "You can run this once a day per site."
+   - A **Run again** button, gated by `canRerun`. When it is blocked: "You can run this twice a day per site." (`EVAL_LIMIT_TEXT` in `src/ai/budget.ts`.)
 3. The kit's cost line. Nothing else.
 
 ### Setup tab
@@ -846,9 +846,10 @@ The third weak item is MP.L2-3.8.9 "Protect backups" (1 point): Met, with **no l
 - **No Confluence:** the same 20 texts become Jira work items in SECFIX with the label `evidence`, `kind: 'jira_issue'`. The draft one has summary "DRAFT Security training policy". Setup says "This site has no Confluence, so sample evidence is in Jira work items."
 - **Loading twice** creates nothing new: the kit `ensure*` functions are keyed by external key, and SQL rows are upserted by natural key.
 - **Remove** deletes only seeded objects and `seed_tag` rows.
-- **Token estimate** (a test pins it at 90,000 or fewer):
-  - 96 AI pairs, at about 650 input tokens and 120 output tokens each: about 74,000 tokens. That is about 60 s with 4 calls in parallel.
-  - It stays under the 150,000-token daily cap, with room for one eval run (40 pairs, about 31,000 tokens).
+- **Token estimate** (`src/ai/budget.ts`; `test/ai/budget.test.ts` recomputes it pair by pair):
+  - Measured on Nov 28 through the kit's Claude adapter: about 1,055 tokens per short paper-test pair (969 input, 85 output). A pair costs the kit's text estimate (characters / 3.5), plus about 320 tokens for the answer schema the adapter sends, plus 85 output tokens.
+  - The 96 sample pairs have longer pages, so they average about 1,170 tokens: 112,500 in all. At about 1.7 s a call with 4 in parallel, that is under a minute.
+  - It fits under the 220,000-token daily cap with two eval runs (40 pairs, 42,700 tokens each). See section 12.
 
 ---
 
@@ -901,12 +902,12 @@ The third weak item is MP.L2-3.8.9 "Protect backups" (1 point): Met, with **no l
 
 | Guard | Value | Why |
 | --- | --- | --- |
-| `LLM_DAILY_TOKENS_PER_INSTALL` | 150,000 | One full sample check (about 74,000) plus one eval run (about 31,000) plus re-checks of edited pages fit in a day |
+| `LLM_DAILY_TOKENS_PER_INSTALL` | 220,000 (`DAILY_TOKEN_CAP` in `src/ai/budget.ts`; the owner sets the Forge variable, because the kit default is 150,000) | One full sample check (112,500) plus the two eval runs the kit allows (85,400) plus room held for 4 running calls (5,000) is 202,900. The other 17,100 re-checks about 14 edited pages. Measured, not guessed: see section 9. The default of 150,000 would stop the first eval run partway after a sample check |
 | `LLM_MONTHLY_USD_GLOBAL` | 40 | Portfolio guard from the kit |
 | Claude Console workspace limit | Set by the owner ($100 in December) | The only hard stop on spend |
 | `MAX_PAIRS_PER_RUN` | 120 | 110 requirements plus a few extra links. Bounds one press |
 | Cache by `input_hash` | Pressing again costs 0 | Judges will press twice |
-| `canRerun` on the eval | Once per site per day | Stops a judge loop on the eval |
+| `canRerun` on the eval | Twice per site per day (the kit rc1 rule; the token cap holds both runs) | Stops a judge loop on the eval |
 | Fast tier only | `claude-haiku-5-5`, `effort: low` | The paper test decides whether that is enough. Moving to the smart tier is one constant, and it needs a new eval run |
 | No scheduled or looping AI | None | Every call starts from a person's press |
 
@@ -947,7 +948,7 @@ Rules that keep them apart (build agents must keep these):
 - `ANTHROPIC_API_KEY`.
 - `LLM_MODEL_FAST`: default `claude-haiku-5-5`.
 - `LLM_MODEL_SMART`: default `claude-sonnet-5-5`.
-- `LLM_DAILY_TOKENS_PER_INSTALL`: default 150000.
+- `LLM_DAILY_TOKENS_PER_INSTALL`: the kit default is 150000; Closeout sets 220000 (section 12).
 - `LLM_MONTHLY_USD_GLOBAL`: default 40.
 
 Closeout adds none.

@@ -118,7 +118,7 @@ describe('[ours] Check the math tab', () => {
   it('[ours] disables Run again and explains why when canRerun is false', async () => {
     setTransport(async () => ok(makeView({ canRerun: false })));
     render(<MathTab go={() => undefined} />);
-    expect(await screen.findByText('You can run this once a day per site.')).toBeTruthy();
+    expect(await screen.findByText('You can run this twice a day per site.')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Run again' }) as HTMLButtonElement).disabled).toBe(true);
   });
 

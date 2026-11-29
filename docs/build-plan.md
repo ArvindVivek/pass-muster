@@ -318,7 +318,7 @@ Each package lists: **goal**, **files** (owned), **inputs and contracts**, **tie
   - the engine on the seeded state gives 84 with 3 reasons;
   - the weak points are 9 with AI and 6 without;
   - 96 AI pairs;
-  - the token estimate (`pairs × (650 + 120)`) is at most 90,000;
+  - a full sample check is at most 112,500 tokens and leaves room for two eval runs under the daily cap (`src/ai/budget.ts`; `test/ai/budget.test.ts` recomputes it pair by pair from the page texts);
   - every evidence text is 120 to 250 words;
   - every gap has a plan item with an owner placeholder and a due date.
 - **The job test** (with fakes): running twice makes no duplicates, and remove deletes only seed-tagged rows.
@@ -513,7 +513,7 @@ There are no end-to-end browser tests: Custom UI runs inside Jira's iframe and n
 - **When it runs:**
   - Once on the dev site after W4.
   - Once on a fresh site in FT run 2 on Dec 13. This number goes in the video and the submission.
-  - Judges can run it once a day.
+  - Judges can run it twice a day (the kit's `canRerun`).
 - **Honesty rules:**
   - The page shows what we got, including a miss.
   - The prompt is never tuned on the 40-set; the paper test is the only tuning input.
@@ -622,7 +622,7 @@ Fill in the Devpost fields from [submission-form.md](submission-form.md) on Dec 
 | R7 | KG3: the model cannot separate Partly | Medium | Cut Partly. If 2 classes fail, ship the code flags only |
 | R8 | "It is a calculator" | Medium | 94-but-still-No, the plan reasons and `what_if` are all on screen before 2:10 |
 | R9 | The kit is not ready on Dec 5 | Medium | The engine, skill and eval do not need it. Report to Main on Dec 4. If it is late by more than 2 days, cut from the top of section 10 |
-| R10 | The first evidence run hits the token cap | Low | Pinned under 90,000 by test, against a 150,000 cap. The cache makes a second press free |
+| R10 | The first evidence run hits the token cap | Low | A full sample check is 112,500 tokens, recomputed by test from the measured rate, against a 220,000 cap that also holds two eval runs. If the owner forgets to set `LLM_DAILY_TOKENS_PER_INSTALL`, the kit default of 150,000 still holds the sample check but stops the eval partway. The cache makes a second press free |
 | R11 | Evidence text sent to an outside AI | Certain (by design) | Button-driven, disclosed in Setup, off by a switch |
 | R12 | Sibling discount beside Day Zero | Medium | Different opener, surface, proof page, accent and closing beat (design.md section 13) |
 | R13 | No proven Jira buyer; no Government Cloud | Certain | Stated in "What we cannot claim" in research.md and the submission |
@@ -644,7 +644,7 @@ Fill in the Devpost fields from [submission-form.md](submission-form.md) on Dec 
 | U4 | Register the app (writes the app id into `manifest.yml`), and register each spike app in `spikes/` | `forge register` in the repo and in each spike folder | Dec 1 (Closeout and `spikes/mcp-hello`), Dec 2 to 4 (the other spikes) |
 | U5 | Provision the demo dev site and deploy | `forge site provision`. It gives an enterprise demo site with Jira, Confluence, Jira Service Management and Rovo; plain free developer sites often lack Rovo, which Q3, C3 and the Rovo agent need. Only one demo site is active per account at a time (the CLI shows the active one instead of making another), so the four apps share it. If the pool is full, retry later; a plain developer site is the fallback for everything except Rovo and MCP. Then `forge deploy -e development` | Dec 1 |
 | U6 | Install on the demo site | `forge install --demo-site --product jira -e development`, then the same with `--product confluence` (check the flags with `forge install --help` on the day; `--demo-site` cannot be combined with `--site`) | Dec 1 |
-| U7 | Claude key | In the Claude Console, create the workspace `codegeist-2026` with a spend limit ($100 for December). Put the key in `/Users/arvind/Documents/Hackathons/Codegeist 2026/.secrets.env` as `ANTHROPIC_API_KEY=...` (never committed). Then `forge variables set --encrypt ANTHROPIC_API_KEY <key> -e development`, and the same with `-e production` | Dec 2 (paper test and site) |
+| U7 | Claude key | In the Claude Console, create the workspace `codegeist-2026` with a spend limit ($100 for December). Put the key in `/Users/arvind/Documents/Hackathons/Codegeist 2026/.secrets.env` as `ANTHROPIC_API_KEY=...` (never committed). Then `forge variables set --encrypt ANTHROPIC_API_KEY <key> -e development`, and the same with `-e production`. Also `forge variables set LLM_DAILY_TOKENS_PER_INSTALL 220000` in both environments: the kit default of 150,000 is too small for a sample check plus the eval (design.md section 12, `src/ai/budget.ts`) | Dec 2 (paper test and site) |
 | U8 | Fresh test sites, two per run | Two brand-new developer sites per run, one with Jira only and one with Jira and Confluence. Four in all: two for run 1, two more for run 2. If a fresh site has no Rovo, the Rovo and MCP steps are recorded as "site has no Rovo" and run on the demo site after a clean uninstall and reinstall (judges' sites have Rovo) | Dec 10 (run 1), Dec 13 (run 2) |
 | U9 | Production deploy and the install link | `forge deploy -e production`, then `forge install --site <fresh-site>.atlassian.net --product jira -e production`. Make the distribution link in the developer console (Distribution, then sharing on) | Dec 10, redeployed Dec 13 |
 | U10 | Turn on outside MCP on each test site | Atlassian Administration, then Apps, then Sites, then the site, then Connected apps, then Closeout, then App details, then turn on the MCP tools | Dec 1 (Q3), Dec 10, Dec 13 |

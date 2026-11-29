@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Button from '@atlaskit/button/new';
 import type { MathView } from '@contracts';
 import { invoke, LOAD_FAILED } from '../lib/api';
+import { EVAL_LIMIT_TEXT } from '../../../../src/ai/budget';
 import { ErrorState, JobProgress, LoadingState } from '@kit/ui';
 import { EvalTable } from '../components/EvalTable';
 import { RuleTestTable } from '../components/RuleTestTable';
@@ -77,7 +78,7 @@ export function MathTab(_props: TabProps) {
           ) : (
             <>
               <Button appearance="primary" isDisabled={!view.canRerun} onClick={() => void run()}>Run again</Button>
-              {!view.canRerun ? <span style={{ color: color.subtle, fontSize: 14 }}>You can run this once a day per site.</span> : null}
+              {!view.canRerun ? <span style={{ color: color.subtle, fontSize: 14 }}>{EVAL_LIMIT_TEXT}</span> : null}
             </>
           )}
           {runError ? <span role="alert" style={{ color: color.danger, fontSize: 14 }}>{runError}</span> : null}
