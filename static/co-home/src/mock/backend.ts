@@ -2,7 +2,8 @@
 // and shapes as the real one (src/contracts.ts), computed by the real engine over the seeded
 // sample company, so every number on a mock screenshot is the number the app will show.
 // It is a stand-in for src/services/*, which need a site. Start states for screenshots come
-// from the URL: ?state=seeded (default), ?state=empty, ?state=unassessed, ?ai=off, ?today=YYYY-MM-DD.
+// from the URL: ?state=seeded (default), ?state=empty, ?state=unassessed, ?ai=off, ?today=YYYY-MM-DD,
+// ?fail=<call>[,<call>] (those calls answer INTERNAL, for the error states).
 import type {
   AssessmentRow, BoardView, JobView, MathView, PlanView, ReqRow, ResolverCalls, ResolverName, RowFlag, SetupView, WeakItem,
 } from '@contracts';
@@ -60,6 +61,7 @@ const MCP_URL = 'https://pass-muster.example.atlassian-dev.net/mcp';
 const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
 const start = params.get('state') ?? 'seeded';
 const today = params.get('today') ?? '2026-12-09';
+const failing = new Set((params.get('fail') ?? '').split(',').filter(Boolean));
 const SAMPLE_OWNER = 'Dana Ortiz';
 
 interface Db {
@@ -304,6 +306,8 @@ export async function mockTransport(name: string, payload: unknown): Promise<unk
   await new Promise((r) => setTimeout(r, LATENCY_MS));
   const h = (handlers as Record<string, ((p: unknown) => unknown) | undefined>)[name];
   if (!h) return fail('NOT_FOUND', 'That call does not exist.');
+  // ?fail=getBoard,getPlan makes those calls fail, so the error states can be captured.
+  if (failing.has(name)) return { ok: false, error: { code: 'INTERNAL', message: 'Something went wrong. Try again in a moment.' } };
   try {
     return { ok: true, data: h(payload) };
   } catch (err) {
