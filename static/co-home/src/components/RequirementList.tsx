@@ -638,6 +638,14 @@ const LIST_CSS = `
     padding: 10px 12px;
   }
 }
+/* A phone has no room for the ID beside a 248 px status box (the box covered the ID), so the row stacks. */
+@media (max-width: 559px) {
+  .co-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "id" "name" "meta" "status";
+  }
+  .co-row-status { margin-top: 2px; }
+}
 .co-group-head:hover { background: ${token('color.background.neutral.hovered')} !important; }
 .co-status-btn:hover { background: ${token('color.background.input.hovered')} !important; }
 .co-menu-item:hover, .co-menu-item:focus-visible { background: ${token('color.background.neutral.subtle.hovered')} !important; outline: none; }

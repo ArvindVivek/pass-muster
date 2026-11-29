@@ -10,7 +10,7 @@ import { token } from '@atlaskit/tokens';
 import { requirements, type Finding, type FindingCode, type PlanCheck } from '@engine';
 import { color, space } from '../theme';
 import { Chip, PopupChip } from './RequirementList';
-import { cardStyle, cardTitleStyle } from './ScoreHero';
+import { cardStyle, cardTitleStyle, minusSigns } from './ScoreHero';
 
 /** Which reasons to point at after a change. `id` changes with every change, so the highlight starts again. */
 export interface FreshReasons { codes: FindingCode[]; entered: FindingCode[]; id: number }
@@ -68,11 +68,16 @@ function oursText(code: FindingCode): string {
   return 'This check is Pass Muster\'s own, not the regulation\'s. A plan item with no owner or no due date is not yet a plan, so we do not count it.';
 }
 
+/** What a fix plan is, in one line, right under the question that first uses the term. */
+export const FIX_PLAN_TEXT = 'A fix plan is a dated list of small gaps you commit to close later.';
+
 // Why 240: a reason that lists every open gap by name would push the cards far down the page.
 const LONG_TEXT = 240;
 
-function ReasonText({ text }: { text: string }) {
+function ReasonText({ text: raw }: { text: string }) {
   const [all, setAll] = useState(false);
+  // The engine writes "-203"; the page shows a real minus sign, like the score card.
+  const text = minusSigns(raw);
   if (text.length <= LONG_TEXT) return <span>{text}</span>;
   const cut = text.slice(0, LONG_TEXT);
   const short = `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 1))} …`;
@@ -144,6 +149,7 @@ export function PlanVerdict({ plan, gapCount, fresh }: PlanVerdictProps) {
     <section aria-labelledby="co-plan-title" style={cardStyle}>
       <style>{PLAN_CSS}</style>
       <h2 id="co-plan-title" style={cardTitleStyle}>Can these gaps wait on a fix plan?</h2>
+      <p style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: color.subtle }}>{FIX_PLAN_TEXT}</p>
       <p
         data-testid="plan-answer"
         style={{ display: 'flex', alignItems: 'center', gap: space.s150, margin: `${space.s100} 0 0`, color: tone }}

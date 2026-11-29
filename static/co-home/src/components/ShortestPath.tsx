@@ -8,6 +8,8 @@ import { cardStyle, cardTitleStyle } from './ScoreHero';
 
 // Why 5: the card sits beside the score; five lines fit without making the row taller than the reasons.
 export const MAX_SHOWN = 5;
+/** The card answers "what now?", so its title says that. "Shortest path" stays the engine's name for the math. */
+export const PATH_TITLE = 'What to do next';
 
 /** The card's one sentence. Every case reads as plain words, with no bare zeros. */
 export function pathSentence(path: PathResult): string {
@@ -38,27 +40,35 @@ export function ShortestPath({ path, rows, gapCount }: ShortestPathProps) {
 
   return (
     <section aria-labelledby="co-path-title" style={cardStyle}>
-      <h2 id="co-path-title" style={cardTitleStyle}>Shortest path</h2>
+      <h2 id="co-path-title" style={cardTitleStyle}>{PATH_TITLE}</h2>
       <p style={{ margin: `${space.s100} 0 0`, fontSize: 14, lineHeight: '20px', color: color.text }}>{pathSentence(path)}</p>
       {shown.length > 0 ? (
-        <ol style={{ listStyle: 'none', margin: `${space.s150} 0 0`, padding: 0 }}>
+        // One grid for the whole list, so the "Must close" labels and the points line up in columns.
+        <ol style={{ listStyle: 'none', margin: `${space.s150} 0 0`, padding: 0, display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr) auto auto', columnGap: space.s150 }}>
           {shown.map((s, i) => (
             <li
               key={s.reqId}
               style={{
-                display: 'grid', gridTemplateColumns: 'minmax(84px, auto) minmax(0, 1fr) auto', columnGap: space.s150, alignItems: 'baseline',
+                display: 'grid', gridTemplateColumns: 'subgrid', gridColumn: '1 / -1', alignItems: 'baseline',
                 padding: `${space.s100} 0`, fontSize: 14, lineHeight: '20px',
                 ...(i > 0 ? { borderTop: `1px solid ${color.border}` } : {}),
               }}
             >
-              {s.jiraKey
-                ? <JiraKeyLink jiraKey={s.jiraKey} />
-                : <span style={{ fontFamily: MONO, fontSize: 13, color: color.subtle, whiteSpace: 'nowrap' }}>{s.reqId}</span>}
-              <span style={{ minWidth: 0 }}>
-                <span>{names.get(s.reqId) ?? s.reqId}</span>
-                {path.mustClose.includes(s.reqId) ? <span style={{ marginLeft: space.s100 }}><Chip tone="outline">Must close</Chip></span> : null}
-              </span>
-              <span style={{ color: color.subtle, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{pointsText(s.points)}</span>
+              {s.jiraKey ? (
+                <>
+                  <JiraKeyLink jiraKey={s.jiraKey} />
+                  <span style={{ minWidth: 0 }}>{names.get(s.reqId) ?? s.reqId}</span>
+                </>
+              ) : (
+                // No Jira work item yet. A requirement ID is wider than a work item key and left the
+                // name a sliver, so the name takes both columns and the ID sits under it.
+                <span data-testid="co-path-unlinked" style={{ gridColumn: '1 / 3', minWidth: 0 }}>
+                  {names.get(s.reqId) ?? s.reqId}
+                  <span style={{ display: 'block', fontFamily: MONO, fontSize: 12, lineHeight: '16px', color: color.subtle }}>{s.reqId}</span>
+                </span>
+              )}
+              <span>{path.mustClose.includes(s.reqId) ? <Chip tone="outline">Must close</Chip> : null}</span>
+              <span style={{ color: color.subtle, whiteSpace: 'nowrap', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{pointsText(s.points)}</span>
             </li>
           ))}
         </ol>
