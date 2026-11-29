@@ -18,7 +18,7 @@ export function JudgeGuide() {
         {STEPS.map((s) => <li key={s}>{s}</li>)}
       </ol>
       <p style={{ margin: `${space.s150} 0 0`, fontSize: 14, lineHeight: '20px', color: color.subtle }}>
-        Optional: connect an MCP client using the steps below. An admin must turn on outside access first.
+        Optional: connect an outside AI tool with the steps in the next card. An admin must turn on outside access first.
       </p>
     </div>
   );

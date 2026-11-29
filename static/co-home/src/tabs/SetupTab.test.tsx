@@ -8,11 +8,11 @@ vi.hoisted(() => {
     addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
 });
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { SetupView } from '@contracts';
 import { Glossary, GLOSSARY_KEY } from '../components/Glossary';
 import { setTransport } from '../lib/api';
-import { AI_TEXT, ADMIN_ONLY, SetupTab } from './SetupTab';
+import { AI_TEXT, ADMIN_ONLY, OUTSIDE_TEXT, SetupTab } from './SetupTab';
 
 const base: SetupView = {
   projectKey: 'SECFIX', projects: [{ key: 'SECFIX', name: 'Security fixes' }, { key: 'OPS', name: 'Shop operations' }],
@@ -58,6 +58,50 @@ describe('SetupTab', () => {
     render(<SetupTab go={() => {}} />);
     expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy();
   });
+
+  it('[ours] Save sits in the Settings card with what it saves, and its message shows beside it', async () => {
+    const saved: unknown[] = [];
+    setTransport(async (name, payload) => {
+      if (name === 'getSetup') return { ok: true, data: base };
+      if (name === 'saveSettings') { saved.push(payload); return { ok: true, data: { ...base, aiOn: false } }; }
+      return { ok: false, error: { code: 'INTERNAL', message: 'no' } };
+    });
+    render(<SetupTab go={() => {}} />);
+    const settings = await screen.findByRole('region', { name: 'Settings' });
+    expect(within(settings).getByLabelText('Jira project')).toBeTruthy();
+    expect((within(settings).getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(settings).getByRole('switch'));
+    fireEvent.click(within(settings).getByRole('button', { name: 'Save' }));
+    expect(await within(settings).findByText('Saved.')).toBeTruthy();
+    expect(saved).toEqual([{ projectKey: 'SECFIX', aiOn: false }]);
+    expect(within(settings).getByText('AI evidence check: Off')).toBeTruthy();
+  });
+
+  it('[ours] a sample company problem shows in the Sample company card, not beside Save', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    setTransport(async (name) => (name === 'getSetup'
+      ? { ok: true, data: { ...base, seed: 'none' } }
+      : { ok: false, error: { code: 'CONFLICT', message: 'The sample company is already loading.' } }));
+    render(<SetupTab go={() => {}} />);
+    const sample = await screen.findByRole('region', { name: 'Sample company' });
+    expect(within(sample).getByText('Not loaded yet.')).toBeTruthy();
+    fireEvent.click(within(sample).getByRole('button', { name: 'Load sample company' }));
+    expect(await within(sample).findByText('The sample company is already loading.')).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Settings' })).queryByText('The sample company is already loading.')).toBeNull();
+    spy.mockRestore();
+  });
+
+  it('[ours] says what the outside tool can do before it names the connector, and explains "MCP server"', async () => {
+    serve(base);
+    render(<SetupTab go={() => {}} />);
+    const card = await screen.findByRole('region', { name: 'Connect an outside AI tool' });
+    expect(within(card).getByText(OUTSIDE_TEXT)).toBeTruthy();
+    expect(OUTSIDE_TEXT).toMatch(/cannot change anything/);
+    expect(card.textContent).toContain('add a connector with this address. Most tools call it an MCP server.');
+    expect(card.textContent!.indexOf(OUTSIDE_TEXT)).toBeLessThan(card.textContent!.indexOf('MCP'));
+    // The judge guide points at the card by what it is, not by a term it has not explained.
+    expect(screen.getByRole('region', { name: 'Judge guide' }).textContent).not.toContain('MCP');
+  });
 });
 
 describe('Glossary', () => {
@@ -75,5 +119,10 @@ describe('Glossary', () => {
     first.unmount();
     render(<Glossary />);
     expect(screen.queryByText(/Fix plan: what the rules call/)).toBeNull();
+  });
+
+  it('[ours] explains CUI, which the official requirement names in the list use', () => {
+    render(<Glossary />);
+    expect(screen.getByText(/CUI: controlled unclassified information, the government data these rules protect\.$/)).toBeTruthy();
   });
 });
