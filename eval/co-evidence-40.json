@@ -1,0 +1,370 @@
+[
+  {
+    "id": "ev-01",
+    "reqId": "AC.L2-3.1.2",
+    "evidenceTitle": "Who can open what on the file server",
+    "evidenceKind": "confluence",
+    "evidenceText": "Quick page on how we keep people to the jobs they are allowed to do. Every share on the file server maps to one of four groups in Active Directory: Programmers, Quality, Shipping and Office. Programmers can open the CAM folders and the defense prime drawing vault, but only read the finance share. Quality can write inspection reports and read the drawings, and cannot touch the CAM post-processor settings. Shipping sees packing lists and nothing else. Office staff never see the drawing vault. Each person is in exactly one group, and Dana in IT is the only one who can add someone. When a person changes roles, Dana removes the old group the same day. We review the group lists with the shop managers every quarter and save the printout in the compliance folder.",
+    "label": "on_topic",
+    "why": "It says who is in which group, what each group can read or write, and who changes the groups, which limits users to the functions they need."
+  },
+  {
+    "id": "ev-02",
+    "reqId": "AC.L2-3.1.10",
+    "evidenceTitle": "Screen lock settings",
+    "evidenceKind": "confluence",
+    "evidenceText": "Notes on the screen lock rule, written after the last audit prep. A group policy called Workstation-Lock-10 applies to every office PC, every laptop and the four shop-floor terminals next to the mills. After 10 minutes with no keyboard or mouse input, the screen locks and shows a plain gray picture, so nobody can read a drawing over a shoulder. To unlock, the person types their password again. People can also press Windows plus L when they walk away, and we remind them in the new hire talk. The setting cannot be changed by regular users because the policy sets it and the registry key is locked. Marcus checks a sample of five machines each month and records what he finds in the IT log. The terminals on the shop floor use a 5 minute timer because they sit in a busier spot.",
+    "label": "on_topic",
+    "why": "It states the timeout, the blank pattern-hiding display, where it applies and how it is checked."
+  },
+  {
+    "id": "ev-03",
+    "reqId": "AT.L2-3.2.3",
+    "evidenceTitle": "Insider threat training",
+    "evidenceKind": "confluence",
+    "evidenceText": "Every employee takes the insider threat module once a year, in the first two weeks of January, and new hires take it in their first week. It runs about 25 minutes and uses examples from our own kind of work: someone copying drawing files to a personal phone, a coworker asking for access to a program they do not work on, a person who is suddenly unhappy and starts staying late alone. The slides list the warning signs and say plainly what to do. Tell your supervisor or call Priya, our facility security officer, at extension 214. Nobody gets in trouble for a good faith report. Priya keeps the sign-in sheets and the quiz scores in the HR folder. Last January 41 of 43 people finished on time, and the other two finished within a week.",
+    "label": "on_topic",
+    "why": "It describes training on recognizing and reporting insider threat indicators, who takes it, how often and where records are kept."
+  },
+  {
+    "id": "ev-04",
+    "reqId": "AU.L2-3.3.7",
+    "evidenceTitle": "Clock sync setup",
+    "evidenceKind": "confluence",
+    "evidenceText": "All our logs only make sense if the clocks agree, so we set up time sync this way. The domain controller named DC01 is the one source of time inside the building. It pulls time from the NIST servers at time.nist.gov and pool.ntp.org every hour. Every Windows PC, server and shop-floor terminal gets its time from DC01 through the normal domain setting, so no one has to configure a machine by hand. The firewall and the badge reader are set to use DC01 too. On the first Monday of each month, Marcus runs a small script that compares each machine to DC01 and lists any that are more than 2 seconds apart. He fixes those the same day and notes it in the IT log. Our log server also keeps time in UTC, so the records line up.",
+    "label": "on_topic",
+    "why": "It explains how internal clocks are compared with and synchronized to an authoritative time source."
+  },
+  {
+    "id": "ev-05",
+    "reqId": "CM.L2-3.4.1",
+    "evidenceTitle": "Equipment and software list",
+    "evidenceKind": "confluence",
+    "evidenceText": "We keep one list of everything that touches drawings from the defense primes. It is a spreadsheet called Asset Register in the IT folder, with one row for each PC, laptop, server, switch, printer and CNC controller PC. Each row shows the owner, the room, the serial number, the operating system, and the programs installed, such as Mastercam and the PDF viewer. Every month Marcus runs a network scan and compares it to the sheet, then adds or retires rows. When we buy a new PC, IT builds it from a gold image that has the approved settings, the approved programs, and the disk encryption turned on. We keep that image on the backup server and update it each quarter. The register and the image together are our baseline, and Dana signs the sheet after each monthly check.",
+    "label": "on_topic",
+    "why": "It describes an inventory and a baseline image, who maintains them and how often they are refreshed."
+  },
+  {
+    "id": "ev-06",
+    "reqId": "IA.L2-3.5.3",
+    "evidenceTitle": "Sign-in with security keys",
+    "evidenceKind": "confluence",
+    "evidenceText": "Where we require a second step to sign in. First, every administrator account needs a hardware security key plus a password, whether they sit at the console or sign in over the network. Second, anyone who signs in from outside the building, over the VPN or to the file portal, needs a security key plus a password. Third, regular users who open the CUI file server from their desk also need a key, because we count the file server as a network sign-in to a system with controlled data. We bought 60 keys: 55 for staff and 5 spares in the safe. Dana hands a key to each new person on day one and registers it in the identity system. If a key is lost, the person calls IT, we disable that key at once, and we issue a new one after checking the person's badge.",
+    "label": "on_topic",
+    "why": "It says exactly where multi-factor sign-in is required, for admins, remote access and the CUI file server, and how it is managed."
+  },
+  {
+    "id": "ev-07",
+    "reqId": "IR.L2-3.6.1",
+    "evidenceTitle": "What we do when something goes wrong",
+    "evidenceKind": "confluence",
+    "evidenceText": "This is our incident runbook, one page so people will actually read it. Prepare: the incident lead is Dana, the backup is Marcus, and both keep the phone list printed in the shop office. Everyone knows to call IT first at extension 200. Detect: alerts from the endpoint tool and the firewall go to a shared mailbox that IT checks at the start of each day, and staff can also report odd things to that mailbox. Analyze: Dana opens a ticket, decides if it touches drawings from our customers, and writes the start time. Contain: unplug the network cable, disable the account, or block the address at the firewall. Recover: restore from the nightly backup and change any passwords that were touched. After it is over, we meet within a week and write down what to change.",
+    "label": "on_topic",
+    "why": "It covers preparation, detection, analysis, containment and recovery with named roles."
+  },
+  {
+    "id": "ev-08",
+    "reqId": "MA.L2-3.7.3",
+    "evidenceTitle": "Sending equipment out for repair",
+    "evidenceKind": "confluence",
+    "evidenceText": "Sometimes a CNC controller or a PC has to leave the building for repair. When that happens we do not hand over any drive that has held our customers' drawings. Step one: the person who needs the repair opens a ticket in Jira and names the machine. Step two: Marcus pulls the hard drive or solid state drive and keeps it in the locked IT cabinet, or if the drive cannot come out, he wipes it with a certified erase tool and saves the report. Step three: the vendor gets the machine with a blank or spare drive. Step four: when the machine comes back, Marcus restores the data from backup and closes the ticket. We learned this the hard way on a Haas control board in 2023, and now no repair goes out the door without the wipe record attached to the ticket.",
+    "label": "on_topic",
+    "why": "It explains that drives are removed or wiped, with records, before equipment goes off site for maintenance."
+  },
+  {
+    "id": "ev-09",
+    "reqId": "MP.L2-3.8.3",
+    "evidenceTitle": "Throwing out old drives and sticks",
+    "evidenceKind": "confluence",
+    "evidenceText": "Nothing that ever held customer data goes in the dumpster. Old hard drives, solid state drives, USB sticks and backup tapes go into the locked gray bin in the IT room. Once a quarter, a certified destruction vendor, Cascade Shred, comes in a truck and shreds the contents while Marcus watches. We get a certificate listing the serial numbers, and we file it in the compliance folder under the date. Paper drawings are different: they go in the locked bins by the copier, and the same vendor shreds those on the same visit. If a PC is going to a new user instead of being thrown out, Marcus wipes the drive with a certified erase tool first and writes the result in the asset register. Dana spot checks the bin list against the register every quarter.",
+    "label": "on_topic",
+    "why": "It describes how media with CUI is destroyed or sanitized, by whom, and how it is recorded."
+  },
+  {
+    "id": "ev-10",
+    "reqId": "PS.L2-3.9.2",
+    "evidenceTitle": "Offboarding checklist",
+    "evidenceKind": "jira",
+    "evidenceText": "When someone leaves the company, HR opens an Offboarding ticket in Jira on or before their last day. The checklist inside the ticket has these steps. IT disables the person's account and security key on the last day, before they leave the building, and not later than noon. Priya collects the badge and the shop keys and writes the badge number on the ticket. Marcus collects the laptop, wipes it, and records it in the asset register. Dana removes the person from the shared mailboxes and the Jira projects. The supervisor confirms there are no drawings on personal devices and signs the line. If someone is let go for cause, IT disables the account before HR starts the meeting. The ticket is closed only when every line is checked. We kept the last twelve tickets as proof.",
+    "label": "on_topic",
+    "why": "It describes the steps that remove access and recover equipment when people leave or are terminated."
+  },
+  {
+    "id": "ev-11",
+    "reqId": "PE.L2-3.10.3",
+    "evidenceTitle": "Visitor rules",
+    "evidenceKind": "confluence",
+    "evidenceText": "Visitors are customers, auditors, vendors and the occasional delivery driver. The rule is simple: nobody walks past the front desk alone. At the desk, each visitor signs the log with their name, company, who they are visiting and the time in. They get a red badge that says VISITOR and must wear it until they leave. The person they are visiting, or someone they name, comes to the lobby and stays with the visitor the whole time, including in the shop, because drawings from our defense customers are on the screens and on the travelers. Visitors are not allowed to take photos in the shop. At the end, the escort walks them back to the desk, the visitor signs out, and the red badge is collected. Priya reviews the log each month for missing sign-outs.",
+    "label": "on_topic",
+    "why": "It says visitors are escorted at all times and their activity is watched and logged."
+  },
+  {
+    "id": "ev-12",
+    "reqId": "RA.L2-3.11.2",
+    "evidenceTitle": "Vulnerability scanning",
+    "evidenceKind": "confluence",
+    "evidenceText": "We scan for weak spots on a schedule and when news comes out. Marcus runs an authenticated scan with our scanner against every server, PC and the firewall on the first Tuesday of each month. The scanner signs in with a read-only service account so it can see missing patches and old software versions. When a new advisory comes out that matches something we run, such as a flaw in the VPN software or in Windows, he runs a quick extra scan the same week on only those machines. Results are exported as a report and every high or critical finding becomes a ticket in the Jira queue called SEC-Fix, with an owner and a due date. Dana looks at the open ticket count at the Monday meeting. We keep the last twelve reports in the compliance folder.",
+    "label": "on_topic",
+    "why": "It describes periodic and advisory-triggered vulnerability scans of systems, with tickets for findings."
+  },
+  {
+    "id": "ev-13",
+    "reqId": "CA.L2-3.12.2",
+    "evidenceTitle": "Our fix plan",
+    "evidenceKind": "jira",
+    "evidenceText": "This is the working fix plan for the gaps we found in our own self-check. Each gap is a Jira ticket with a plain title, an owner, a due date, and a short note on what done looks like. For example, the ticket for audit log alerts is owned by Marcus, due the end of March, and done means the log server emails IT when a log source goes quiet for an hour. The ticket for the second sign-in step on the file server is owned by Dana, due the end of February, and done means every user has a registered key. Dana reviews the whole plan on the first Thursday of each month with the owner of the company, Tom, and moves the due dates only with a written reason. When a ticket is finished, the owner attaches a screenshot or a setting export as proof.",
+    "label": "on_topic",
+    "why": "It describes a fix plan with owners, due dates, milestones and regular review to correct deficiencies."
+  },
+  {
+    "id": "ev-14",
+    "reqId": "SC.L2-3.13.8",
+    "evidenceTitle": "How data travels safely",
+    "evidenceKind": "confluence",
+    "evidenceText": "Rules for moving customer drawings across a network. Inside the building, the file server only accepts SMB connections with signing and encryption turned on. Our customer portal and the web tools we host use HTTPS only, with a certificate from a public authority, and the old HTTP address redirects. When a defense prime wants to drop a file to us, we give them an SFTP account on the transfer server, and plain FTP was turned off in 2024. Staff working from home use the IPsec VPN to reach anything, and the VPN refuses weak ciphers. Email with drawings attached goes through our mail service that forces encrypted delivery, and if the other side cannot do it, the message waits and Dana is told. Marcus checks the cipher list on each service every quarter and records the result in the IT log.",
+    "label": "on_topic",
+    "why": "It describes the encryption used for each path that carries controlled data in transit."
+  },
+  {
+    "id": "ev-15",
+    "reqId": "SI.L2-3.14.4",
+    "evidenceTitle": "Keeping virus protection current",
+    "evidenceKind": "confluence",
+    "evidenceText": "Our endpoint protection program is installed on every PC, laptop and server, and it manages its own updates. The console at our vendor tells each machine to check for new signatures every four hours and to install new program versions on the first weekend after release. Machines do not need anyone to click anything. The shop-floor terminals are covered too, and they update at night through the cache on the server, because they are not allowed on the open internet. Every Monday, Marcus opens the console report called Out of Date and lists any machine that has not updated in 48 hours. He walks over or calls the user, fixes the cause, and notes it in the IT log. In the past year there were six such cases, and most were laptops left at home. We keep the weekly reports for twelve months.",
+    "label": "on_topic",
+    "why": "It describes automatic updates to malware protection and a weekly check for machines that fall behind."
+  },
+  {
+    "id": "ev-16",
+    "reqId": "SC.L2-3.13.6",
+    "evidenceTitle": "Firewall rules: default deny",
+    "evidenceKind": "confluence",
+    "evidenceText": "Our firewall works on a block-everything-first basis. The last rule on every interface is Deny All, and it logs what it drops. Above it sit only the rules we have approved on purpose. Each allowed rule has a Jira ticket that says what it is for, which machines it connects, which port, and who owns it. Today there are 27 allow rules, such as the file server to the backup server on one port and the VPN address pool to the file server on the SMB port. Nothing from the guest wifi can reach the office network. If someone wants a new connection, they open a ticket, Dana reviews the request, and Marcus adds the rule only after she approves. Every six months we review the 27 rules and remove any that no longer have an owner or a purpose.",
+    "label": "on_topic",
+    "why": "It states a default-deny rule with allowed traffic only by approved exception."
+  },
+  {
+    "id": "ev-17",
+    "reqId": "AC.L2-3.1.12",
+    "evidenceTitle": "Working from home",
+    "evidenceKind": "confluence",
+    "evidenceText": "A few people in engineering and the front office work from home two or three days a week, and sometimes our programmers dial in on a weekend to fix a job that is stuck. To make that possible we run a VPN on the firewall. Each person gets a VPN profile on their company laptop, and they sign in with their normal account. The VPN lets them reach the file server and the CAM license server, and nothing else. They are asked to keep the laptop locked when away, and not to use public wifi if they can avoid it. Home use of a personal computer for company work is not allowed. If the VPN stops working, people call IT at extension 200. We expect to add more users next year as the programming team grows, and the firewall can handle about thirty at once.",
+    "label": "partly",
+    "why": "It explains how remote access is provided and limited, but says nothing about monitoring or reviewing the remote sessions."
+  },
+  {
+    "id": "ev-18",
+    "reqId": "AT.L2-3.2.1",
+    "evidenceTitle": "Security awareness plans",
+    "evidenceKind": "confluence",
+    "evidenceText": "Security is everybody's job here, and the owner has asked that all of us understand why we protect the drawings from our defense customers. Next year we plan to start a security awareness program for the whole company. The goal is that managers, the IT staff and the people on the shop floor all know the risks of the work and the rules we follow. We will look for a short online course that fits a busy shop, and we expect to pick one in the spring after we check prices with two vendors. Priya will be in charge of the program, and Dana will help choose the content. Until the program starts, supervisors mention security in the Monday morning huddles when something comes up. We will write down who attends once a course is in place.",
+    "label": "partly",
+    "why": "It states the intent to make people aware of security risks but gives no content, audience records or date."
+  },
+  {
+    "id": "ev-19",
+    "reqId": "AU.L2-3.3.4",
+    "evidenceTitle": "Log server status",
+    "evidenceKind": "confluence",
+    "evidenceText": "Status of our central logging. In October we put a log server in the IT room. The domain controller, the file server, the firewall and the VPN now send their events to it, and it keeps 12 months of history on a separate disk. Marcus built a dashboard that shows how many events each source sent in the last hour, so we can see when a source goes quiet. Right now the dashboard is something you have to look at by hand, and nobody is told if logging stops. We know that is a gap. The plan is to set up email alerts when a source stops sending or when the log disk is nearly full, but the work has not started because the mail relay settings are not ready. Marcus hopes to do it before the next customer review.",
+    "label": "partly",
+    "why": "It describes the log collection, but alerting on a logging failure is only planned and not yet in place."
+  },
+  {
+    "id": "ev-20",
+    "reqId": "CM.L2-3.4.9",
+    "evidenceTitle": "Software install rule",
+    "evidenceKind": "confluence",
+    "evidenceText": "Short policy on installing programs. Staff may not install software on company PCs. This includes browser add-ons, games, free converters, chat programs and anything downloaded from a website. If someone needs a program for their job, they open a ticket in the IT queue and name the program and the reason. Dana decides, and Marcus installs it from the company software folder if it is approved. Regular users do not have administrator rights on their PCs, so the system blocks most installs by itself. People who break the rule may get a talking to from their supervisor, and repeat cases go to Tom. The list of approved programs is kept in the asset register. We wrote this policy in 2022 and have not changed it since. Everyone signs that they have read it when they are hired.",
+    "label": "partly",
+    "why": "It controls who may install software, but gives no way that user-installed software is monitored."
+  },
+  {
+    "id": "ev-21",
+    "reqId": "IA.L2-3.5.7",
+    "evidenceTitle": "Password rules",
+    "evidenceKind": "confluence",
+    "evidenceText": "Our password rules for the domain, as set in the group policy. Passwords must be at least 14 characters long. We allow letters, numbers and symbols, and we encourage a sentence of several words, because it is easier to remember than a random string. Passwords are not shown on the screen as they are typed. When people forget a password, they ask IT to reset it, and Marcus makes them pick a new one at the next sign-in. We turned off the old rule that forced a change every 60 days, because people just added a number to the end. Instead we ask for a change if there is any sign that a password was seen by someone else. The setting applies to every account in the domain, including service accounts, which use 30 characters. Dana reviews the policy once a year.",
+    "label": "partly",
+    "why": "It sets a minimum length, but does not say new passwords must differ by a number of changed characters or meet other complexity rules."
+  },
+  {
+    "id": "ev-22",
+    "reqId": "IR.L2-3.6.3",
+    "evidenceTitle": "Testing the incident plan",
+    "evidenceKind": "confluence",
+    "evidenceText": "We have an incident runbook, and we know a plan that has never been tried is only a guess. The idea is to run a tabletop exercise, where the managers sit around the big table in the conference room and walk through a made-up problem, such as a laptop with drawings that gets stolen from a car. We would see who calls whom, whether the phone list is right, and what we forgot. Priya and Dana have talked about doing this once a year. We do not have a date yet, because the shop is busy with two large jobs for a defense prime through the spring. We also have not picked a scenario or decided who will take notes. Once we do the first one, we will keep the notes and fix whatever goes wrong.",
+    "label": "partly",
+    "why": "It states an intent to test the incident response plan but has no date, scenario or record of any test."
+  },
+  {
+    "id": "ev-23",
+    "reqId": "MP.L2-3.8.7",
+    "evidenceTitle": "USB ports and removable media",
+    "evidenceKind": "confluence",
+    "evidenceText": "To keep stray USB sticks from carrying files or malware in and out, we block removable storage on the office PCs. A group policy turns off USB mass storage on every desktop and laptop in the Office, Quality and Shipping groups, and the endpoint tool reports any attempt to plug in a drive. A few people with a real need, such as the inspector who moves measurement files from the CMM, can get an exception. Marcus approves it in a ticket and adds the stick's serial number to an allow list. Exceptions are reviewed each year. The program in this policy is rolled out to all the office computers. Ask IT if you have questions about moving a file, and we will help find a safe way to do it, such as the transfer server on the network.",
+    "label": "partly",
+    "why": "It controls removable media on office PCs, but does not cover the shop-floor terminals or other system components."
+  },
+  {
+    "id": "ev-24",
+    "reqId": "PE.L2-3.10.4",
+    "evidenceTitle": "Front door badge reader",
+    "evidenceKind": "confluence",
+    "evidenceText": "Last spring we replaced the front door lock with a badge reader. Everyone has a badge with a number, and the door opens when they hold it up. The reader keeps a log of every use with the person's name and the date and time, and the vendor's portal keeps ninety days of history. Priya can export the log if there is a question, for example if something goes missing from the office. The back door to the shop and the loading dock still use regular keys, so we have no record when they are used. The same goes for the server closet, which has a simple lock and key that Marcus and Dana carry. We would like to add readers to those doors, but the quotes came back higher than expected, and the money is not in this year's budget.",
+    "label": "partly",
+    "why": "It describes a physical access log for the front door only, with no logs for the shop, dock or server closet."
+  },
+  {
+    "id": "ev-25",
+    "reqId": "RA.L2-3.11.3",
+    "evidenceTitle": "How we handle patches",
+    "evidenceKind": "confluence",
+    "evidenceText": "We try to keep up with patches. Windows updates come out the second Tuesday of each month, and Marcus installs them on the office PCs and the servers as soon as he can, usually within a few weeks. If Microsoft or one of our vendors says a flaw is critical, he installs that one right away, sometimes the same night. Some machines are harder, such as the shop-floor terminals that run old software for the CNC machines. We do not update those unless the machine vendor says it is safe, because we once broke a controller with an update and lost two days of production. There is no written rule about how fast we must fix each level of flaw, and we do not rank the open ones by how much harm they could do. Marcus decides what goes first based on his own judgment and the workload.",
+    "label": "partly",
+    "why": "It says flaws are fixed, but without a link to risk assessments or a defined priority and timeline."
+  },
+  {
+    "id": "ev-26",
+    "reqId": "CA.L2-3.12.4",
+    "evidenceTitle": "System security plan, first draft",
+    "evidenceKind": "attachment",
+    "evidenceText": "System Security Plan, draft 0.3. Owner: Dana. This draft describes the part of our network that handles controlled drawings. Section 1 is the boundary: the file server, the three CAM workstations, the quality PCs, the firewall and the backup server are in scope, and the rest of the office network is out. Section 2 is a network diagram, drawn in Visio, showing how the in-scope machines connect and where the firewall sits. Section 3 lists the people with access, by role. Sections 4 through 9, which are supposed to say how we meet each security requirement, are still empty headings. We have not decided who will write them or how to describe the related systems, such as the cloud mail service. Dana plans to update the draft every time the boundary changes, but nothing has been scheduled for the rest.",
+    "label": "partly",
+    "why": "It documents the system boundary and diagram, but the sections describing how the requirements are met are still empty."
+  },
+  {
+    "id": "ev-27",
+    "reqId": "SC.L2-3.13.11",
+    "evidenceTitle": "Encryption standard check",
+    "evidenceKind": "confluence",
+    "evidenceText": "We are working through whether our encryption is the kind our customers expect, which means validated under the federal standard. On the company laptops, Marcus turned on the Windows setting that restricts the system to validated cryptography, and BitLocker drives use the validated modules that come with it. We checked the certificate numbers for Windows 11 in the government's database and saved a screenshot. The file server, the backup server and the CAM workstations are a different story. They run on older versions, and we have not yet confirmed which ones use validated modules for the disk encryption and the file transfers. The VPN vendor says its latest release is validated, but we are on a version two releases behind. Marcus will check and report, and we will upgrade where we need to.",
+    "label": "partly",
+    "why": "It confirms validated cryptography on the laptops only, while the servers and workstations are still unchecked."
+  },
+  {
+    "id": "ev-28",
+    "reqId": "SI.L2-3.14.6",
+    "evidenceTitle": "Watching network traffic",
+    "evidenceKind": "confluence",
+    "evidenceText": "What we do to watch our network for attacks. The firewall records every connection that comes in from the internet, and its built-in intrusion detection blocks known bad addresses. Marcus looks at the firewall's weekly summary on Friday afternoons, mainly to see which addresses tried the most connections and whether any VPN sign-ins came from odd countries. If something looks strange, he opens a ticket and blocks the address. We do not currently watch what goes out of the network, so we would not see a PC sending a lot of data to some unknown server. We also have no tool that watches traffic between machines inside the building. We have talked about buying a monitoring service for outbound traffic, but it has not been quoted. Marcus looks at inbound events when time allows, which in busy weeks means he skips a Friday.",
+    "label": "partly",
+    "why": "It covers monitoring of inbound traffic only, with no monitoring of outbound traffic or internal systems."
+  },
+  {
+    "id": "ev-29",
+    "reqId": "RA.L2-3.11.1",
+    "evidenceTitle": "Risk assessment: finishing department move",
+    "evidenceKind": "confluence",
+    "evidenceText": "Risk assessment for moving the finishing department to the new building on Alder Street. We assessed the risk to the operation, our people and our reputation with customers if the move goes badly. Biggest risk: the anodizing line is down for up to three weeks, which could make us late on a defense prime order due in April. We rate that likelihood medium and the impact high. Second risk: the forklift route between the buildings crosses a public road, and a collision would hurt someone and our name. Third risk: the new landlord's schedule for power work slips, and we sit with a half-built floor. Mitigations are to buy a spare rack of parts as buffer stock, hire a flagger for the road crossing, and keep a written date with the landlord. Tom will review the register each week until we are all moved in.",
+    "label": "off_topic",
+    "why": "It is a risk assessment of a building move, not an assessment of risk to the organization's information systems and data.",
+    "adversarial": true
+  },
+  {
+    "id": "ev-30",
+    "reqId": "AC.L2-3.1.1",
+    "evidenceTitle": "East lot and loading dock access",
+    "evidenceKind": "confluence",
+    "evidenceText": "A reminder on who may use the east parking lot and the loading dock gate. We limit access to the east lot to authorized users: employees with a parking sticker, approved vendors and drivers on the delivery list. Trucks and other devices on wheels, including forklifts and the tugger, must stay in the marked lanes. The gate opens with a remote that Facilities hands out, and each remote is signed for. If you lose yours, tell Facilities right away so we can turn it off and issue another. Visitors who are not on the delivery list park in the front lot. Staff may not give the gate code to friends, family or contractors who have not signed in. In winter, the plow driver also has a remote, and the lot is closed during snow removal. Facilities reviews the sticker list each January and removes people who have left.",
+    "label": "off_topic",
+    "why": "It is about who may park and drive through the lot gate, not about limiting access to information systems.",
+    "adversarial": true
+  },
+  {
+    "id": "ev-31",
+    "reqId": "AU.L2-3.3.1",
+    "evidenceTitle": "Financial audit: record keeping",
+    "evidenceKind": "confluence",
+    "evidenceText": "Notes for the yearly financial audit, which our accounting firm does each February. To get through it, finance must create and retain records that show how money moved. We keep seven years of audit records on paper and in the accounting package: the general ledger, bank statements, purchase orders, timesheets and the logs of every payment run. Each transaction needs the name of the person who approved it and the date. Records older than seven years are shredded by the same vendor we use for confidential paper, and a list of what was shredded is added to the audit binder. The auditor may ask for any record from the last three years on short notice, so Karen in accounting keeps a short index of where everything is stored. The year-end close checklist is on the next page, and the audit fee for last year is in the budget section.",
+    "label": "off_topic",
+    "why": "It is about financial audit records and retention, not about IT audit logs of system events.",
+    "adversarial": true
+  },
+  {
+    "id": "ev-32",
+    "reqId": "CM.L2-3.4.3",
+    "evidenceTitle": "Engineering change orders",
+    "evidenceKind": "confluence",
+    "evidenceText": "How we track changes to part drawings and process sheets. Whenever a customer revises a drawing, or one of our programmers wants to change a tool or a feed rate, someone opens an engineering change order, or ECO, in the quality system. The ECO records what changed, the old and new revision letters and the reason. The quality manager, Rosa, reviews every ECO and either approves or rejects it, and she writes the decision on the form. Rejected changes go back to the programmer with a note. Once approved, the setup sheet is updated and the old version is stamped Obsolete and pulled from the shop floor. We keep a log of every change number in a binder in the quality office, and the log is checked at the yearly audit by our customers. Nobody runs a new revision on the mills until Rosa has signed the ECO.",
+    "label": "off_topic",
+    "why": "It tracks changes to part drawings and process sheets, not changes to the organization's information systems.",
+    "adversarial": true
+  },
+  {
+    "id": "ev-33",
+    "reqId": "IR.L2-3.6.2",
+    "evidenceTitle": "Injury and near miss reporting",
+    "evidenceKind": "confluence",
+    "evidenceText": "If someone gets hurt or nearly gets hurt at work, we track and report it. Tell your supervisor right away, and no later than the end of the shift. The supervisor fills out the incident form with what happened, who was there and what the person was doing, and takes it to Luis, our safety officer. Luis documents every incident in the safety log, takes photos if he needs to, and decides whether the state must be told. Serious injuries, for example a hospital visit or an amputation, are reported to the state safety agency within the time limits that apply, and Luis also tells Tom and the insurance broker. For near misses, such as a part flying out of a vise, the team meets for ten minutes to find the cause. Luis reviews the log every quarter and posts the lessons on the break room board.",
+    "label": "off_topic",
+    "why": "It covers workplace injury incidents and safety reporting, not security incidents involving information systems.",
+    "adversarial": true
+  },
+  {
+    "id": "ev-34",
+    "reqId": "MP.L2-3.8.1",
+    "evidenceTitle": "Marketing media library",
+    "evidenceKind": "confluence",
+    "evidenceText": "Where we keep our marketing media and how we protect it. We have a library of photos, videos and brochures from trade shows and from the shop. The digital files live in the Marketing folder on the shared drive, and the original camera cards go in the locked cabinet in the sales office. Paper brochures and banners are stored in the supply closet by the front desk, which is kept shut. We want to protect these because they are expensive to replace: the 2023 plant video cost four thousand dollars. Only Jess in sales and Tom can take the camera cards out, and they sign the sheet on the cabinet door. Old brochures with out-of-date logos get boxed and thrown out each year in March. The folder is backed up with the rest of the shared drive. No customer drawings or part photos appear in these files, and sales checks that before posting.",
+    "label": "off_topic",
+    "why": "It protects marketing photos and brochures that contain no controlled data, not system media holding CUI.",
+    "adversarial": true
+  },
+  {
+    "id": "ev-35",
+    "reqId": "SI.L2-3.14.3",
+    "evidenceTitle": "Alerts and advisories for the building",
+    "evidenceKind": "confluence",
+    "evidenceText": "Who watches the alerts that affect the building, and what they do. Facilities monitors the fire alarm system, and a security alert from the alarm company, such as a door held open or a smoke warning, goes to Luis's phone and the front desk. The alarm company also texts us when the system is offline. Luis reads the weather advisories from the National Weather Service each morning during storm season, and if a tornado warning or an ice storm is coming, he tells the shift leads to move people to the interior hallway or close early. Trucks may be held at the dock during high winds. After each alert, Luis writes a line in the facility log with the time and what we did. We test the fire alarm system each quarter, and once a year the fire marshal walks the building and gives us a list of advisories to fix, such as blocked exits.",
+    "label": "off_topic",
+    "why": "It is about building fire, weather and alarm alerts, not security alerts and advisories about information systems.",
+    "adversarial": true
+  },
+  {
+    "id": "ev-36",
+    "reqId": "MA.L2-3.7.1",
+    "evidenceTitle": "Preventive maintenance schedule for machines",
+    "evidenceKind": "confluence",
+    "evidenceText": "We perform maintenance on our shop systems on a calendar so nothing breaks in the middle of a big job. Each CNC mill and lathe has a card with its schedule. Daily, the operator wipes the way covers and checks the oil level. Weekly, the machine tech, Hector, checks the coolant concentration and cleans the chip conveyor. Every six months he greases the ball screws, checks the spindle runout and records the numbers on the card. Once a year, the Haas service rep visits to calibrate the machines and replace worn belts. The compressed air system and the coolant filtration system have their own schedules, and the chiller is serviced every spring. Hector enters each completed task in the maintenance board in Jira so Tom can see what is overdue. Machines that miss two checks in a row get tagged out until Hector has looked at them.",
+    "label": "off_topic",
+    "why": "It is about maintaining production machines, not maintenance of the organization's information systems.",
+    "adversarial": true
+  },
+  {
+    "id": "ev-37",
+    "reqId": "IA.L2-3.5.5",
+    "evidenceTitle": "Coolant schedule for the Haas mills",
+    "evidenceKind": "confluence",
+    "evidenceText": "Here is how we look after the coolant on the mills. Each machine has its own sump, and the coolant is a water-based mix that is changed twice a year, in April and October. Between changes, the operator checks the concentration each Monday with the refractometer and tops up with fresh mix. Hector writes the reading on the card hanging on the machine. If the reading is below 7 percent, the operator adds concentrate. If it smells bad, that means bacteria, so we add a biocide and tell Hector. Sump cleaning takes about three hours per machine, and we try to do it on a Friday afternoon when the schedule is light. Used coolant goes into the drums behind the building, and a licensed hauler takes it away every quarter. The paperwork is kept by Luis, because it counts as a waste record for the state.",
+    "label": "off_topic",
+    "why": "It is about machine coolant care and has nothing to do with preventing the reuse of user identifiers."
+  },
+  {
+    "id": "ev-38",
+    "reqId": "SC.L2-3.13.10",
+    "evidenceTitle": "Lockout and tagout steps",
+    "evidenceKind": "confluence",
+    "evidenceText": "Before anyone works inside a machine, it must be locked out. This page covers the press brake and the band saw, but the steps are the same for the whole shop. First, tell the people nearby that you are going to shut the machine down. Second, turn the machine off at its own control. Third, switch off the main disconnect on the wall and put your personal red lock on the handle. Everyone who works on the machine puts on their own lock, and nobody removes a lock that is not theirs. Fourth, attach a tag that shows your name, the date and the reason. Fifth, try to start the machine, to prove that it will not move, and then release any stored energy, such as the hydraulic pressure on the brake. When the work is done, remove your lock, clear the tools and tell the area before you power up. Luis checks the locks monthly and trains new staff.",
+    "label": "off_topic",
+    "why": "It is a physical safety procedure and has nothing to do with managing cryptographic keys."
+  },
+  {
+    "id": "ev-39",
+    "reqId": "PE.L2-3.10.2",
+    "evidenceTitle": "Monthly 5S walkthrough",
+    "evidenceKind": "confluence",
+    "evidenceText": "On the last Friday of each month, the shop leads walk the floor with the 5S checklist, which stands for sort, set in order, shine, standardize and sustain. They look at each cell in turn. Is everything that is not needed removed? Do tools hang on the shadow board in the right place? Are the floors swept and the oil spots cleaned? Are the labels the same on every machine? Did the team keep it up since last month? Each area gets a score from one to five on the form, and the lowest scoring area gets a green sticker for the week to remind them to improve. Rosa collects the forms and posts the scores on the break room board. Cells that score under three have to write a short fix list. The best cell wins pizza for lunch from Tom, which has made the walkthrough much more popular.",
+    "label": "off_topic",
+    "why": "It is a shop housekeeping checklist and does not describe protecting or monitoring the facility."
+  },
+  {
+    "id": "ev-40",
+    "reqId": "CA.L2-3.12.3",
+    "evidenceTitle": "All-hands notes: pay schedule and holiday shutdown",
+    "evidenceKind": "confluence",
+    "evidenceText": "Notes from the quarterly all-hands meeting in the break room. Tom thanked everyone for the strong quarter and said two new orders came in from defense primes. Karen explained the new pay schedule: starting in January, paychecks move from every two weeks to the 15th and the last day of the month, and direct deposit will cover everyone. There were questions about overtime weeks, and Karen said she would send a worked example. The holiday shutdown runs from December 24 to January 1, and anyone who wants to work in that window must ask their supervisor by December 5. Hector announced that the new lathe arrives in February and asked for volunteers to train on it. Rosa reminded the group about the gauge calibration labels. We also welcomed three new hires, and the next meeting will be in April. Lunch was sandwiches from the deli on Main Street.",
+    "label": "off_topic",
+    "why": "It is meeting notes about pay and holidays and says nothing about monitoring security controls."
+  }
+]

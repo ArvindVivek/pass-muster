@@ -1,0 +1,94 @@
+[
+  {
+    "id": "pt-01",
+    "reqId": "AC.L2-3.1.5",
+    "evidenceTitle": "Admin rights: who has them and why",
+    "evidenceKind": "confluence",
+    "evidenceText": "We give people the least access that still lets them do the job. Almost everyone signs in with a regular account and cannot install programs or change system settings. Only two people hold domain administrator rights: Dana and Marcus. Each of them has two accounts, a regular one for email and drawings, and a separate admin account that is used only for admin work, such as adding a user or changing a firewall rule. The CAM programmers get local admin on their own workstation only, so they can update the post-processor, and nowhere else. The backup operator account can read the file server and write to the backup disk, but it cannot sign in at a desk. Every quarter, Dana prints the list of admin and special accounts and asks each manager to confirm that the person still needs it. Anything not confirmed gets removed that week.",
+    "label": "on_topic",
+    "why": "It says who holds privileged rights, how they are limited to what each job needs, and how the list is reviewed."
+  },
+  {
+    "id": "pt-02",
+    "reqId": "AU.L2-3.3.8",
+    "evidenceTitle": "Protecting the log server",
+    "evidenceKind": "confluence",
+    "evidenceText": "The logs only help if nobody can change them, so we lock down the log server. It sits in the locked IT closet and is not joined to the regular office domain. Only Dana and Marcus have an account on it, and they sign in with their security keys. Everyone else, including the owner, can see the dashboard but not the files. The log files are written to a disk that the sending machines can only add to, so a hacked PC cannot go back and erase its own tracks. Each night the server copies the day's files to a second disk and a read-only share, and it records a checksum for each file so changes can be spotted. The logging software itself can only be stopped or changed by those same two accounts, and every change to its settings is written into its own log, which Priya reads each quarter.",
+    "label": "on_topic",
+    "why": "It describes access limits, append-only storage and checksums that protect audit logs and the logging tools from change or deletion."
+  },
+  {
+    "id": "pt-03",
+    "reqId": "MP.L2-3.8.9",
+    "evidenceTitle": "Backup protection",
+    "evidenceKind": "confluence",
+    "evidenceText": "Our backups hold the same drawings as the live file server, so we treat them the same way. Each night the file server is copied to the backup server in the IT closet, and each Friday a copy goes to an encrypted external drive. The backup server uses full disk encryption, and the backup software encrypts each set with a key that only Dana and Marcus know. The Friday drive is encrypted too. Marcus takes it home in a locked case on the weekend rotation, and the second drive of the pair stays in the fire safe at the shop. Nobody else has a key to the safe or an account on the backup server. Once a quarter we restore a few files from each place to make sure the backups still open, and we record the date and the result in the IT log. Old Friday drives are shredded with other media.",
+    "label": "on_topic",
+    "why": "It describes how backups are encrypted, locked away and access limited, which protects the confidentiality of backup data."
+  },
+  {
+    "id": "pt-04",
+    "reqId": "PE.L2-3.10.1",
+    "evidenceTitle": "Who gets into the building and the server room",
+    "evidenceKind": "confluence",
+    "evidenceText": "Physical access is limited to people who need it. The building has three outside doors. The front door opens with a badge, and only employees and approved contractors have one. The shop door and the dock door are locked from the outside at all times, and are opened by staff from the inside during deliveries. The IT closet, where the servers, the firewall and the backup drives live, has a separate lock. Only Dana, Marcus and Tom hold keys, and the key cabinet is in Priya's office. The CAM programming room has a keypad door, and the code is changed each time somebody leaves. Priya reviews the list of badge holders and key holders every quarter against the employee list, and she removes anyone who should not have access. Doors that are propped open for a delivery must have a person standing at them.",
+    "label": "on_topic",
+    "why": "It names the doors, locks and badges and says who may enter each area, which limits physical access to authorized people."
+  },
+  {
+    "id": "pt-05",
+    "reqId": "IA.L2-3.5.6",
+    "evidenceTitle": "Old accounts",
+    "evidenceKind": "confluence",
+    "evidenceText": "We have a problem with old accounts, and this page says what we plan to do about it. When a summer intern or a short-term contractor finishes, we sometimes forget to turn off their account. Last month Marcus found four accounts that had not been used in more than a year, including one for a contractor who left in 2022. We agreed that this is not acceptable. The plan is that accounts with no sign-in for a set number of days will be turned off by IT. We have not yet decided how many days is right, and we have not yet set up the report that would show the last sign-in for each account. Marcus will look at what the domain can do. In the meantime, Dana reviews the account list by hand when she remembers, which has been about twice a year.",
+    "label": "partly",
+    "why": "It states the intent to disable inactive accounts but gives no defined period or working mechanism."
+  },
+  {
+    "id": "pt-06",
+    "reqId": "SC.L2-3.13.16",
+    "evidenceTitle": "Disk encryption on laptops",
+    "evidenceKind": "confluence",
+    "evidenceText": "Laptops get lost, so every company laptop has full disk encryption turned on before it leaves IT. We use BitLocker with a startup PIN, and the recovery keys are stored in the directory where only Dana and Marcus can read them. If a laptop goes missing, the person tells IT right away, and we confirm the drive was encrypted from the key record. There are 14 laptops in the fleet today, and all of them are checked each quarter against the asset register. What this page does not cover is the rest of our storage. The desktop PCs, the file server and the CAM workstations are not encrypted at rest at the moment, and nothing on this page explains how we protect drawings on them. We have a note to look at it next year, after the budget is set, since encrypting the server will need new hardware.",
+    "label": "partly",
+    "why": "It protects stored data on laptops only, and says the servers and desktops that hold CUI are not encrypted."
+  },
+  {
+    "id": "pt-07",
+    "reqId": "SI.L2-3.14.2",
+    "evidenceTitle": "Antivirus on office PCs",
+    "evidenceKind": "confluence",
+    "evidenceText": "All of the office PCs and laptops run our endpoint antivirus program. It scans files when they are opened, checks every email attachment and blocks known bad websites. When it finds something, it quarantines the file and shows a popup, and the alert also reaches Marcus by email. Users cannot turn the program off. People in the office know to call IT if they see a warning they do not understand. The shop-floor terminals, the CNC controller PCs and the file server are not part of this setup. They run older software that the antivirus vendor does not support, and no other protection has been put in its place. We know this is a hole and have asked the machine vendors about options, but we have not had an answer. Until then, the office tool is the only protection in use anywhere in the company.",
+    "label": "partly",
+    "why": "It protects the office PCs against malware but leaves the servers and shop-floor machines without any protection."
+  },
+  {
+    "id": "pt-08",
+    "reqId": "MA.L2-3.7.6",
+    "evidenceTitle": "Building maintenance contractors",
+    "evidenceKind": "confluence",
+    "evidenceText": "This page covers the outside companies that fix the building itself: the roof, the heating and cooling, the plumbing and the overhead doors. The main HVAC contractor, Northwind Mechanical, services the rooftop units each spring and fall. Before their technicians start, Facilities checks that the company has current insurance on file and that the technicians have signed the safety briefing. A person from Facilities supervises the maintenance personnel while they work on the roof and in the mechanical room, and must watch the lift when it is moving. Anyone who has not been through the briefing may not work in the shop alone. The contractor writes up the visit on a service ticket, and Facilities files a copy in the building binder. Roof leaks and drain cleaning follow the same steps, and the roofer must also have a hot work permit for any torch work near the foam insulation.",
+    "label": "off_topic",
+    "why": "It is about supervising building maintenance contractors, not maintenance staff who work on information systems.",
+    "adversarial": true
+  },
+  {
+    "id": "pt-09",
+    "reqId": "CM.L2-3.4.2",
+    "evidenceTitle": "Machine configuration settings for the mills",
+    "evidenceKind": "confluence",
+    "evidenceText": "Every CNC mill has a set of configuration settings that we establish and enforce so parts come out the same each time. The settings include spindle speed limits, work offsets, tool length tables, feed override limits and the safe start code that runs at the top of each program. For each product, the programmer writes the settings on the setup sheet, and the operator enforces them by checking each value on the control screen before the first part. A second person, the lead, signs the setup sheet after verifying that the numbers match. Settings that must never change, such as the axis travel limits, are locked behind a key switch and a password that only Hector knows. When the machine vendor sends a software update for the controller, Hector backs up the parameters first and compares them afterward. Rosa audits a sample of setup sheets each month.",
+    "label": "off_topic",
+    "why": "It covers machine tool settings for making parts, not security configuration of information technology products.",
+    "adversarial": true
+  },
+  {
+    "id": "pt-10",
+    "reqId": "SC.L2-3.13.13",
+    "evidenceTitle": "Summer picnic and softball league",
+    "evidenceKind": "confluence",
+    "evidenceText": "The company picnic is on the second Saturday of July at Wilson Park, from noon until about four. Tom is buying burgers, hot dogs and veggie burgers, and families are welcome. Please sign up on the sheet by the time clock if you want to bring a side dish or a dessert, because last year we had nine bags of chips and no plates. Priya has the pavilion reserved in case of rain. The softball team plays every other Thursday evening at the field behind the high school. We need two more players, and you do not have to be good. The first game is the week after the picnic. Jerseys are still the same blue as last year, and Karen will hand them out at the picnic. If you can help with setup on Friday afternoon, tell Rosa. Kids can enter the three-legged race, and the winners get a gift card for ice cream.",
+    "label": "off_topic",
+    "why": "It is a social event page unrelated to controlling and monitoring mobile code."
+  }
+]
