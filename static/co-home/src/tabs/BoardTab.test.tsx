@@ -231,7 +231,7 @@ describe('BoardTab', () => {
     render(<BoardTab go={vi.fn()} />);
     await boardAt('84');
     fireEvent.click(screen.getByRole('button', { name: 'Check evidence' }));
-    expect(await screen.findByText(/^(Starting|Checking evidence: \d+ of 96)$/, undefined, WAIT)).toBeTruthy();
+    expect(await screen.findByText(/^(Getting started|Checking evidence: \d+ of 96)$/, undefined, WAIT)).toBeTruthy();
     expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull();
     expect(scoreNumber()).toBe('84');
     expect(screen.getByRole('button', { name: 'Recheck Jira' })).toBeTruthy();

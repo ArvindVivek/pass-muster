@@ -21,10 +21,10 @@ Closeout is an Atlassian Forge app for Jira, built for Codegeist 2026. It comput
 | `npm run lint` | ESLint on `src`, `static/co-home/src`, `test`, `scripts` (it skips `src/kit`) |
 | `npm run build` | Vite build of `static/co-home`, then `scripts/rule-test-report.mjs`, which writes `src/generated/rule-tests.json` |
 | `npm run forge:lint` | `forge lint` (needs the Forge CLI, `npm i -g @forge/cli`) |
-| `npm run gate:local` | test, typecheck, lint, build |
+| `npm run gate:local` | kit:check, test, typecheck, lint, build |
 | `npm run gate` | `gate:local` plus `forge:lint`. **This is the full gate** |
-| `npm run sync-kit` | Calls the kit's own script, `node ../forge-agent-kit/scripts/sync-kit.mjs --from ../forge-agent-kit --tag v0.1.0`, which copies the kit into `src/kit/` and writes `src/kit/KIT_VERSION`. Closeout has no sync script of its own |
-| `npm run kit:check` | The kit script's `--check`: fails if any file in `src/kit/` differs from its hash in `KIT_VERSION`. Part of `gate:local` from the Dec 5 sync on |
+| `npm run sync-kit -- --tag <tag>` | Runs the vendored `scripts/sync-kit.mjs --from ../forge-agent-kit`, which copies the kit at that tag into `src/kit/` and writes `src/kit/KIT_VERSION`. The first sync (rc1, Nov 28) used the kit's copy with `--to`. Never edit `scripts/sync-kit.mjs`; a sync rewrites it |
+| `npm run kit:check` | `scripts/sync-kit.mjs --check`: fails if any file in `src/kit/` differs from its hash in `KIT_VERSION`. Part of `gate:local` |
 | `npm run eval:hash` | Prints the SHA-256 of `eval/co-evidence-40.json` labels and checks `eval/labels.sha256` |
 | `npm run rules:status` | Kill-gate step 1: reads the eCFR versions API for part 170 and prints every amendment date |
 | `npm run crowding` | Kill-gate step 2: the GitHub search counts (sleeps 8 s between calls to stay under the rate limit) |
@@ -53,7 +53,7 @@ static/co-home/           Custom UI (tabs Board, Plan, Check the math, Setup)
 skill/closeout/           standalone MIT SKILL.md, its table and worked examples
 eval/                     frozen 40-pair set, label hash, paper test
 prompts/agent.md          Rovo agent instructions
-scripts/                  rule-status, crowding, rule-test-report, sync-skill-table, hash-labels (sync-kit is the kit's script, not ours)
+scripts/                  rule-status, crowding, rule-test-report, sync-skill-table, hash-labels (sync-kit.mjs is vendored from the kit, never edit it)
 test/                     mirrors src/ (engine, skill, store, services, ai, actions, seed, eval)
 spikes/                   throwaway spike apps, never shipped
 ```
@@ -88,6 +88,7 @@ The kit API (`getLlm`, `checkAndReserve`, `record`, `defineJob`, `enqueue`, `get
 - **Legal wording.** Never cite DFARS 252.204-7019 or 7020 as live (both were removed on Feb 1, 2026). MORSE "admitted, acknowledged and accepted responsibility" for the facts in its settlement. ILC Dover, Georgia Tech and LOGZONE are allegations only, with no finding of liability. Never imply ILC reported an inflated score.
 - **Never put "CMMC" in the app's name.**
 - **UI tests run in happy-dom, not jsdom.** jsdom's bundled undici crashes on this Mac's default Node 23.6.1, so the UI test files never started while the summary still looked green and `npm test` exited 1. Run the local gate with `PATH=/opt/homebrew/bin:/usr/bin:/bin` (Node 23.6.1), check the exit code, and count test files against the files on disk.
+- **The kit UI lives outside the UI package.** `src/kit/ui` imports React, Atlaskit and `@forge/bridge` as bare names, and Node resolution from `src/kit/ui` finds no React in the repo root. `static/co-home/aliases.ts` sets `resolve.dedupe` for those packages (Vite and Vitest), and the UI tsconfig has a `"*"` path to `./node_modules/@types/*` then `./node_modules/*`. The root tsconfig excludes `src/kit/ui/**`. In mock mode and UI tests `@forge/bridge` is aliased to `src/mock/bridge.ts`, which answers `kit.getJob` and `kit.limits` with bare values (no envelope). A UI test that needs a job status mocks `@forge/bridge`, not the lib/api transport.
 - **Vite 8 and Atlaskit icons.** `@atlaskit/icon/core/*` glyphs are CommonJS with `exports.default`. Vite 8 follows Node rules in a `"type": "module"` package, so a default import gave the whole exports object and the page went blank ("Element type is invalid"). `static/co-home/vite.config.ts` sets `legacy.inconsistentCjsInterop: true`. Unit tests do not catch this; screenshot the mock page (`npm --prefix static/co-home run dev:mock`) after a dependency change.
 
 ## Shell rules (paste into every agent brief)

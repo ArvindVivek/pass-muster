@@ -16,8 +16,8 @@ import {
 import { ScoreHero, signed, type ScoreDelta } from '../components/ScoreHero';
 import { ShortestPath } from '../components/ShortestPath';
 import { WeakEvidence } from '../components/WeakEvidence';
-import { EmptyState, ErrorState, JobProgress, LoadingState } from '../kitui';
-import { invoke } from '../lib/api';
+import { EmptyState, ErrorState, JobProgress, LoadingState } from '@kit/ui';
+import { invoke, LOAD_FAILED } from '../lib/api';
 import { color, space } from '../theme';
 import type { TabProps } from './types';
 
@@ -229,7 +229,7 @@ export function BoardTab({ go }: TabProps) {
   const onRetryCheck = useCallback((row: ReqRow) => { void h.current.startCheck(row.id); }, []);
   const onRecheck = useCallback(() => { void h.current.recheck(); }, []);
 
-  if (loadFailed) return <ErrorState onRetry={() => void load(false)} />;
+  if (loadFailed) return <ErrorState title={LOAD_FAILED} onRetry={() => void load(false)} />;
   if (!board) return <LoadingState layout="cards" rows={10} />;
 
   const sampleControl = seed.jobId ? (

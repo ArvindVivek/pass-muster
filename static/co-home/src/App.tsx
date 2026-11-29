@@ -1,9 +1,11 @@
-// Seam (main session). The page frame: the kit's AppShell, four tabs, and the LimitsLine at the
-// end of every tab. Each tab loads its own data through lib/api.ts. The active tab is the
-// accent's third and last use (design.md section 1).
+// Seam (main session). The page frame: the kit's AppShell, four tabs, and at the end of every tab
+// the rules line plus the kit's LimitsLine (today's AI use; it shows nothing when AI is off).
+// Each tab loads its own data through lib/api.ts. The active tab is the accent's third and last
+// use (design.md section 1).
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { BRAND } from '@brand';
-import { AppShell, LimitsLine } from './kitui';
+import { AppShell, LimitsLine } from '@kit/ui';
+import { RulesLine } from './components/RulesLine';
 import { BoardTab } from './tabs/BoardTab';
 import { MathTab } from './tabs/MathTab';
 import { PlanTab } from './tabs/PlanTab';
@@ -69,6 +71,7 @@ export function App() {
         {tab === 'math' && <MathTab go={setTab} />}
         {tab === 'setup' && <SetupTab go={setTab} />}
       </section>
+      <RulesLine />
       <LimitsLine />
     </AppShell>
   );

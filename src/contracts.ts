@@ -2,7 +2,9 @@
 // ActionAnswer shape from section 8). Frozen by F0. The UI imports this file through the
 // `@contracts` alias, so the backend and the UI can never disagree on a shape.
 import type { Family, Finding, PathResult, PlanCheck, ScoreResult, Status, Partial } from './engine/types';
-import type { EvalResult } from './kit';
+// From the kit's types file, not its barrel: the UI imports this file, and the barrel pulls in
+// the backend modules (Forge SQL, KVS, the LLM adapter).
+import type { EvalResult } from './kit/types';
 
 export type { EvalResult };
 

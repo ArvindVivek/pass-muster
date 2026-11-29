@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Button from '@atlaskit/button/new';
 import type { MathView } from '@contracts';
-import { invoke } from '../lib/api';
-import { ErrorState, JobProgress, LoadingState } from '../kitui';
+import { invoke, LOAD_FAILED } from '../lib/api';
+import { ErrorState, JobProgress, LoadingState } from '@kit/ui';
 import { EvalTable } from '../components/EvalTable';
 import { RuleTestTable } from '../components/RuleTestTable';
 import { color, space } from '../theme';
@@ -50,7 +50,7 @@ export function MathTab(_props: TabProps) {
     void load();
   };
 
-  if (failed && !view) return <ErrorState onRetry={retry} />;
+  if (failed && !view) return <ErrorState title={LOAD_FAILED} onRetry={retry} />;
   if (!view) return <LoadingState layout="table" rows={10} />;
 
   return (

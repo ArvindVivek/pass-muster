@@ -7,7 +7,7 @@ import CheckCircleIcon from '@atlaskit/icon/core/check-circle';
 import WarningIcon from '@atlaskit/icon/core/warning';
 import { token } from '@atlaskit/tokens';
 import type { BoardView, ReqRow } from '@contracts';
-import { JobProgress } from '../kitui';
+import { JobProgress } from '@kit/ui';
 import { color, space } from '../theme';
 import { MONO, pointsText } from './RequirementList';
 

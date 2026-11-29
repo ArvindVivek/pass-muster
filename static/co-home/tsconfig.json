@@ -19,8 +19,10 @@
       "@engine": ["../../src/engine/index.ts"],
       "@engine/*": ["../../src/engine/*"],
       "@brand": ["../../src/brand.ts"],
-      "@contracts": ["../../src/contracts.ts"]
+      "@contracts": ["../../src/contracts.ts"],
+      "@kit/ui": ["../../src/kit/ui/index.ts"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "aliases.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "aliases.ts", "vite.config.ts", "vitest.config.ts", "../../src/kit/ui/**/*.ts", "../../src/kit/ui/**/*.tsx"]
 }

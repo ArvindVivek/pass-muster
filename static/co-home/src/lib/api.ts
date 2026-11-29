@@ -1,6 +1,7 @@
 // Seam (main session). The one way the UI calls the backend: a typed invoke() over the frozen
 // ResolverCalls map. The transport is swappable so tests and `--mode mock` never load the
 // Forge bridge. Raw errors go to the console; callers only ever see the plain-English envelope.
+import { BRAND } from '@brand';
 import type { ApiResult, ResolverCalls, ResolverName } from '@contracts';
 
 export type Transport = (name: string, payload: unknown) => Promise<unknown>;
@@ -18,6 +19,9 @@ async function bridgeTransport(name: string, payload: unknown): Promise<unknown>
 
 /** Shown when the call itself fails (network, timeout, a thrown resolver). */
 export const CALL_FAILED = 'Something went wrong. Try again in a moment.';
+
+/** The kit ErrorState title when a tab cannot load. The kit's own default does not name the app. */
+export const LOAD_FAILED = `${BRAND.displayName} could not load this. Try again.`;
 
 function isEnvelope(value: unknown): value is ApiResult<unknown> {
   return typeof value === 'object' && value !== null && 'ok' in value && typeof (value as { ok: unknown }).ok === 'boolean';

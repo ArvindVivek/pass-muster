@@ -1,12 +1,12 @@
 import { defineProject } from 'vitest/config';
-import { aliases } from './aliases.ts';
+import { aliases, dedupe, mockBridgeAlias } from './aliases.ts';
 
 export default defineProject({
   define: { __CO_MOCK__: 'true' },
   resolve: {
-    alias: aliases,
-    // One React copy: the UI package's own.
-    dedupe: ['react', 'react-dom'],
+    alias: { ...aliases, ...mockBridgeAlias },
+    // One React copy, the UI package's own, and the kit UI's imports resolved from here.
+    dedupe,
   },
   test: {
     name: 'ui',

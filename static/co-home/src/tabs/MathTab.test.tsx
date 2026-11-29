@@ -8,6 +8,13 @@ vi.hoisted(() => {
     addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
 });
+// The kit's JobProgress polls kit.getJob through @forge/bridge itself, not through lib/api.ts,
+// so the job status for these tests is set here.
+const bridge = vi.hoisted(() => ({ job: { status: 'running', step: 3, total: 40, message: 'Running the 40 test pairs: 3 of 40' } }));
+vi.mock('@forge/bridge', () => ({
+  invoke: async (name: string) => (name === 'kit.getJob' ? bridge.job : undefined),
+  view: { theme: { enable: async () => undefined } },
+}));
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { BaselineRow, MathView } from '@contracts';
 import { setTransport } from '../lib/api';
@@ -120,7 +127,6 @@ describe('[ours] Check the math tab', () => {
     setTransport(async (name) => {
       calls.push(name);
       if (name === 'startEval') return ok({ jobId: 'j1' });
-      if (name === 'getJob') return ok({ status: 'running', step: 3, total: 40, message: 'Running the 40 test pairs: 3 of 40' });
       return ok(makeView());
     });
     render(<MathTab go={() => undefined} />);

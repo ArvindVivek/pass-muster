@@ -7,8 +7,8 @@ import InformationIcon from '@atlaskit/icon/core/information';
 import Select from '@atlaskit/select';
 import type { SetupView } from '@contracts';
 import { JudgeGuide } from '../components/JudgeGuide';
-import { ErrorState, JobProgress, LoadingState } from '../kitui';
-import { invoke } from '../lib/api';
+import { ErrorState, JobProgress, LoadingState } from '@kit/ui';
+import { invoke, LOAD_FAILED } from '../lib/api';
 import { color, radius, space } from '../theme';
 import type { TabProps } from './types';
 
@@ -56,7 +56,7 @@ export function SetupTab(_props: TabProps) {
 
   useEffect(() => { void load(); }, [load]);
 
-  if (failed) return <ErrorState onRetry={() => { setView(null); void load(); }} />;
+  if (failed) return <ErrorState title={LOAD_FAILED} onRetry={() => { setView(null); void load(); }} />;
   if (!view) return <LoadingState layout="list" rows={6} />;
 
   const admin = view.isAdmin;

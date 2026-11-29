@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { aliases, repoRoot } from './aliases.ts';
+import { aliases, dedupe, mockBridgeAlias, repoRoot } from './aliases.ts';
 
 // Forge serves the build from a relative path inside Jira's iframe, so assets use base './'.
 // `--mode mock` swaps the Forge bridge for in-memory sample data, for screenshots and UI work
@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => ({
   define: {
     __CO_MOCK__: JSON.stringify(mode === 'mock'),
   },
-  resolve: { alias: aliases },
+  resolve: { alias: mode === 'mock' ? { ...aliases, ...mockBridgeAlias } : aliases, dedupe },
   server: { fs: { allow: [repoRoot] } },
   // Atlaskit's icon glyphs (@atlaskit/icon/core/*) ship as CommonJS only, with `exports.default`.
   // Vite 8 follows Node rules in a "type": "module" package, so `import Icon from` gave the

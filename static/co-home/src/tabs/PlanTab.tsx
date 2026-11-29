@@ -12,8 +12,8 @@ import Lozenge from '@atlaskit/lozenge';
 import Modal, { ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition } from '@atlaskit/modal-dialog';
 import type { AssessmentRow, PlanView, PlanViewItem } from '@contracts';
 import { formatDate } from '@engine/dates';
-import { EmptyState, ErrorState, LoadingState } from '../kitui';
-import { invoke } from '../lib/api';
+import { EmptyState, ErrorState, LoadingState } from '@kit/ui';
+import { invoke, LOAD_FAILED } from '../lib/api';
 import { color, radius, space } from '../theme';
 import type { TabProps } from './types';
 
@@ -120,7 +120,7 @@ export function PlanTab(_props: TabProps) {
 
   useEffect(() => { void load(); }, [load]);
 
-  if (failed) return <ErrorState onRetry={() => { setView(null); void load(); }} />;
+  if (failed) return <ErrorState title={LOAD_FAILED} onRetry={() => { setView(null); void load(); }} />;
   if (!view) return <LoadingState layout="table" rows={10} />;
 
   const onDate = async (value: string) => {

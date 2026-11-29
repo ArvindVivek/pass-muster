@@ -312,6 +312,33 @@ export async function mockTransport(name: string, payload: unknown): Promise<unk
   }
 }
 
+// Why 74,000: one full sample check, 96 pairs at about 770 tokens each (design.md section 9).
+const SAMPLE_CHECK_TOKENS = 74_000;
+// Why 150,000: the kit's default LLM_DAILY_TOKENS_PER_INSTALL (design.md section 12).
+const DAILY_TOKEN_LIMIT = 150_000;
+
+/**
+ * The two resolvers the kit adds with registerKitResolvers (kit contract C14). The kit UI calls
+ * them through @forge/bridge and reads bare values, with no ApiResult envelope:
+ * kit.getJob gives a JobStatus, and kit.limits gives LimitsInfo.
+ */
+export async function mockKitCall(name: string, payload: unknown): Promise<unknown> {
+  await new Promise((r) => setTimeout(r, LATENCY_MS));
+  if (name === 'kit.getJob') {
+    const jobId = (payload as { jobId?: unknown } | undefined)?.jobId;
+    if (typeof jobId !== 'string' || !db.jobs.has(jobId)) {
+      return { status: 'failed', step: 0, total: 0, message: 'This job was not found.' };
+    }
+    return handlers.getJob({ jobId });
+  }
+  if (name === 'kit.limits') {
+    const midnight = new Date(`${today}T00:00:00.000Z`);
+    midnight.setUTCDate(midnight.getUTCDate() + 1);
+    return { aiOn: db.aiOn, usedTokens: db.checked ? SAMPLE_CHECK_TOKENS : 0, dailyLimit: DAILY_TOKEN_LIMIT, resetsAt: midnight.toISOString() };
+  }
+  throw new Error(`mock bridge has no kit resolver named ${name}`);
+}
+
 /** For tests: start over from the URL's start state. */
 export function resetMock(): void {
   db = freshDb();
