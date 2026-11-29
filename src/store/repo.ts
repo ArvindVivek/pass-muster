@@ -4,6 +4,7 @@
 import { sql } from '@forge/sql';
 import type { AssessmentRow, EvidenceKind, WeakItem } from '../contracts';
 import type { Finding, Partial, ReqId, Status } from '../engine/types';
+import type { Verdict } from '../ai/schema';
 
 export interface StatusRow {
   reqId: ReqId; status: Status; partial: Partial; readyToConfirm: boolean;
@@ -27,7 +28,7 @@ export interface EvidenceLinkRow {
 }
 export type EvidenceInput = Omit<EvidenceLinkRow, 'id' | 'addedAt' | 'state' | 'seedTag'> & Partial_<Pick<EvidenceLinkRow, 'id' | 'state' | 'seedTag'>>;
 
-export type Verdict = 'on_topic' | 'partly' | 'off_topic';
+export type { Verdict };
 export interface EvidenceCheckRow {
   id: string; reqId: ReqId; evidenceId: string; verdict: Verdict | null; quote: string | null;
   reason: string | null; flagDraft: boolean; failed: boolean; checkedAt: string; inputHash: string;
