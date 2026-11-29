@@ -3,9 +3,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LlmProvider, LlmRequest, LlmResult } from '../../src/kit/types';
 
-vi.mock('@forge/llm', async () => (await import('../kit-fakes/llm')).llmModule());
-vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
-vi.mock('@forge/sql', async () => (await import('../kit-fakes/sql')).sqlModule());
+vi.mock('@forge/llm', async () => (await import('../../src/kit/testing/llm')).llmModule());
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
+vi.mock('@forge/sql', async () => (await import('../../src/kit/testing/sql')).sqlModule());
 vi.mock('@forge/api', () => ({
   default: {},
   getAppContext: () => ({ installationAri: { installationId: 'install-test' } }),
@@ -25,9 +25,9 @@ import { EVIDENCE_MAX_OUTPUT_TOKENS, evidenceInputHash } from '../../src/ai/prom
 import { NO_QUOTE_REASON } from '../../src/ai/quoteGuard';
 import { EVIDENCE_SCHEMA } from '../../src/ai/schema';
 import { getLlm } from '../../src/kit';
-import { fakeKvs } from '../kit-fakes/kvs';
-import { fakeLlm } from '../kit-fakes/llm';
-import { fakeSql } from '../kit-fakes/sql';
+import { fakeKvs } from '../../src/kit/testing/kvs';
+import { fakeLlm } from '../../src/kit/testing/llm';
+import { fakeSql } from '../../src/kit/testing/sql';
 
 const req = { id: 'SC.L2-3.13.16', shortName: 'Data at Rest', statement: 'Protect the confidentiality of CUI at rest.' };
 const TEXT = 'Every laptop uses BitLocker. The IT lead checks recovery keys each quarter.';

@@ -4,9 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { JobStepContext, LlmProvider, LlmRequest, LlmResult } from '../../src/kit/types';
 import type { EvidenceCheckRow, EvidenceLinkRow, StatusRow } from '../../src/store/repo';
-import { FakeTable } from '../kit-fakes/sql';
-
-vi.mock('@forge/llm', async () => (await import('../kit-fakes/llm')).llmModule());
+import { FakeTable } from '../../src/kit/testing/sql';
 
 const db = vi.hoisted(() => ({
   statuses: [] as StatusRow[],

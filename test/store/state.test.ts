@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/sql', async () => (await import('../kit-fakes/sql')).sqlModule());
-vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
+vi.mock('@forge/sql', async () => (await import('../../src/kit/testing/sql')).sqlModule());
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
 
-import { fakeSql } from '../kit-fakes/sql';
-import { fakeKvs } from '../kit-fakes/kvs';
+import { fakeSql } from '../../src/kit/testing/sql';
+import { fakeKvs } from '../../src/kit/testing/kvs';
 import { loadEngineState } from '../../src/store/state';
 import * as settings from '../../src/store/settings';
 import { computeScore } from '../../src/engine/score';

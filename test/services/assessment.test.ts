@@ -1,11 +1,11 @@
 // Save assessment (docs/design.md section 4): a frozen snapshot that later edits never change.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
-vi.mock('@forge/api', async () => (await import('../kit-fakes/api')).apiModule());
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
+vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
 vi.mock('../../src/store/repo', async () => (await import('./fakeRepo')).repoModule());
 
-import { fakeKvs } from '../kit-fakes/kvs';
+import { fakeKvs } from '../../src/kit/testing/kvs';
 import { db, seedLikeTheJob } from './fakeRepo';
 import { saveAssessment } from '../../src/services/assessment';
 import { setStatus } from '../../src/services/confirm';

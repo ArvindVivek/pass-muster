@@ -1,12 +1,12 @@
 // Recheck, the shared Jira-to-plan update, and the Plan view (docs/design.md sections 2 and 6).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
-vi.mock('@forge/api', async () => (await import('../kit-fakes/api')).apiModule());
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
+vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
 vi.mock('../../src/store/repo', async () => (await import('./fakeRepo')).repoModule());
 
-import { fakeApi, type FakeCall } from '../kit-fakes/api';
-import { fakeKvs } from '../kit-fakes/kvs';
+import { fakeApi, type FakeRequest } from '../../src/kit/testing/api';
+import { fakeKvs } from '../../src/kit/testing/kvs';
 import { db, fakeRepo, seedLikeTheJob } from './fakeRepo';
 import { applyIssueStates, buildPlanView, OWNER_UNKNOWN, RECHECK_MAX_KEYS, recheck, recheckKeys } from '../../src/services/plan';
 import { buildBoard } from '../../src/services/board';
@@ -16,7 +16,7 @@ import type { PlanItemRow } from '../../src/store/repo';
 
 /** Answers the JQL search: every key in `done` is in the done category. */
 function jiraSearch(done: Set<string>): void {
-  fakeApi.on('POST', '/rest/api/3/search/jql', (call: FakeCall) => {
+  fakeApi.on('POST', '/rest/api/3/search/jql', (call: FakeRequest) => {
     const jql = (call.body as { jql: string }).jql;
     const keys = jql.replace(/^key in \(|\)$/g, '').split(', ');
     return {
@@ -48,7 +48,7 @@ describe('Recheck', () => {
     for (const p of items) await fakeRepo.upsertPlanItem(p);
     jiraSearch(new Set());
     await recheck();
-    const calls = fakeApi.callsTo('/rest/api/3/search/jql');
+    const calls = fakeApi.find('POST', '/rest/api/3/search/jql');
     expect(calls.length).toBeGreaterThanOrEqual(1);
     expect((calls[0]!.body as { jql: string }).jql.split(', ')).toHaveLength(200);
     expect(calls.every((c) => c.as === 'user')).toBe(true);
@@ -128,16 +128,16 @@ describe('the Plan view', () => {
   });
 
   it('[design 5] shows owners by display name, read as the user', async () => {
-    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, { status: 200, body: { values: [{ accountId: 'acc-owner', displayName: 'Robin Lee' }] } });
+    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, () => ({ status: 200, body: { values: [{ accountId: 'acc-owner', displayName: 'Robin Lee' }] } }));
     const view = await buildPlanView('2026-11-28');
     expect(view.items).toHaveLength(SAMPLE_GAPS.length);
     expect(view.items.every((i) => i.owner === 'Robin Lee')).toBe(true);
-    expect(fakeApi.callsTo(/user\/bulk/)[0]!.as).toBe('user');
+    expect(fakeApi.find('GET', /user\/bulk/)[0]!.as).toBe('user');
   });
 
   it('[ours] when Jira cannot give names, owners still show as assigned', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, { status: 500 });
+    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, () => ({ status: 500 }));
     const view = await buildPlanView('2026-11-28');
     expect(view.items.every((i) => i.owner === OWNER_UNKNOWN)).toBe(true);
     vi.restoreAllMocks();

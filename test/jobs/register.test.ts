@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/llm', async () => (await import('../kit-fakes/llm')).llmModule());
 const defineJob = vi.hoisted(() => vi.fn());
 vi.mock('../../src/kit', async (importOriginal) => ({ ...(await importOriginal<object>()), defineJob }));
 

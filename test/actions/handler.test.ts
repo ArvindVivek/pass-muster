@@ -2,7 +2,7 @@
 // context only, reads only, no AI, and a plain answer for every failure.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/llm', async () => (await import('../kit-fakes/llm')).llmModule());
+vi.mock('@forge/llm', async () => (await import('../../src/kit/testing/llm')).llmModule());
 
 const h = vi.hoisted(() => ({
   allow: true,
@@ -36,7 +36,7 @@ vi.mock('../../src/store/settings', () => ({
   setSeedState: vi.fn(),
 }));
 
-import { fakeLlm } from '../kit-fakes/llm';
+import { fakeLlm } from '../../src/kit/testing/llm';
 import { hasPermission } from '../../src/services/access';
 import { buildBoard } from '../../src/services/board';
 import { loadEngineState } from '../../src/store/state';

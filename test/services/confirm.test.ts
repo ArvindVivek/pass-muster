@@ -2,12 +2,12 @@
 // lower applies at once, the ready hint never changes a status, URLs are never fetched.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
-vi.mock('@forge/api', async () => (await import('../kit-fakes/api')).apiModule());
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
+vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
 vi.mock('../../src/store/repo', async () => (await import('./fakeRepo')).repoModule());
 
-import { fakeApi } from '../kit-fakes/api';
-import { fakeKvs } from '../kit-fakes/kvs';
+import { fakeApi } from '../../src/kit/testing/api';
+import { fakeKvs } from '../../src/kit/testing/kvs';
 import { db, fakeRepo } from './fakeRepo';
 import { confirmReady, linkEvidence, setStatus, unlinkEvidence } from '../../src/services/confirm';
 import { CallError } from '../../src/services/access';
@@ -93,7 +93,7 @@ describe('the confirm flow', () => {
 describe('evidence links', () => {
   it('[design 6] a URL is stored as pasted and never fetched', async () => {
     await linkEvidence('acc-7', REQ, { kind: 'url', ref: 'https://intranet.example.com/policies/access' });
-    expect(fakeApi.calls).toHaveLength(0);
+    expect(fakeApi.requests).toHaveLength(0);
     expect([...db.links.values()][0]).toMatchObject({ kind: 'url', ref: 'https://intranet.example.com/policies/access', title: 'intranet.example.com/policies/access', addedBy: 'acc-7', state: 'confirmed' });
   });
 
@@ -102,15 +102,15 @@ describe('evidence links', () => {
   });
 
   it('[design 6] a Jira work item is read as the user for its title', async () => {
-    fakeApi.on('GET', /^\/rest\/api\/3\/issue\/SECEV-4\?/, { status: 200, body: { fields: { summary: 'Badge log', labels: [], status: { name: 'Done' } } } });
+    fakeApi.on('GET', /^\/rest\/api\/3\/issue\/SECEV-4\?/, () => ({ status: 200, body: { fields: { summary: 'Badge log', labels: [], status: { name: 'Done' } } } }));
     await linkEvidence('acc-7', REQ, { kind: 'jira_issue', ref: 'https://x.atlassian.net/browse/secev-4' });
-    expect(fakeApi.calls[0]!.as).toBe('user');
+    expect(fakeApi.requests[0]!.as).toBe('user');
     expect([...db.links.values()][0]).toMatchObject({ kind: 'jira_issue', ref: 'SECEV-4', title: 'SECEV-4 Badge log' });
   });
 
   it('[design 6] a Confluence page the user cannot open is refused plainly', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    fakeApi.on('GET', /^\/wiki\/api\/v2\/pages\//, { status: 403 });
+    fakeApi.on('GET', /^\/wiki\/api\/v2\/pages\//, () => ({ status: 403 }));
     expect(await codeOf(linkEvidence('a', REQ, { kind: 'confluence_page', ref: '123' }))).toBe('NOT_FOUND');
     expect(db.links.size).toBe(0);
     vi.restoreAllMocks();
@@ -119,7 +119,7 @@ describe('evidence links', () => {
   it('[ours] a site without Confluence refuses page links before any call', async () => {
     await updateSettings({ hasConfluence: false });
     expect(await codeOf(linkEvidence('a', REQ, { kind: 'confluence_page', ref: '123' }))).toBe('BAD_INPUT');
-    expect(fakeApi.calls).toHaveLength(0);
+    expect(fakeApi.requests).toHaveLength(0);
   });
 
   it('[ours] linking the same thing twice keeps one link', async () => {

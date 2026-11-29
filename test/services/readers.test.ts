@@ -2,9 +2,9 @@
 // to plain text, cut at 6,144 bytes, read through a faked @forge/api as the user or the app.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/api', async () => (await import('../kit-fakes/api')).apiModule());
+vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
 
-import { fakeApi } from '../kit-fakes/api';
+import { fakeApi } from '../../src/kit/testing/api';
 import {
   cutToBytes, decodeEntities, getPageText, pageIdFrom, probeConfluence, storageToText, TEXT_MAX_BYTES,
 } from '../../src/services/confluence';
@@ -55,20 +55,20 @@ describe('the 6,144-byte cut', () => {
 
 describe('getPageText', () => {
   it('[design 6] reads the page in storage format as the caller, with its labels and status', async () => {
-    fakeApi.on('GET', /^\/wiki\/api\/v2\/pages\/123\?/, {
+    fakeApi.on('GET', /^\/wiki\/api\/v2\/pages\/123\?/, () => ({
       status: 200,
       body: {
         title: 'DRAFT Access policy', status: 'current',
         labels: { results: [{ name: 'policy' }] },
         body: { storage: { value: `<p>${'x '.repeat(4000)}</p>` } },
       },
-    });
+    }));
     const page = await getPageText('123', 'user');
     expect(page.title).toBe('DRAFT Access policy');
     expect(page.status).toBe('current');
     expect(page.labels).toEqual(['policy']);
     expect(bytes(page.text)).toBeLessThanOrEqual(TEXT_MAX_BYTES);
-    const [call] = fakeApi.callsTo(/^\/wiki\/api\/v2\/pages\/123/);
+    const [call] = fakeApi.find('GET', /^\/wiki\/api\/v2\/pages\/123/);
     expect(call!.as).toBe('user');
     expect(call!.product).toBe('confluence');
     expect(call!.path).toContain('body-format=storage');
@@ -76,11 +76,11 @@ describe('getPageText', () => {
 
   it('[ours] rejects an id that is not a page number, before any call', async () => {
     await expect(getPageText('12/../34', 'user')).rejects.toThrow();
-    expect(fakeApi.calls).toHaveLength(0);
+    expect(fakeApi.requests).toHaveLength(0);
   });
 
   it('[ours] a page the caller cannot open throws', async () => {
-    fakeApi.on('GET', /^\/wiki\/api\/v2\/pages\//, { status: 403, body: {} });
+    fakeApi.on('GET', /^\/wiki\/api\/v2\/pages\//, () => ({ status: 403, body: {} }));
     await expect(getPageText('9', 'user')).rejects.toThrow();
   });
 
@@ -92,13 +92,14 @@ describe('getPageText', () => {
   });
 
   it('[design 6] the Confluence probe: 200 yes, 404 or 403 no, anything else unknown', async () => {
-    fakeApi.on('GET', '/wiki/api/v2/spaces?limit=1', { status: 200, body: { results: [] } });
+    const spaces = /^\/wiki\/api\/v2\/spaces\?limit=1$/;
+    fakeApi.on('GET', spaces, () => ({ status: 200, body: { results: [] } }));
     expect(await probeConfluence('app')).toBe(true);
-    fakeApi.on('GET', '/wiki/api/v2/spaces?limit=1', { status: 404 });
+    fakeApi.on('GET', spaces, () => ({ status: 404 }));
     expect(await probeConfluence('app')).toBe(false);
-    fakeApi.on('GET', '/wiki/api/v2/spaces?limit=1', { status: 403 });
+    fakeApi.on('GET', spaces, () => ({ status: 403 }));
     expect(await probeConfluence('app')).toBe(false);
-    fakeApi.on('GET', '/wiki/api/v2/spaces?limit=1', { status: 500 });
+    fakeApi.on('GET', spaces, () => ({ status: 500 }));
     expect(await probeConfluence('app')).toBeNull();
   });
 });
@@ -129,14 +130,14 @@ describe('Jira ADF to text', () => {
   });
 
   it('[design 6] getIssueText reads summary, description, labels and status', async () => {
-    fakeApi.on('GET', /^\/rest\/api\/3\/issue\/SECEV-3\?/, {
+    fakeApi.on('GET', /^\/rest\/api\/3\/issue\/SECEV-3\?/, () => ({
       status: 200,
       body: { key: 'SECEV-3', fields: { summary: 'Badge policy', description: adf, labels: ['draft'], status: { name: 'To Do' } } },
-    });
+    }));
     const t = await getIssueText('SECEV-3', 'app');
     expect(t).toMatchObject({ title: 'Badge policy', status: 'To Do', labels: ['draft'] });
     expect(t.text).toContain('Badge policy Ask @Pat');
-    expect(fakeApi.callsTo(/SECEV-3/)[0]!.as).toBe('app');
+    expect(fakeApi.find('GET', /SECEV-3/)[0]!.as).toBe('app');
   });
 
   it('[ours] work item keys come from a key or a /browse/ link', () => {
@@ -161,25 +162,26 @@ describe('the draft flag', () => {
   });
 
   it('[ours] the real fetchers read with the caller given', async () => {
-    fakeApi.on('GET', /^\/rest\/api\/3\/issue\//, { status: 200, body: { fields: { summary: 'S', labels: [], status: { name: 'Done' } } } });
-    fakeApi.on('GET', /^\/wiki\/api\/v2\/pages\//, { status: 200, body: { title: 'P', status: 'current', body: { storage: { value: '<p>x</p>' } } } });
+    fakeApi.on('GET', /^\/rest\/api\/3\/issue\//, () => ({ status: 200, body: { fields: { summary: 'S', labels: [], status: { name: 'Done' } } } }));
+    fakeApi.on('GET', /^\/wiki\/api\/v2\/pages\//, () => ({ status: 200, body: { title: 'P', status: 'current', body: { storage: { value: '<p>x</p>' } } } }));
     const f = evidenceFetchers('app');
     expect((await f.getIssueText('A-1')).title).toBe('S');
     expect((await f.getPageText('5')).text).toBe('x');
-    expect(fakeApi.calls.every((c) => c.as === 'app')).toBe(true);
+    expect(fakeApi.requests.every((c) => c.as === 'app')).toBe(true);
   });
 });
 
 describe('Jira work item state', () => {
   it('[design 6] statusCategory done means done; owner and due date come along', async () => {
-    fakeApi.on('GET', /^\/rest\/api\/3\/issue\/SECFIX-41\?/, {
+    fakeApi.on('GET', /^\/rest\/api\/3\/issue\/SECFIX-41\?/, () => ({
       status: 200,
       body: { key: 'SECFIX-41', fields: { status: { statusCategory: { key: 'done' } }, assignee: { accountId: 'acc-9' }, duedate: '2026-12-20' } },
-    });
+    }));
     expect(await getIssueState('SECFIX-41', 'app')).toEqual({ key: 'SECFIX-41', done: true, ownerAccountId: 'acc-9', dueDate: '2026-12-20' });
   });
 
   it('[ours] a work item that is gone reads as null', async () => {
+    fakeApi.on('GET', /^\/rest\/api\/3\/issue\/SECFIX-404\?/, () => ({ status: 404 }));
     expect(await getIssueState('SECFIX-404', 'app')).toBeNull();
   });
 
@@ -197,6 +199,6 @@ describe('Jira work item state', () => {
     });
     const states = await searchIssueStates(['SECFIX-41', 'SECFIX-42', 'bad key'], 'user');
     expect(states.map((s) => [s.key, s.done])).toEqual([['SECFIX-41', false], ['SECFIX-42', true]]);
-    expect(fakeApi.calls.every((c) => c.as === 'user')).toBe(true);
+    expect(fakeApi.requests.every((c) => c.as === 'user')).toBe(true);
   });
 });

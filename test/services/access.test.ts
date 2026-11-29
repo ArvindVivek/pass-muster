@@ -2,11 +2,11 @@
 // Jira admins only before a project is set, ANY always, answers cached 60 s per account.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/api', async () => (await import('../kit-fakes/api')).apiModule());
-vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
+vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
 
-import { fakeApi } from '../kit-fakes/api';
-import { fakeKvs } from '../kit-fakes/kvs';
+import { fakeApi } from '../../src/kit/testing/api';
+import { fakeKvs } from '../../src/kit/testing/kvs';
 import { CALL_PERMISSION } from '../../src/contracts';
 import {
   clearPermissionCache, deniedMessage, hasPermission, NEEDS_SETUP_MESSAGE, PERMISSION_CACHE_MS, type Permission,
@@ -16,10 +16,10 @@ import { updateSettings } from '../../src/store/settings';
 type Grant = { BROWSE_PROJECTS: boolean; EDIT_ISSUES: boolean; ADMINISTER: boolean };
 
 function jiraSays(g: Grant): void {
-  fakeApi.on('GET', /^\/rest\/api\/3\/mypermissions\?/, {
+  fakeApi.on('GET', /^\/rest\/api\/3\/mypermissions\?/, () => ({
     status: 200,
     body: { permissions: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, { havePermission: v }])) },
-  });
+  }));
 }
 
 const VIEWER: Grant = { BROWSE_PROJECTS: true, EDIT_ISSUES: false, ADMINISTER: false };
@@ -73,7 +73,7 @@ describe('the permission matrix with project SECFIX set', () => {
   it('[design 5] asks Jira about the configured project, as the user', async () => {
     jiraSays(EDITOR);
     await hasPermission('acc-1', 'EDIT_ISSUES');
-    const [call] = fakeApi.callsTo(/mypermissions/);
+    const [call] = fakeApi.find('GET', /mypermissions/);
     expect(call!.as).toBe('user');
     expect(call!.path).toContain('projectKey=SECFIX');
     expect(call!.path).toContain('permissions=BROWSE_PROJECTS%2CEDIT_ISSUES%2CADMINISTER');
@@ -90,7 +90,7 @@ describe('before a project is set', () => {
     jiraSays(ADMIN_ONLY);
     expect(await hasPermission('acc-a', 'BROWSE_PROJECTS')).toBe(true);
     expect(await hasPermission('acc-a', 'ADMINISTER')).toBe(true);
-    expect(fakeApi.callsTo(/mypermissions/)[0]!.path).not.toContain('projectKey');
+    expect(fakeApi.find('GET', /mypermissions/)[0]!.path).not.toContain('projectKey');
   });
 
   it('[design 5] the refusal says to ask an admin to set up Pass Muster', () => {
@@ -111,17 +111,17 @@ describe('the cache and failures', () => {
     await hasPermission('acc-1', 'BROWSE_PROJECTS');
     await hasPermission('acc-1', 'EDIT_ISSUES');
     await hasPermission('acc-2', 'EDIT_ISSUES');
-    expect(fakeApi.callsTo(/mypermissions/)).toHaveLength(2);
+    expect(fakeApi.find('GET', /mypermissions/)).toHaveLength(2);
     vi.setSystemTime(new Date(Date.now() + PERMISSION_CACHE_MS - 1));
     await hasPermission('acc-1', 'EDIT_ISSUES');
-    expect(fakeApi.callsTo(/mypermissions/)).toHaveLength(2);
+    expect(fakeApi.find('GET', /mypermissions/)).toHaveLength(2);
     vi.setSystemTime(new Date(Date.now() + 2));
     await hasPermission('acc-1', 'EDIT_ISSUES');
-    expect(fakeApi.callsTo(/mypermissions/)).toHaveLength(3);
+    expect(fakeApi.find('GET', /mypermissions/)).toHaveLength(3);
   });
 
   it('[ours] a Jira failure is a no, logged, and never cached', async () => {
-    fakeApi.on('GET', /mypermissions/, { status: 500 });
+    fakeApi.on('GET', /mypermissions/, () => ({ status: 500 }));
     expect(await hasPermission('acc-1', 'BROWSE_PROJECTS')).toBe(false);
     expect(console.error).toHaveBeenCalled();
     jiraSays(VIEWER);
@@ -135,7 +135,7 @@ describe('the cache and failures', () => {
     jiraSays(OUTSIDER);
     fakeApi.installId = 'install-b';
     expect(await hasPermission('acc-1', 'ADMINISTER')).toBe(false);
-    expect(fakeApi.callsTo(/mypermissions/)).toHaveLength(2);
+    expect(fakeApi.find('GET', /mypermissions/)).toHaveLength(2);
   });
 
   it('[ours] with no install id the cache is never read or written', async () => {
@@ -149,7 +149,7 @@ describe('the cache and failures', () => {
     expect(await hasPermission('acc-2', 'ADMINISTER')).toBe(true);
     jiraSays(OUTSIDER);
     expect(await hasPermission('acc-2', 'ADMINISTER')).toBe(false);   // not written: asked again
-    expect(fakeApi.callsTo(/mypermissions/)).toHaveLength(4);
+    expect(fakeApi.find('GET', /mypermissions/)).toHaveLength(4);
   });
 
   it('[ours] when the install id cannot be read at all, a Jira failure is still a no', async () => {
@@ -158,7 +158,7 @@ describe('the cache and failures', () => {
       get: () => { throw new Error('no app context'); },
     });
     try {
-      fakeApi.on('GET', /mypermissions/, { status: 500 });
+      fakeApi.on('GET', /mypermissions/, () => ({ status: 500 }));
       expect(await hasPermission('acc-1', 'BROWSE_PROJECTS')).toBe(false);
       jiraSays(VIEWER);
       expect(await hasPermission('acc-1', 'BROWSE_PROJECTS')).toBe(true);
@@ -173,7 +173,7 @@ describe('the cache and failures', () => {
   it('[ours] an empty account id never passes and never calls Jira', async () => {
     jiraSays(ADMIN);
     expect(await hasPermission('', 'BROWSE_PROJECTS')).toBe(false);
-    expect(fakeApi.calls).toHaveLength(0);
+    expect(fakeApi.requests).toHaveLength(0);
   });
 
   it('[design 5] the refusal wording names the project and the kind of access', () => {

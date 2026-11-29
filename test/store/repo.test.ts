@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/sql', async () => (await import('../kit-fakes/sql')).sqlModule());
+vi.mock('@forge/sql', async () => (await import('../../src/kit/testing/sql')).sqlModule());
 
-import { fakeMigrationRunner, fakeSql } from '../kit-fakes/sql';
+import { fakeMigrationRunner, fakeSql } from '../../src/kit/testing/sql';
 import { KIT_MIGRATIONS, runMigrations } from '../../src/kit/sql/migrations';
 import { APP_MIGRATIONS } from '../../src/store/schema';
 import * as repo from '../../src/store/repo';

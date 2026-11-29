@@ -2,12 +2,12 @@
 // The sample company reads 84 with 6 weak points with AI off, as the demo script says.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
-vi.mock('@forge/api', async () => (await import('../kit-fakes/api')).apiModule());
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
+vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
 vi.mock('../../src/store/repo', async () => (await import('./fakeRepo')).repoModule());
 
-import { fakeApi } from '../kit-fakes/api';
-import { fakeKvs } from '../kit-fakes/kvs';
+import { fakeApi } from '../../src/kit/testing/api';
+import { fakeKvs } from '../../src/kit/testing/kvs';
 import { db, fakeRepo, seedLikeTheJob } from './fakeRepo';
 import { boardFrom, buildBoard, evidenceUrl, loadBoardData } from '../../src/services/board';
 import { WHY_DRAFT, WHY_NO_EVIDENCE } from '../../src/services/evidence';
@@ -31,7 +31,7 @@ describe('the seeded board', () => {
     expect(board.weak.points).toBe(6);
     expect(board.rows).toHaveLength(110);
     expect(board.aiOn).toBe(false);
-    expect(fakeApi.calls).toHaveLength(0);
+    expect(fakeApi.requests).toHaveLength(0);
   });
 
   it('[design 9] the weak points are the draft page and one requirement with no link', async () => {
