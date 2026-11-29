@@ -78,7 +78,7 @@ This tab has its own layout. It is not Day Zero's "Check quality" design: rule t
    - Rows: "A link exists, so it counts", "Keyword match" and "Pass Muster".
    - Columns: "Off topic called On topic" (the headline, first column) and "Accuracy".
    - Under the table: the label hash, the prompt hash, the model, the run date, and the note "40 written test pairs, labeled before the prompt was tuned. Real evidence is screenshots, exports and settings."
-   - A **Run again** button, gated by `canRerun`. When it is blocked: "You can run this twice a day per site." (`EVAL_LIMIT_TEXT` in `src/ai/budget.ts`.)
+   - A **Run again** button, gated by `canRerun`. When it is blocked: "You can run this once a day per site." (`EVAL_LIMIT_TEXT` in `src/ai/budget.ts`.)
 3. The kit's cost line. Nothing else.
 
 ### Setup tab
@@ -910,12 +910,12 @@ The third weak item is MP.L2-3.8.9 "Protect backups" (1 point): Met, with **no l
 
 | Guard | Value | Why |
 | --- | --- | --- |
-| `LLM_DAILY_TOKENS_PER_INSTALL` | 220,000 (`DAILY_TOKEN_CAP` in `src/ai/budget.ts`; the owner sets the Forge variable, because the kit default is 150,000) | One full sample check (112,500) plus the two eval runs the kit allows (85,400) plus room held for 4 running calls (5,000) is 202,900. The other 17,100 re-checks about 14 edited pages. Measured, not guessed: see section 9. The default of 150,000 would stop the first eval run partway after a sample check |
+| Daily AI tokens per site | 220,000 (`DAILY_TOKEN_CAP` in `src/ai/budget.ts`, passed to the kit by `init({ dailyTokens })` in `src/index.ts`; the kit default is 150,000, and the Forge variable `LLM_DAILY_TOKENS_PER_INSTALL` still wins when set) | One full sample check (112,500) plus the one eval run the kit allows (42,700) plus room held for 4 running calls (5,000) is 160,200. The other 59,800 re-checks about 51 edited pages. Measured, not guessed: see section 9. The default of 150,000 would stop the eval run partway after a sample check |
 | `LLM_MONTHLY_USD_GLOBAL` | 40 | Portfolio guard from the kit |
 | Claude Console workspace limit | Set by the owner ($100 in December) | The only hard stop on spend |
 | `MAX_PAIRS_PER_RUN` | 120 | 110 requirements plus a few extra links. Bounds one press |
 | Cache by `input_hash` | Pressing again costs 0 | Judges will press twice |
-| `canRerun` on the eval | Twice per site per day (the kit rc1 rule; the token cap holds both runs) | Stops a judge loop on the eval |
+| `canRerun` on the eval | Once per site per day (the kit v0.1.0 default, `evalRerunsPerDay` 1; the token cap holds it) | Stops a judge loop on the eval |
 | Fast tier only | `claude-haiku-5-5`, `effort: low` | The paper test decides whether that is enough. Moving to the smart tier is one constant, and it needs a new eval run |
 | No scheduled or looping AI | None | Every call starts from a person's press |
 
@@ -956,7 +956,7 @@ Rules that keep them apart (build agents must keep these):
 - `ANTHROPIC_API_KEY`.
 - `LLM_MODEL_FAST`: default `claude-haiku-5-5`.
 - `LLM_MODEL_SMART`: default `claude-sonnet-5-5`.
-- `LLM_DAILY_TOKENS_PER_INSTALL`: the kit default is 150000; Pass Muster sets 220000 (section 12).
+- `LLM_DAILY_TOKENS_PER_INSTALL`: optional. Without it the kit uses the `init({ dailyTokens })` value, which Pass Muster sets to 220000 (section 12).
 - `LLM_MONTHLY_USD_GLOBAL`: default 40.
 
 Pass Muster adds none.
@@ -990,7 +990,9 @@ export function record(installId: string, usage: LlmUsage): Promise<void>;
 
 // kit/jobs: durable work on @forge/events queues
 export function defineJob<P, S>(type: string, steps: JobStep<P, S>[]): void;   // each step idempotent
-export function enqueue<P>(type: string, payload: P, idemKey: string): Promise<{ jobId: string }>;
+// v0.1.0: `owner` is the account that may read the job through kit.getJob; others need
+// registerKitResolvers' canViewJob (src/handlers/resolver.ts) to say yes.
+export function enqueue<P>(type: string, payload: P, idemKey: string, options?: { owner?: string }): Promise<{ jobId: string }>;
 export function getJob(jobId: string): Promise<{ status: 'queued' | 'running' | 'done' | 'failed'; step: number; total: number; message: string }>;
 export function reap(): Promise<number>;   // scheduled trigger; re-queues stalled jobs
 
@@ -998,11 +1000,14 @@ export function reap(): Promise<number>;   // scheduled trigger; re-queues stall
 export interface EvalResult { setId: string; n: number; metrics: Record<string, number>; labelsHash: string; promptHash: string; ranAt: string; }
 export function runEval<I, L>(setId: string, items: { input: I; label: L }[], run: (i: I) => Promise<L>, score: Scorer<L>): Promise<EvalResult>;
 export function lastEval(setId: string): Promise<EvalResult | null>;
-export function canRerun(setId: string): Promise<boolean>;   // one re-run per site per day
+export function canRerun(setId: string): Promise<boolean>;   // one run per site per day (evalRerunsPerDay)
+
+// kit/app-config (v0.1.0): called once at module load, in src/index.ts
+export function init(config: { dailyTokens?: number; evalRerunsPerDay?: number; appName?: string }): void;
 
 // kit/seed: everything created is recorded, so removal deletes only our objects
-export function ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<string>;
-export function ensureIssue(externalKey: string, fields: IssueFields): Promise<string>;
+export function ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<{ id: string; key: string }>;
+export function ensureIssue(externalKey: string, fields: IssueFields): Promise<{ id: string; key: string }>;
 export function ensurePage(externalKey: string, spaceKey: string, title: string, bodyStorage: string): Promise<string>;
 export function ensureRequest(externalKey: string, serviceDeskId: string, fields: RequestFields): Promise<string>;
 export function removeAll(seedTag: string): Promise<{ removed: number }>;
