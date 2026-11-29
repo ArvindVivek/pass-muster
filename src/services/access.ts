@@ -38,16 +38,30 @@ export function clearPermissionCache(): void {
 }
 
 // Module state can be shared between tenants in the Forge runtime, so the key names the install.
-function installId(): string {
+// Read per call, the same way as the kit's own getInstallId (src/kit/internal/install.ts), which
+// the kit does not export. Null when the install cannot be named: there is no shared fallback
+// key, because one would let a cached yes from one site answer for another.
+function installId(): string | null {
   try {
-    return getAppContext().installationAri.installationId;
+    const id = getAppContext().installationAri.installationId;
+    return typeof id === 'string' && id !== '' ? id : null;
   } catch {
-    return 'unknown-install';
+    return null;
   }
 }
 
+/**
+ * Jira's answer for the caller. The cache key holds everything the answer depends on: the
+ * install, the account and the project (the permission list asked for is fixed). Without an
+ * install id the cache is neither read nor written, and Jira is asked directly.
+ */
 async function granted(accountId: string, projectKey: string | null): Promise<Granted> {
-  const key = `${installId()}|${accountId}|${projectKey ?? ''}`;
+  const install = installId();
+  if (install === null) {
+    console.error('[access] no install id; asking Jira without the cache');
+    return myPermissions(projectKey);
+  }
+  const key = `${install}|${accountId}|${projectKey ?? ''}`;
   const now = Date.now();
   const hit = cache.get(key);
   if (hit && now - hit.at < PERMISSION_CACHE_MS) return hit.granted;

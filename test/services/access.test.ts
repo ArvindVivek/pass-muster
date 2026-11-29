@@ -128,6 +128,48 @@ describe('the cache and failures', () => {
     expect(await hasPermission('acc-1', 'BROWSE_PROJECTS')).toBe(true);
   });
 
+  it('[ours] the cache key names the install: a yes on one site never answers for another', async () => {
+    jiraSays(ADMIN);
+    fakeApi.installId = 'install-a';
+    expect(await hasPermission('acc-1', 'ADMINISTER')).toBe(true);
+    jiraSays(OUTSIDER);
+    fakeApi.installId = 'install-b';
+    expect(await hasPermission('acc-1', 'ADMINISTER')).toBe(false);
+    expect(fakeApi.callsTo(/mypermissions/)).toHaveLength(2);
+  });
+
+  it('[ours] with no install id the cache is never read or written', async () => {
+    // A yes cached under a real install, then the install id goes missing.
+    jiraSays(ADMIN);
+    expect(await hasPermission('acc-1', 'ADMINISTER')).toBe(true);
+    fakeApi.installId = '';
+    jiraSays(OUTSIDER);
+    expect(await hasPermission('acc-1', 'ADMINISTER')).toBe(false);   // not read: Jira is asked
+    jiraSays(ADMIN);
+    expect(await hasPermission('acc-2', 'ADMINISTER')).toBe(true);
+    jiraSays(OUTSIDER);
+    expect(await hasPermission('acc-2', 'ADMINISTER')).toBe(false);   // not written: asked again
+    expect(fakeApi.callsTo(/mypermissions/)).toHaveLength(4);
+  });
+
+  it('[ours] when the install id cannot be read at all, a Jira failure is still a no', async () => {
+    Object.defineProperty(fakeApi, 'installId', {
+      configurable: true,
+      get: () => { throw new Error('no app context'); },
+    });
+    try {
+      fakeApi.on('GET', /mypermissions/, { status: 500 });
+      expect(await hasPermission('acc-1', 'BROWSE_PROJECTS')).toBe(false);
+      jiraSays(VIEWER);
+      expect(await hasPermission('acc-1', 'BROWSE_PROJECTS')).toBe(true);
+      jiraSays(OUTSIDER);
+      expect(await hasPermission('acc-1', 'BROWSE_PROJECTS')).toBe(false);
+    } finally {
+      delete (fakeApi as { installId?: string }).installId;
+      fakeApi.reset();
+    }
+  });
+
   it('[ours] an empty account id never passes and never calls Jira', async () => {
     jiraSays(ADMIN);
     expect(await hasPermission('', 'BROWSE_PROJECTS')).toBe(false);
