@@ -1,0 +1,333 @@
+// The seed and unseed job steps against fakes: an in-memory kit (keyed by external key), an
+// in-memory repo built on FakeTable, and in-memory settings. No network, no Forge runtime.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const h = await vi.hoisted(async () => {
+  const { FakeTable } = await import('../kit-fakes/sql');
+  type R = Record<string, unknown>;
+  const settings = { projectKey: null as string | null, aiOn: true, confluenceSpaceKey: null as string | null, hasConfluence: null as boolean | null };
+  return {
+    tables: {
+      statuses: new FakeTable<R>('co_req_status', [['reqId']]),
+      plan: new FakeTable<R>('co_plan_item', [['id']]),
+      evidence: new FakeTable<R>('co_evidence_link', [['id']]),
+      checks: new FakeTable<R>('co_evidence_check', [['evidenceId', 'reqId']]),
+    },
+    settings,
+    seedState: { state: 'none', loadedAt: null, jobId: null } as { state: string; loadedAt: string | null; jobId: string | null },
+    conditionalCalls: [] as unknown[],
+    kit: {
+      tag: null as string | null,
+      issues: new Map<string, { key: string; fields: Record<string, unknown> }>(),
+      pages: new Map<string, { id: string; title: string; body: string }>(),
+      spaces: new Map<string, string>(),
+      projects: new Map<string, string>(),
+      counter: 40,
+      untagged: 0,
+      numericIds: false,
+    },
+  };
+});
+
+vi.mock('../../src/kit', () => {
+  const { kit } = h;
+  const wrapped = (): void => { if (kit.tag !== 'closeout-sample') kit.untagged++; };
+  return {
+    withSeedTag: async <T,>(tag: string, fn: () => Promise<T>): Promise<T> => {
+      kit.tag = tag;
+      try { return await fn(); } finally { kit.tag = null; }
+    },
+    ensureProject: async (key: string) => { wrapped(); kit.projects.set(key, `p-${key}`); return `p-${key}`; },
+    ensureSpace: async (key: string) => { wrapped(); kit.spaces.set(key, `s-${key}`); return `s-${key}`; },
+    // Keys start at 41, so a job that assumed 'SECFIX-1' would be caught.
+    ensureIssue: async (externalKey: string, fields: Record<string, unknown>) => {
+      wrapped();
+      const found = kit.issues.get(externalKey);
+      if (found) return kit.numericIds ? found.key.slice('SECFIX-'.length) : found.key;
+      const key = `SECFIX-${++kit.counter}`;
+      kit.issues.set(externalKey, { key, fields });
+      return kit.numericIds ? key.slice('SECFIX-'.length) : key;
+    },
+    ensurePage: async (externalKey: string, _space: string, title: string, body: string) => {
+      wrapped();
+      const found = kit.pages.get(externalKey);
+      if (found) return found.id;
+      const id = `page-${kit.pages.size + 1}`;
+      kit.pages.set(externalKey, { id, title, body });
+      return id;
+    },
+    removeAll: async () => {
+      wrapped();
+      const removed = kit.issues.size + kit.pages.size + kit.spaces.size + kit.projects.size;
+      kit.issues.clear(); kit.pages.clear(); kit.spaces.clear(); kit.projects.clear();
+      return { removed };
+    },
+  };
+});
+
+// The real kit returns the issue id ('10042'), not the key; the job reads the key back from Jira.
+vi.mock('@forge/api', () => ({
+  asApp: () => ({
+    requestJira: async (path: string) => {
+      const id = /issue\/(\d+)/.exec(path)?.[1];
+      const hit = [...h.kit.issues.values()].find((i) => i.key.endsWith(`-${id}`));
+      return { status: hit ? 200 : 404, json: async () => ({ key: hit?.key }) };
+    },
+  }),
+  route: (s: TemplateStringsArray, ...v: unknown[]) => s.reduce((a, p, i) => a + p + String(v[i] ?? ''), ''),
+}));
+
+vi.mock('../../src/store/settings', () => ({
+  getSettings: async () => ({ ...h.settings }),
+  updateSettings: async (patch: Record<string, unknown>) => { Object.assign(h.settings, patch); return { ...h.settings }; },
+  setSeedState: async (s: typeof h.seedState) => { h.seedState = { ...s }; },
+  setConditionalDate: async (d: unknown) => { h.conditionalCalls.push(d); },
+}));
+
+vi.mock('../../src/store/repo', () => {
+  const { statuses, plan, evidence, checks } = h.tables;
+  let n = 0;
+  const id = (): string => `id-${++n}`;
+  type R = Record<string, unknown>;
+  const same = (a: unknown, b: unknown): boolean => a === b;
+  return {
+    listStatuses: async () => statuses.select(),
+    upsertStatus: async (i: R) => {
+      const row = statuses.select((r) => same(r.reqId, i.reqId))[0];
+      if (row) statuses.update((r) => same(r.reqId, i.reqId), { ...i, seedTag: i.seedTag ?? row.seedTag });
+      else statuses.insert({ ...i, seedTag: i.seedTag ?? null });
+    },
+    listPlanItems: async () => plan.select(),
+    upsertPlanItem: async (i: R) => {
+      const row = plan.select((r) => same(r.jiraKey, i.jiraKey))[0];
+      if (row) { plan.update((r) => r === row || same(r.id, row.id), { ...i }); return String(row.id); }
+      const newId = id();
+      plan.insert({ ...i, id: newId, seedTag: i.seedTag ?? null });
+      return newId;
+    },
+    listEvidence: async () => evidence.select(),
+    addEvidence: async (i: R) => {
+      const row = { ...i, id: id(), state: 'confirmed', seedTag: i.seedTag ?? null };
+      evidence.insert(row);
+      return row;
+    },
+    removeEvidence: async (evId: string) => {
+      checks.delete((r) => same(r.evidenceId, evId));
+      return evidence.delete((r) => same(r.id, evId)) > 0;
+    },
+    upsertCheck: async (i: R) => {
+      const hit = checks.select((r) => same(r.evidenceId, i.evidenceId) && same(r.reqId, i.reqId))[0];
+      if (hit) checks.update((r) => same(r.evidenceId, i.evidenceId) && same(r.reqId, i.reqId), { ...i });
+      else checks.insert({ ...i });
+    },
+    deleteBySeedTag: async (tag: string) => {
+      const tagged = new Set(evidence.select((r) => same(r.seedTag, tag)).map((r) => r.id));
+      const c = checks.delete((r) => tagged.has(r.evidenceId));
+      const e = evidence.delete((r) => same(r.seedTag, tag));
+      const p = plan.delete((r) => same(r.seedTag, tag));
+      const s = statuses.delete((r) => same(r.seedTag, tag));
+      return { statuses: s, planItems: p, evidence: e, checks: c };
+    },
+  };
+});
+
+import { addDays } from '../../src/engine/dates';
+import type { JobStep } from '../../src/kit';
+import { EVIDENCE_PAGES } from '../../src/seed/evidenceTexts';
+import { SAMPLE_GAPS, SEED_TAG } from '../../src/seed/sampleCompany';
+import { seedJobSteps, unseedJobSteps } from '../../src/seed/seedJob';
+import { getRequirement } from '../../src/engine/table';
+import type { ReqId, Status } from '../../src/engine/types';
+import { weakEvidence } from '../../src/services/evidence';
+import type { EvidenceCheckRow, EvidenceLinkRow } from '../../src/store/repo';
+
+const OWNER = 'acct-owner-1';
+const LINKS = EVIDENCE_PAGES.reduce((n, p) => n + p.reqIds.length, 0);
+
+async function runSteps<P, S>(steps: JobStep<P, S>[], payload: P): Promise<S> {
+  let state: S | undefined;
+  for (let step = 0; step < steps.length; step++) {
+    state = await steps[step]!.run({ jobId: 'job-1', payload, state, step, attempt: 1, progress: async () => {} });
+  }
+  return state as S;
+}
+const seed = (): Promise<unknown> => runSteps(seedJobSteps, { ownerAccountId: OWNER });
+const unseed = (): Promise<unknown> => runSteps(unseedJobSteps, {});
+
+beforeEach(() => {
+  for (const t of Object.values(h.tables)) t.reset();
+  Object.assign(h.settings, { projectKey: null, aiOn: true, confluenceSpaceKey: null, hasConfluence: true });
+  h.seedState = { state: 'none', loadedAt: null, jobId: null };
+  h.conditionalCalls.length = 0;
+  h.kit.issues.clear(); h.kit.pages.clear(); h.kit.spaces.clear(); h.kit.projects.clear();
+  h.kit.counter = 40;
+  h.kit.untagged = 0;
+  h.kit.numericIds = false;
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-01T10:00:00Z'));
+});
+
+describe('the seed job', () => {
+  it('[design 9] writes 110 statuses, 12 plan items with the kit\'s real keys, owner and due dates, and the links', async () => {
+    await seed();
+    const t = h.tables;
+    expect(t.statuses.rows).toHaveLength(110);
+    expect(t.statuses.rows.filter((r) => r.status === 'not_met')).toHaveLength(12);
+    expect(t.statuses.rows.filter((r) => r.status === 'met_enduring_exception')).toHaveLength(1);
+    expect(t.statuses.rows.filter((r) => r.status === 'na')).toHaveLength(1);
+    expect(t.statuses.rows.every((r) => r.seedTag === SEED_TAG)).toBe(true);
+
+    expect(t.plan.rows).toHaveLength(12);
+    for (const g of SAMPLE_GAPS) {
+      const row = t.plan.rows.find((r) => r.reqId === g.reqId)!;
+      expect(row.jiraKey).toBe(h.kit.issues.get(`gap:${g.reqId}`)!.key);
+      expect(row.jiraKey).not.toBe(g.jiraKey);
+      expect(row.ownerAccountId).toBe(OWNER);
+      expect(row.dueDate).toBe(addDays('2026-12-01', g.dueInDays));
+      expect(row.seedTag).toBe(SEED_TAG);
+      expect(h.kit.issues.get(`gap:${g.reqId}`)!.fields.extra).toMatchObject({ assignee: { accountId: OWNER }, duedate: row.dueDate });
+    }
+
+    expect(t.evidence.rows).toHaveLength(LINKS);
+    expect(t.evidence.rows.every((r) => r.kind === 'confluence_page' && r.seedTag === SEED_TAG && r.addedBy === OWNER)).toBe(true);
+    expect(h.kit.pages.size).toBe(20);
+    expect(h.kit.untagged).toBe(0);
+  });
+
+  it('[ours] when the kit returns issue ids, the plan items still get the real Jira keys', async () => {
+    h.kit.numericIds = true;
+    await seed();
+    for (const g of SAMPLE_GAPS) {
+      const row = h.tables.plan.rows.find((r) => r.reqId === g.reqId)!;
+      expect(row.jiraKey).toBe(h.kit.issues.get(`gap:${g.reqId}`)!.key);
+      expect(row.jiraKey).toMatch(/^SECFIX-\d+$/);
+    }
+  });
+
+  it('[design 9] writes one draft check row with no verdict, and no Conditional date', async () => {
+    await seed();
+    expect(h.tables.checks.rows).toHaveLength(1);
+    const draftLink = h.tables.evidence.rows.find((r) => r.title === 'DRAFT Security training policy')!;
+    expect(h.tables.checks.rows[0]).toMatchObject({
+      reqId: 'AT.L2-3.2.1', evidenceId: draftLink.id, verdict: null, flagDraft: true, failed: false,
+    });
+    expect(String(h.tables.checks.rows[0]!.inputHash)).toMatch(/^[0-9a-f]{64}$/);
+    expect(h.conditionalCalls).toEqual([]);
+  });
+
+  it('[design 9] the settings step sets the project and the space, and marks the sample loaded', async () => {
+    await seed();
+    expect(h.settings).toMatchObject({ projectKey: 'SECFIX', confluenceSpaceKey: 'SECEV' });
+    expect(h.seedState).toMatchObject({ state: 'loaded', jobId: 'job-1' });
+    expect(h.seedState.loadedAt).toBe('2026-12-01T10:00:00.000Z');
+  });
+
+  it('[design 9] running seed twice makes no duplicates', async () => {
+    await seed();
+    const before = {
+      statuses: h.tables.statuses.rows.length, plan: h.tables.plan.rows.length,
+      evidence: h.tables.evidence.rows.length, checks: h.tables.checks.rows.length,
+      issues: h.kit.issues.size, pages: h.kit.pages.size,
+    };
+    const ids = h.tables.evidence.rows.map((r) => r.id);
+    await seed();
+    expect({
+      statuses: h.tables.statuses.rows.length, plan: h.tables.plan.rows.length,
+      evidence: h.tables.evidence.rows.length, checks: h.tables.checks.rows.length,
+      issues: h.kit.issues.size, pages: h.kit.pages.size,
+    }).toEqual(before);
+    expect(h.tables.evidence.rows.map((r) => r.id)).toEqual(ids);
+    expect(before).toMatchObject({ statuses: 110, plan: 12, evidence: LINKS, checks: 1, issues: 12, pages: 20 });
+  });
+
+  it('[ours] loading again keeps a status a person has changed since', async () => {
+    await seed();
+    h.tables.statuses.update((r) => r.reqId === 'IA.L2-3.5.3', { status: 'met' });
+    await seed();
+    expect(h.tables.statuses.rows.find((r) => r.reqId === 'IA.L2-3.5.3')!.status).toBe('met');
+  });
+
+  it('[design 9] with no Confluence the texts become Jira work items labeled evidence, kind jira_issue', async () => {
+    h.settings.hasConfluence = false;
+    await seed();
+    expect(h.kit.pages.size).toBe(0);
+    expect(h.kit.spaces.size).toBe(0);
+    const evidenceIssues = [...h.kit.issues.entries()].filter(([k]) => k.startsWith('evidence:'));
+    expect(evidenceIssues).toHaveLength(20);
+    for (const [, issue] of evidenceIssues) expect(issue.fields.labels).toEqual(['evidence']);
+    expect(h.kit.issues.get('evidence:draft-security-training-policy')!.fields.summary).toBe('DRAFT Security training policy');
+    expect(h.tables.evidence.rows).toHaveLength(LINKS);
+    expect(h.tables.evidence.rows.every((r) => r.kind === 'jira_issue' && /^SECFIX-\d+$/.test(String(r.ref)))).toBe(true);
+    expect(h.settings.projectKey).toBe('SECFIX');
+    expect(h.settings.confluenceSpaceKey).toBeNull();
+    await seed();
+    expect(h.tables.evidence.rows).toHaveLength(LINKS);
+    expect(h.kit.issues.size).toBe(32);
+  });
+});
+
+describe('the unseed job', () => {
+  it('[design 9] deletes only seed-tagged rows; a row without the tag survives', async () => {
+    await seed();
+    h.tables.plan.insert({ id: 'mine-plan', reqId: 'AC.L2-3.1.1', jiraKey: 'OPS-7', weakness: 'mine', seedTag: null });
+    h.tables.evidence.insert({ id: 'mine-ev', reqId: 'AC.L2-3.1.1', kind: 'url', ref: 'https://example.com', title: 'Mine', seedTag: null });
+    h.tables.checks.insert({ id: 'mine-check', reqId: 'AC.L2-3.1.1', evidenceId: 'mine-ev', verdict: null, flagDraft: false });
+    h.tables.statuses.delete((r) => r.reqId === 'AC.L2-3.1.2');
+    h.tables.statuses.insert({ reqId: 'AC.L2-3.1.2', status: 'met', seedTag: null });
+
+    await unseed();
+
+    expect(h.tables.plan.rows.map((r) => r.id)).toEqual(['mine-plan']);
+    expect(h.tables.evidence.rows.map((r) => r.id)).toEqual(['mine-ev']);
+    expect(h.tables.checks.rows.map((r) => r.id)).toEqual(['mine-check']);
+    expect(h.tables.statuses.rows.map((r) => r.reqId)).toEqual(['AC.L2-3.1.2']);
+    expect(h.kit.issues.size + h.kit.pages.size).toBe(0);
+    expect(h.kit.untagged).toBe(0);
+  });
+
+  it('[design 9] clears the settings that point at SECFIX and SECEV, and sets the seed state to none', async () => {
+    await seed();
+    await unseed();
+    expect(h.settings).toMatchObject({ projectKey: null, confluenceSpaceKey: null });
+    expect(h.seedState).toEqual({ state: 'none', loadedAt: null, jobId: null });
+  });
+
+  it('[design 9] leaves settings that point at the person\'s own project and space', async () => {
+    await seed();
+    Object.assign(h.settings, { projectKey: 'OPS', confluenceSpaceKey: 'TEAM' });
+    await unseed();
+    expect(h.settings).toMatchObject({ projectKey: 'OPS', confluenceSpaceKey: 'TEAM' });
+    expect(h.seedState.state).toBe('none');
+  });
+
+  it('[ours] removing twice is harmless', async () => {
+    await seed();
+    await unseed();
+    await expect(unseed()).resolves.toBeDefined();
+    expect(h.tables.statuses.rows).toHaveLength(0);
+  });
+});
+
+describe('seeded data through the weak-evidence rule', () => {
+  function weak(aiOn: boolean) {
+    const rows = h.tables.statuses.select().map((s) => ({ req: getRequirement(s.reqId as ReqId)!, status: s.status as Status }));
+    return weakEvidence(rows, h.tables.evidence.select() as unknown as EvidenceLinkRow[], h.tables.checks.select() as unknown as EvidenceCheckRow[], { aiOn });
+  }
+
+  it('[design 9] the seed alone reads 6 weak points (draft 5 + no link 1), the same as with AI off', async () => {
+    await seed();
+    expect(weak(false).points).toBe(6);
+    expect(weak(true).points).toBe(6);
+    expect(weak(false).items.map((i) => i.reqId)).toEqual(['AT.L2-3.2.1', 'MP.L2-3.8.9']);
+  });
+
+  it('[design 9] once AI calls "Office moves 2026" off topic, the sample reads 9 (5 + 3 + 1)', async () => {
+    await seed();
+    const office = (h.tables.evidence.select() as unknown as EvidenceLinkRow[]).find((l) => l.title === 'Office moves 2026')!;
+    expect(office.reqId).toBe('RA.L2-3.11.1');
+    h.tables.checks.insert({ reqId: office.reqId, evidenceId: office.id, verdict: 'off_topic', quote: null, reason: 'About desks', flagDraft: false, failed: false, checkedAt: '2026-11-28T00:00:00Z', inputHash: 'x' });
+    expect(weak(true).points).toBe(9);
+    expect(weak(true).items.map((i) => [i.reqId, i.points])).toEqual([['AT.L2-3.2.1', 5], ['RA.L2-3.11.1', 3], ['MP.L2-3.8.9', 1]]);
+    expect(weak(false).points).toBe(6);
+  });
+});
