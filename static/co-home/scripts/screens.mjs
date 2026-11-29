@@ -41,8 +41,10 @@ const click = (name, wait = 700) => async (page) => {
 
 /** name: file name part. query: the mock URL switches. steps: what to do before the capture. dialog: capture the viewport only. */
 const SCENES = [
+  // The board opens on its gaps; "All 110" is the long view with every family.
   { name: 'board', query: '' },
   { name: 'board-narrow', query: '', width: NARROW },
+  { name: 'board-all', query: '', steps: [click('All 110')] },
   { name: 'loading', query: '', loading: true },
   { name: 'loading-narrow', query: '', width: NARROW, loading: true },
   { name: 'board-empty', query: 'state=empty' },
