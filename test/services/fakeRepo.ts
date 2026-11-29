@@ -5,7 +5,6 @@
 import type { AssessmentRow } from '../../src/contracts';
 import { addDays } from '../../src/engine/dates';
 import { requirements } from '../../src/engine';
-import { getRequirement } from '../../src/engine/table';
 import { SAMPLE_GAPS, SAMPLE_SPECIAL, SEED_TAG } from '../../src/seed/sampleCompany';
 import { EVIDENCE_PAGES } from '../../src/seed/evidenceTexts';
 import type {
@@ -123,7 +122,7 @@ export async function seedLikeTheJob(owner: string, seedDay: string): Promise<vo
   let n = 40;
   for (const gap of SAMPLE_GAPS) {
     await fakeRepo.upsertPlanItem({
-      reqId: gap.reqId, jiraKey: `SECFIX-${++n}`, weakness: `Not in place yet: ${getRequirement(gap.reqId)?.plainName ?? gap.reqId}`,
+      reqId: gap.reqId, jiraKey: `SECFIX-${++n}`, weakness: gap.weakness, milestone: gap.milestone,
       ownerAccountId: owner, dueDate: addDays(seedDay, gap.dueInDays), state: 'open', seedTag: SEED_TAG,
     });
   }

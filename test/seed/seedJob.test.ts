@@ -14,7 +14,7 @@ const h = await vi.hoisted(async () => {
       checks: new FakeTable<R>('co_evidence_check', [['evidenceId', 'reqId']]),
     },
     settings,
-    seedState: { state: 'none', loadedAt: null, jobId: null } as { state: string; loadedAt: string | null; jobId: string | null },
+    seedState: { state: 'none', loadedAt: null, jobId: null } as { state: string; loadedAt: string | null; jobId: string | null; loadedBy?: string | null },
     conditionalCalls: [] as unknown[],
     kit: {
       tag: null as string | null,
@@ -69,6 +69,7 @@ vi.mock('../../src/kit', () => {
 vi.mock('../../src/store/settings', () => ({
   getSettings: async () => ({ ...h.settings }),
   updateSettings: async (patch: Record<string, unknown>) => { Object.assign(h.settings, patch); return { ...h.settings }; },
+  getSeedState: async () => ({ ...h.seedState }),
   setSeedState: async (s: typeof h.seedState) => { h.seedState = { ...s }; },
   setConditionalDate: async (d: unknown) => { h.conditionalCalls.push(d); },
 }));
@@ -123,7 +124,7 @@ vi.mock('../../src/store/repo', () => {
 import { addDays } from '../../src/engine/dates';
 import type { JobStep } from '../../src/kit';
 import { EVIDENCE_PAGES } from '../../src/seed/evidenceTexts';
-import { SAMPLE_GAPS, SEED_TAG } from '../../src/seed/sampleCompany';
+import { SAMPLE_GAPS, SAMPLE_PEOPLE, SEED_TAG } from '../../src/seed/sampleCompany';
 import { seedJobSteps, unseedJobSteps } from '../../src/seed/seedJob';
 import { getRequirement } from '../../src/engine/table';
 import type { ReqId, Status } from '../../src/engine/types';
@@ -180,6 +181,35 @@ describe('the seed job', () => {
     expect(t.evidence.rows.every((r) => r.kind === 'confluence_page' && r.seedTag === SEED_TAG && r.addedBy === OWNER)).toBe(true);
     expect(h.kit.pages.size).toBe(20);
     expect(h.kit.untagged).toBe(0);
+  });
+
+  it('[ours] every plan item says what is missing and the next step, not just the requirement name', async () => {
+    await seed();
+    for (const g of SAMPLE_GAPS) {
+      const row = h.tables.plan.rows.find((r) => r.reqId === g.reqId)!;
+      expect(row.weakness).toBe(g.weakness);
+      expect(row.milestone).toBe(g.milestone);
+      expect(String(row.weakness)).not.toContain('Not in place yet');
+    }
+  });
+
+  it('[ours] each work item names its sample owner and says why Jira shows the loader as assignee', async () => {
+    await seed();
+    for (const g of SAMPLE_GAPS) {
+      const text = String(h.kit.issues.get(`gap:${g.reqId}`)!.fields.description);
+      expect(text).toContain(`What is missing: ${g.weakness}`);
+      expect(text).toContain(`Next step: ${g.milestone}.`);
+      expect(text).toContain(`Owner at Brightline Precision: ${SAMPLE_PEOPLE[g.owner].name}, ${SAMPLE_PEOPLE[g.owner].role}.`);
+      expect(text).toContain('Jira shows the person who loaded the sample as the assignee');
+    }
+  });
+
+  it('[ours] the seed state records who loaded the sample, and loading again keeps the first loader', async () => {
+    await seed();
+    expect(h.seedState.loadedBy).toBe(OWNER);
+    await runSteps(seedJobSteps, { ownerAccountId: 'acct-second' });
+    expect(h.seedState.loadedBy).toBe(OWNER);
+    expect(h.tables.plan.rows.every((r) => r.ownerAccountId === OWNER)).toBe(true);
   });
 
   it('[ours] the plan items get the real Jira keys from ensureIssue, never the issue ids', async () => {

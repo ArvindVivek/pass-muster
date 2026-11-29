@@ -14,6 +14,11 @@ export interface SeedState {
   state: 'none' | 'loaded';
   loadedAt: string | null;
   jobId: string | null;
+  /**
+   * The account that pressed Load. Jira assigns the sample work items to it, because the sample
+   * company's people have no accounts. Absent when no sample is loaded.
+   */
+  loadedBy?: string | null;
 }
 
 export const SETTINGS_KEY = 'co:settings';

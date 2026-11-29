@@ -9,24 +9,103 @@ export const SEED_TAG = 'pass-muster-sample';
 export const SAMPLE_PROJECT = { key: 'SECFIX', name: 'Security fix plan' } as const;
 export const SAMPLE_SPACE = { key: 'SECEV', name: 'Security evidence' } as const;
 
-export interface SampleGap { jiraKey: string; reqId: ReqId; partial: Partial; dueInDays: number }
+/** The people who own the fix work: the same cast the evidence pages name (src/seed/evidenceTexts.ts). */
+export const SAMPLE_PEOPLE = {
+  priya: { name: 'Priya Raman', role: 'IT manager' },
+  dana: { name: 'Dana Whitfield', role: 'IT administrator' },
+  marcus: { name: 'Marcus Webb', role: 'shop lead' },
+  elena: { name: 'Elena Ortiz', role: 'office manager' },
+} as const;
+export type SamplePerson = keyof typeof SAMPLE_PEOPLE;
+
+export interface SampleGap {
+  jiraKey: string; reqId: ReqId; partial: Partial; dueInDays: number;
+  /** Who at the sample company owns the fix. */
+  owner: SamplePerson;
+  /** What is missing today, in one or two plain sentences. It agrees with the evidence pages. */
+  weakness: string;
+  /** The next step that closes the gap. */
+  milestone: string;
+}
 
 /** The 12 open gaps: 26 points, so the working score is 84. */
 export const SAMPLE_GAPS: readonly SampleGap[] = [
-  { jiraKey: 'SECFIX-1', reqId: 'IA.L2-3.5.3', partial: 'none', dueInDays: 45 },
-  { jiraKey: 'SECFIX-2', reqId: 'AU.L2-3.3.1', partial: 'none', dueInDays: 30 },
-  { jiraKey: 'SECFIX-3', reqId: 'IR.L2-3.6.1', partial: 'none', dueInDays: 30 },
-  { jiraKey: 'SECFIX-4', reqId: 'SC.L2-3.13.11', partial: 'encryption_not_fips', dueInDays: 120 },
-  { jiraKey: 'SECFIX-5', reqId: 'PE.L2-3.10.3', partial: 'none', dueInDays: 14 },
-  { jiraKey: 'SECFIX-6', reqId: 'AC.L2-3.1.8', partial: 'none', dueInDays: 60 },
-  { jiraKey: 'SECFIX-7', reqId: 'AC.L2-3.1.9', partial: 'none', dueInDays: 60 },
-  { jiraKey: 'SECFIX-8', reqId: 'AC.L2-3.1.10', partial: 'none', dueInDays: 90 },
-  { jiraKey: 'SECFIX-9', reqId: 'AU.L2-3.3.4', partial: 'none', dueInDays: 90 },
-  { jiraKey: 'SECFIX-10', reqId: 'CM.L2-3.4.9', partial: 'none', dueInDays: 150 },
-  // 170 days: inside the last 14 days of the 180-day window once a Conditional date is set on seed day.
-  { jiraKey: 'SECFIX-11', reqId: 'IA.L2-3.5.6', partial: 'none', dueInDays: 170 },
-  { jiraKey: 'SECFIX-12', reqId: 'MP.L2-3.8.4', partial: 'none', dueInDays: 100 },
+  {
+    jiraKey: 'SECFIX-1', reqId: 'IA.L2-3.5.3', partial: 'none', dueInDays: 45, owner: 'priya',
+    weakness: 'People sign in with a password only. No second step is asked for on the VPN, on email or on administrator accounts.',
+    milestone: 'Turn on a second sign-in step for administrators, then for all staff',
+  },
+  {
+    jiraKey: 'SECFIX-2', reqId: 'AU.L2-3.3.1', partial: 'none', dueInDays: 30, owner: 'dana',
+    weakness: 'The shop floor terminals and the CAD vault send no logs to the log server, and logs are kept for only 30 days.',
+    milestone: 'Send every system\'s logs to the log server and keep them for 12 months',
+  },
+  {
+    jiraKey: 'SECFIX-3', reqId: 'IR.L2-3.6.1', partial: 'none', dueInDays: 30, owner: 'priya',
+    weakness: 'The incident plan covers reporting and practice runs, but has no written steps to contain an incident and bring systems back.',
+    milestone: 'Write the containment and recovery steps and practice them once',
+  },
+  {
+    jiraKey: 'SECFIX-4', reqId: 'SC.L2-3.13.11', partial: 'encryption_not_fips', dueInDays: 120, owner: 'priya',
+    weakness: 'Drives are encrypted with BitLocker, but not in FIPS mode, and the VPN has no FIPS validation certificate on file.',
+    milestone: 'Switch BitLocker to FIPS mode and move the VPN to a validated module',
+  },
+  {
+    jiraKey: 'SECFIX-5', reqId: 'PE.L2-3.10.3', partial: 'none', dueInDays: 14, owner: 'marcus',
+    weakness: 'Visitors and delivery drivers walk the shop floor without an escort, and nobody keeps a visitor log.',
+    milestone: 'Start a visitor log and visitor badges, and name an escort for every visit',
+  },
+  {
+    jiraKey: 'SECFIX-6', reqId: 'AC.L2-3.1.8', partial: 'none', dueInDays: 60, owner: 'dana',
+    weakness: 'No lockout is set. Anyone can keep guessing a password on the VPN and the job tracker without limit.',
+    milestone: 'Lock an account for 30 minutes after 5 failed sign-ins on every system',
+  },
+  {
+    jiraKey: 'SECFIX-7', reqId: 'AC.L2-3.1.9', partial: 'none', dueInDays: 60, owner: 'elena',
+    weakness: 'No notice appears at sign-in to say that the system holds controlled information and that its use is monitored.',
+    milestone: 'Approve the notice text and show it at every sign-in',
+  },
+  {
+    jiraKey: 'SECFIX-8', reqId: 'AC.L2-3.1.10', partial: 'none', dueInDays: 90, owner: 'dana',
+    weakness: 'The shared shop floor terminals never lock, so the last job and its drawings stay on screen.',
+    milestone: 'Lock every screen after 15 minutes without activity',
+  },
+  {
+    jiraKey: 'SECFIX-9', reqId: 'AU.L2-3.3.4', partial: 'none', dueInDays: 90, owner: 'dana',
+    weakness: 'Nobody is alerted when a system stops sending logs. A silent server is noticed only at the Monday review.',
+    milestone: 'Alert the IT team when any system sends no logs for an hour',
+  },
+  {
+    jiraKey: 'SECFIX-10', reqId: 'CM.L2-3.4.9', partial: 'none', dueInDays: 150, owner: 'priya',
+    weakness: 'There is no written rule for software that people install themselves, and nobody reviews what engineers add to the CAD workstations.',
+    milestone: 'Write the software request rule and review installed programs every month',
+  },
+  {
+    // 170 days: inside the last 14 days of the 180-day window once a Conditional date is set on seed day.
+    jiraKey: 'SECFIX-11', reqId: 'IA.L2-3.5.6', partial: 'none', dueInDays: 170, owner: 'dana',
+    weakness: 'Accounts are removed when someone leaves, but an account that is simply unused stays active with no time limit.',
+    milestone: 'Disable accounts automatically after 90 days without a sign-in',
+  },
+  {
+    jiraKey: 'SECFIX-12', reqId: 'MP.L2-3.8.4', partial: 'none', dueInDays: 100, owner: 'elena',
+    weakness: 'Paper drawings and backup disks that hold controlled information are not marked as controlled.',
+    milestone: 'Label every drawing, printout and disk that holds controlled information',
+  },
 ];
+
+/**
+ * The gap text for a plan item that has no description of its own: only the requirement's name is
+ * known. The Plan view (services/plan.ts) and the mock backend both use it, so they say the same.
+ */
+export function gapFallback(plainName: string): string {
+  return `Not in place yet: ${plainName}`;
+}
+
+/** The sample company's owner of a gap, by requirement. Null for a requirement that is not a sample gap. */
+export function sampleOwnerOf(reqId: ReqId): { name: string; role: string } | null {
+  const gap = SAMPLE_GAPS.find((g) => g.reqId === reqId);
+  return gap ? SAMPLE_PEOPLE[gap.owner] : null;
+}
 
 export const SAMPLE_SPECIAL: readonly { reqId: ReqId; status: Status; note: string }[] = [
   { reqId: 'MA.L2-3.7.6', status: 'met_enduring_exception', note: "Supervised by the shop lead; vendor laptop never left alone." },

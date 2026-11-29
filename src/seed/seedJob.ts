@@ -10,9 +10,9 @@ import type { ReqId } from '../engine/types';
 import { ensureIssue, ensurePage, ensureProject, ensureSpace, removeAll, withSeedTag } from '../kit';
 import type { JobStep } from '../kit';
 import * as repo from '../store/repo';
-import { getSettings, setSeedState, updateSettings } from '../store/settings';
+import { getSeedState, getSettings, setSeedState, updateSettings } from '../store/settings';
 import { EVIDENCE_PAGES, toStorageFormat } from './evidenceTexts';
-import { SAMPLE_GAPS, SAMPLE_PROJECT, SAMPLE_SPACE, SAMPLE_SPECIAL, SEED_TAG } from './sampleCompany';
+import { SAMPLE_GAPS, SAMPLE_PEOPLE, SAMPLE_PROJECT, SAMPLE_SPACE, SAMPLE_SPECIAL, SEED_TAG, type SampleGap } from './sampleCompany';
 
 export interface SeedPayload {
   /** The person who pressed Load. The only account we know, so it is the owner placeholder. */
@@ -44,11 +44,16 @@ function need<S>(state: S | undefined, step: string): S {
   return state;
 }
 
-function gapDescription(reqId: ReqId): string {
-  const req = getRequirement(reqId);
+/** The work item's text: the requirement, what is missing, the next step, and who owns it at the sample company. */
+function gapDescription(gap: SampleGap): string {
+  const req = getRequirement(gap.reqId);
+  const person = SAMPLE_PEOPLE[gap.owner];
   return [
-    `Fix plan item for requirement ${reqId}: ${req?.shortName ?? reqId}.`,
+    `Fix plan item for requirement ${gap.reqId}: ${req?.shortName ?? gap.reqId}.`,
     `${req?.statement ?? ''}`,
+    `What is missing: ${gap.weakness}`,
+    `Next step: ${gap.milestone}.`,
+    `Owner at Brightline Precision: ${person.name}, ${person.role}. Jira shows the person who loaded the sample as the assignee, because the sample company's people have no Jira accounts.`,
     'This work item belongs to the Brightline Precision sample company, a fictional 80-person machine shop. It is sample data and can be removed from Setup.',
   ].join('\n');
 }
@@ -80,7 +85,7 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
           projectKey: SAMPLE_PROJECT.key,
           issueType: 'Task',
           summary: `${req?.plainName ?? gap.reqId} (${gap.reqId})`,
-          description: gapDescription(gap.reqId),
+          description: gapDescription(gap),
           labels: ['fix-plan'],
           extra: {
             assignee: { accountId: ctx.payload.ownerAccountId },
@@ -150,7 +155,10 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
         await repo.upsertPlanItem({
           reqId: gap.reqId,
           jiraKey,
-          weakness: `Not in place yet: ${getRequirement(gap.reqId)?.plainName ?? gap.reqId}`,
+          weakness: gap.weakness,
+          milestone: gap.milestone,
+          // The Jira assignee. The Plan shows the sample company's owner of the gap instead,
+          // for as long as this placeholder is still the assignee (src/services/plan.ts).
           ownerAccountId: owner,
           dueDate: addDays(state.seedDay, gap.dueInDays),
           state: 'open',
@@ -193,7 +201,10 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
         projectKey: SAMPLE_PROJECT.key,
         ...(state.useConfluence ? { confluenceSpaceKey: SAMPLE_SPACE.key } : {}),
       });
-      await setSeedState({ state: 'loaded', loadedAt: new Date().toISOString(), jobId: ctx.jobId });
+      // Loading again keeps the first loader: the work items already exist and are assigned to that account.
+      const before = await getSeedState();
+      const loadedBy = before.state === 'loaded' && before.loadedBy ? before.loadedBy : ctx.payload.ownerAccountId;
+      await setSeedState({ state: 'loaded', loadedAt: new Date().toISOString(), jobId: ctx.jobId, loadedBy });
       return {
         seedDay: state.seedDay, useConfluence: state.useConfluence, issueKeys: {}, evidenceRefs: {},
         created: { workItems: Object.keys(state.issueKeys).length, evidence: Object.keys(state.evidenceRefs).length },

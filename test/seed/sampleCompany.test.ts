@@ -5,7 +5,8 @@ import { checkPlan, computeScore, requirements } from '../../src/engine';
 import {
   EVIDENCE_PAGES, ids, OFFICE_MOVES_SENTENCE, toStorageFormat,
 } from '../../src/seed/evidenceTexts';
-import { sampleEngineState, SAMPLE_GAPS, SAMPLE_SPECIAL } from '../../src/seed/sampleCompany';
+import { getRequirement } from '../../src/engine/table';
+import { gapFallback, sampleEngineState, sampleOwnerOf, SAMPLE_GAPS, SAMPLE_PEOPLE, SAMPLE_SPECIAL } from '../../src/seed/sampleCompany';
 
 const SEED_DAY = '2026-12-01';
 const state = sampleEngineState(SEED_DAY);
@@ -30,6 +31,37 @@ describe('the sample company data', () => {
       expect(item!.ownerAccountId).toBeTruthy();
       expect(item!.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
+  });
+
+  it('[ours] every gap says what is missing in its own words, with a next step', () => {
+    for (const g of SAMPLE_GAPS) {
+      const name = getRequirement(g.reqId)!.plainName;
+      expect(g.weakness, g.reqId).not.toBe(gapFallback(name));
+      expect(g.weakness.toLowerCase(), g.reqId).not.toContain(name.toLowerCase());
+      expect(words(g.weakness), g.reqId).toBeGreaterThanOrEqual(12);
+      expect(words(g.weakness), g.reqId).toBeLessThanOrEqual(26);
+      expect(g.weakness, g.reqId).toMatch(/\.$/);
+      expect(words(g.milestone), g.reqId).toBeGreaterThanOrEqual(6);
+      expect(g.milestone, g.reqId).not.toMatch(/\.$/);
+    }
+    expect(new Set(SAMPLE_GAPS.map((g) => g.weakness)).size).toBe(12);
+    expect(new Set(SAMPLE_GAPS.map((g) => g.milestone)).size).toBe(12);
+  });
+
+  it('[ours] the gaps are spread over four named owners, each one a person the evidence pages name', () => {
+    const owners = new Set(SAMPLE_GAPS.map((g) => g.owner));
+    expect(owners.size).toBe(4);
+    const allText = EVIDENCE_PAGES.map((p) => p.text).join('\n');
+    for (const key of owners) expect(allText, key).toContain(SAMPLE_PEOPLE[key].name);
+    // Nobody holds more than half of the plan.
+    for (const key of owners) expect(SAMPLE_GAPS.filter((g) => g.owner === key).length, key).toBeLessThanOrEqual(6);
+    expect(sampleOwnerOf('IA.L2-3.5.3')).toEqual({ name: 'Priya Raman', role: 'IT manager' });
+    expect(sampleOwnerOf('PE.L2-3.10.3')!.name).toBe('Marcus Webb');
+    expect(sampleOwnerOf('AC.L2-3.1.1')).toBeNull();
+  });
+
+  it('[ours] a plan item with no description falls back to the requirement name', () => {
+    expect(gapFallback('Audit records')).toBe('Not in place yet: Audit records');
   });
 
   it('[design 9] there are 20 pages, 18 good and 2 weak, each with a unique id and title', () => {
