@@ -10,6 +10,7 @@ Judge only what the evidence says about how this organization meets this require
 - partly: it covers only part of the requirement, or states an intent without saying how it is done.
 - off_topic: it is about something else, or only shares words with the requirement.
 Sharing keywords is not support. A policy that names the topic but describes something else is off_topic.
+These requirements protect the organization's information systems and the controlled data on them. Evidence about a careful process for something else, such as production machines, building repairs or office logistics, is off_topic even when it uses the requirement's words. Physical protection requirements count only for the areas and equipment that hold those systems or that data.
 quote: copy one sentence from the evidence exactly, character for character, that best supports your verdict.
 For off_topic the quote may be empty.
 reason: one plain sentence under 25 words, for a compliance lead.`;

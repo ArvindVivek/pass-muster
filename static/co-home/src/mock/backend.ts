@@ -190,7 +190,7 @@ function mathView(): MathView {
     ruleTests: ruleTests as MathView['ruleTests'],
     lastEval: {
       setId: 'co-evidence-40', n: 40, metrics: { accuracy: 0.9, offTopicCalledOnTopic: 0 },
-      labelsHash: 'c66f9828c4421887d305ddecb34063ed8548f575a7d29c6e7de1fc31081e5dff', promptHash: 'aa37800b6d8b3d5a5080b8a33b77d9aaa670b57260e7e2f1777ddba9be170ba6',
+      labelsHash: 'c66f9828c4421887d305ddecb34063ed8548f575a7d29c6e7de1fc31081e5dff', promptHash: '08fa7865cf20fa90570c28f11de224c75f58e16aa501b66ae10e4e427ccf01c4',
       ranAt: db.evalRanOn ?? `${today}T14:00:00.000Z`,
     },
     // Sample numbers until the eval runs on a site (V1 and A6). The table layout is what U3 builds.

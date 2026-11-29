@@ -33,10 +33,11 @@ Dates are in 2026. The full plan is [docs/build-plan.md](docs/build-plan.md).
 - [x] Kill gate step 4 on paper (Nov 28; see below)
 - [ ] Kill gate step 1 on build day (Dec 1), with the primary Revision 3 memo read
 - [ ] Kill gate step 2 on build day (Dec 1)
-- [ ] Kill gate step 3, the paper test. Needs the Claude key
-- [ ] Requirement table, engine and tests (acceptance check 2)
-- [ ] Standalone skill and its worked-examples test (check 3)
-- [ ] 40-pair evidence set written and frozen, with its hash
+- [x] Kill gate step 3, the paper test (Nov 28; see below)
+- [x] Requirement table, engine and tests (acceptance check 2; Nov 28)
+- [x] Standalone skill and its worked-examples test (check 3; Nov 28)
+- [x] 40-pair evidence set written and frozen, with its hash (Nov 28)
+- [x] Board, Plan, Check the math and Setup tabs on mock data (Nov 28; not yet wired to Forge)
 - [ ] Spikes Q3 and C3 on Dec 1, then C1, C2 and C4 on Dec 2 to 4, on the `forge site provision` demo site. Needs the owner unlock (shared date Dec 1)
 - [ ] App: Board, Plan, Check the math and Setup tabs; seeder; evidence check; actions; Rovo agent; `rovo:mcp`
 - [ ] Fresh-site test run 1 (Dec 10, before the Dec 11 checkpoint)
@@ -53,7 +54,7 @@ Dates are in 2026. The full plan is [docs/build-plan.md](docs/build-plan.md).
 | 1. Rule status (re-run) | Dec 14 | Not run yet. A failure on this date drops the entry |
 | 2. Crowding (pre-check) | Nov 28 | **Pass.** 614 public Codegeist 2026 repos. `cmmc`, `poam`, `sprs`, `800-171`, `"defense contractor"`, `"self-assessment"`, `fedramp`, `dfars`: 0 each. `nist` gives 3 and `defense` gives 6, all unrelated (read). We re-read ControlProof, ComplianceMesh, EvidenceDesk, Audit Ready, Evidence Pack and ReAttest. None uses a government scoring method, a plan-eligibility rule or a closeout deadline. Outside the contest, Bastion and DefectDojo Pro already apply the plan rules (advisor review, Nov 28), so the claim is narrowed: Closeout is the only one we found that computes this from live Jira fix work and answers an AI agent's what-if before it makes a change |
 | 2. Crowding (build day) | Dec 1 | Not run yet |
-| 3. Evidence paper test | | Not run yet. Pass: at most 1 wrong of 10, and zero Off topic pairs called On topic |
+| 3. Evidence paper test | Nov 28 | **Pass on the second run.** Pass means at most 1 wrong of 10 and zero Off topic pairs called On topic. Run 1 failed: 2 wrong, and one keyword-sharing Off topic pair (building HVAC contractors for "supervise maintenance personnel") was called On topic. As section 7 of the design allows once, the prompt gained one rule: the requirements protect information systems and their data, so a careful process for production machines, buildings or office logistics is Off topic. Run 2: 1 wrong of 10 (the same HVAC pair, now called Partly), 0 Off topic called On topic, 0 failed calls. `claude-haiku-5-5`, effort low; both runs cost about $0.003 |
 | 4. Storyboard check | Nov 28 | **Pass on paper.** Day Zero opens on a regulator's warning with voice-over and a sweep. Closeout opens on three settlement-fact cards with voice (no product screen), then the board at 94 with the plan still not allowed; the screen layout and closing line also differ. (Opener changed by the advisor review on Nov 28; the Dec 4 check re-reads it.) Re-check against the final scripts on Dec 14 |
 
 ## Develop

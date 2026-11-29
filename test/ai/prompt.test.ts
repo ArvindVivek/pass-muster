@@ -9,7 +9,8 @@ const req = { id: 'SC.L2-3.13.11', shortName: 'CUI Encryption', statement: 'Empl
 const input = { req, kind: 'confluence', title: 'Laptop encryption', text: 'Every laptop uses BitLocker.' };
 
 // Pinned on purpose: if this fails, the prompt changed. Rerun the paper test before you update it.
-const PINNED_PROMPT_HASH = 'aa37800b6d8b3d5a5080b8a33b77d9aaa670b57260e7e2f1777ddba9be170ba6';
+// This hash passed the paper test on Nov 28, 2026 (run 2: 1 wrong of 10, 0 Off topic called On topic).
+const PINNED_PROMPT_HASH = '08fa7865cf20fa90570c28f11de224c75f58e16aa501b66ae10e4e427ccf01c4';
 
 describe('evidence prompt', () => {
   it('[ours] promptHash is the SHA-256 of SYSTEM plus USER_TEMPLATE and is stable', () => {
