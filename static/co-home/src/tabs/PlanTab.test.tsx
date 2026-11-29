@@ -11,7 +11,7 @@ vi.hoisted(() => {
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { PlanView, PlanViewItem } from '@contracts';
 import { setTransport } from '../lib/api';
-import { PlanTab } from './PlanTab';
+import { CONDITIONAL_TEXT, PLAN_CSS, planCount, PlanTab } from './PlanTab';
 
 function item(over: Partial<PlanViewItem>): PlanViewItem {
   return {
@@ -126,5 +126,61 @@ describe('PlanTab', () => {
     } finally {
       console.error = spy;
     }
+  });
+
+  it('[ours] counts the plan items in words', () => {
+    expect(planCount([])).toBe('');
+    expect(planCount([item({})])).toBe('1 item, 1 still open.');
+    expect(planCount([item({}), item({ state: 'done' }), item({})])).toBe('3 items, 2 still open.');
+    expect(planCount([item({ state: 'done' }), item({ state: 'done' })])).toBe('2 items, all done.');
+  });
+
+  it('[ours] titles the tab and says how many items are open', async () => {
+    fake(view());
+    render(<PlanTab go={() => {}} />);
+    expect(await screen.findByRole('heading', { name: 'Fix plan' })).toBeTruthy();
+    expect(screen.getByText(/3 items, 3 still open\./)).toBeTruthy();
+  });
+
+  it('[170.21(b)] explains Conditional status in one line where the tab first uses the term', async () => {
+    fake(view());
+    render(<PlanTab go={() => {}} />);
+    await screen.findByText('Visitors walk alone');
+    expect(screen.getByText(CONDITIONAL_TEXT)).toBeTruthy();
+    expect(CONDITIONAL_TEXT).toMatch(/88 or more/);
+    expect(CONDITIONAL_TEXT).toMatch(/180 days/);
+  });
+
+  it('[ours] every cell after the name carries its column label, so a phone can show all seven fields', async () => {
+    fake(view());
+    render(<PlanTab go={() => {}} />);
+    await screen.findByText('Visitors walk alone');
+    const heads = screen.getAllByRole('columnheader').map((h) => h.textContent);
+    expect(heads).toEqual(['Requirement', 'Gap', 'Owner', 'Milestone', 'Due date', 'Jira work item', 'Status']);
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows.length).toBe(3);
+    for (const row of rows) {
+      const cells = [...row.querySelectorAll('td')];
+      expect(cells.length).toBe(7);
+      expect(cells.slice(1).map((c) => c.getAttribute('data-label'))).toEqual(heads.slice(1));
+    }
+  });
+
+  it('[ours] shows the plain name first and the whole ID on one line', async () => {
+    fake(view());
+    render(<PlanTab go={() => {}} />);
+    await screen.findByText('Visitors walk alone');
+    const id = screen.getByText('PE.L2-3.10.3');
+    expect(id.className).toContain('co-plan-id');
+    expect(PLAN_CSS).toMatch(/\.co-plan-id \{ white-space: nowrap; \}/);
+    expect(id.closest('td')!.textContent).toBe('Escort visitorsPE.L2-3.10.3');
+  });
+
+  it('[ours] says what is missing instead of leaving a cell empty', async () => {
+    fake(view({ items: [item({ owner: null, milestone: null, dueDate: null, jiraKey: null })] }));
+    render(<PlanTab go={() => {}} />);
+    expect(await screen.findByText('No owner yet')).toBeTruthy();
+    expect(screen.getByText('No milestone yet')).toBeTruthy();
+    expect(screen.getByText('No date yet')).toBeTruthy();
   });
 });

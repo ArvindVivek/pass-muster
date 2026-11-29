@@ -10,11 +10,14 @@ import DownloadIcon from '@atlaskit/icon/core/download';
 import PrinterIcon from '@atlaskit/icon/core/printer';
 import Lozenge from '@atlaskit/lozenge';
 import Modal, { ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition } from '@atlaskit/modal-dialog';
+import { token } from '@atlaskit/tokens';
 import type { AssessmentRow, PlanView, PlanViewItem } from '@contracts';
 import { formatDate } from '@engine/dates';
-import { EmptyState, ErrorState, LoadingState } from '@kit/ui';
+import { EmptyState, ErrorState } from '@kit/ui';
+import { JiraKeyLink, MONO } from '../components/RequirementList';
+import { PlanSkeleton } from '../components/Skeletons';
 import { invoke, LOAD_FAILED } from '../lib/api';
-import { color, radius, space } from '../theme';
+import { color, space } from '../theme';
 import type { TabProps } from './types';
 
 const BLOCK_TEXT = 'Due after the 180-day deadline';
@@ -42,8 +45,21 @@ function downloadCsv(filename: string, csv: string): void {
   }
 }
 
-const th = { textAlign: 'left', padding: `${space.s100} ${space.s100}`, fontSize: 12, fontWeight: 653, color: color.subtle, borderBottom: `2px solid ${color.border}`, verticalAlign: 'bottom' } as const;
-const td = { padding: `${space.s100}`, fontSize: 14, borderBottom: `1px solid ${color.border}`, verticalAlign: 'top' } as const;
+const th = { textAlign: 'left', padding: `${space.s100} ${space.s150}`, fontSize: 12, lineHeight: '16px', fontWeight: 653, color: color.subtle, borderBottom: `2px solid ${color.border}`, verticalAlign: 'bottom', whiteSpace: 'nowrap' } as const;
+const td = { padding: `10px ${space.s150}`, fontSize: 14, lineHeight: '20px', borderBottom: `1px solid ${color.border}`, verticalAlign: 'top' } as const;
+const none = { color: color.subtle } as const;
+
+/** What Conditional status is, in one line, where the tab first uses the term. */
+export const CONDITIONAL_TEXT =
+  'Conditional status is what you hold when the score is 88 or more and every open gap is on an allowed fix plan. From that date you have 180 days to close every item.';
+
+/** "12 items, 9 still open." Numbers that explain themselves; nothing when the plan is empty. */
+export function planCount(items: PlanViewItem[]): string {
+  const n = items.length;
+  if (n === 0) return '';
+  const open = items.filter((i) => i.state === 'open').length;
+  return `${n === 1 ? '1 item' : `${n} items`}, ${open === 0 ? 'all done' : `${open} still open`}.`;
+}
 
 function SeverityNote({ severity }: { severity: PlanViewItem['severity'] }) {
   if (severity === 'ok') return null;
@@ -78,20 +94,24 @@ function PlanTable({ items }: { items: PlanViewItem[] }) {
           return (
             <tr key={it.reqId}>
               <td style={td}>
-                <code style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 12 }}>{it.reqId}</code>
-                <div style={{ color: color.subtle }}>{it.plainName}</div>
+                <div style={{ fontWeight: 500 }}>{it.plainName}</div>
+                <code className="co-plan-id" style={{ fontFamily: MONO, fontSize: 12, color: color.subtle }}>{it.reqId}</code>
               </td>
-              <td style={td}>{it.weakness}</td>
-              <td style={td}>{it.owner ?? 'No owner yet'}</td>
-              <td style={td}>{it.milestone ?? 'No milestone yet'}</td>
-              <td style={{ ...td, color: tone }}>
-                <div style={{ fontWeight: it.severity === 'ok' ? 400 : 600 }}>{it.dueDate ? formatDate(it.dueDate) : 'No date yet'}</div>
-                <SeverityNote severity={it.severity} />
+              <td data-label="Gap" style={td}>{it.weakness}</td>
+              <td data-label="Owner" style={td}>{it.owner ?? <span style={none}>No owner yet</span>}</td>
+              <td data-label="Milestone" style={td}>{it.milestone ?? <span style={none}>No milestone yet</span>}</td>
+              <td data-label="Due date" style={{ ...td, color: tone }}>
+                <div>
+                  <div className="co-plan-id" style={{ fontWeight: it.severity === 'ok' ? 400 : 600, fontVariantNumeric: 'tabular-nums' }}>
+                    {it.dueDate ? formatDate(it.dueDate) : <span style={none}>No date yet</span>}
+                  </div>
+                  <SeverityNote severity={it.severity} />
+                </div>
               </td>
-              <td style={td}>
-                {it.jiraKey ? <code style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 12 }}>{it.jiraKey}</code> : 'None yet'}
+              <td data-label="Jira work item" style={td}>
+                {it.jiraKey ? <JiraKeyLink jiraKey={it.jiraKey} /> : <span style={none}>None yet</span>}
               </td>
-              <td style={td}>
+              <td data-label="Status" style={td}>
                 <Lozenge appearance={it.state === 'done' ? 'success' : 'default'}>{it.state === 'done' ? 'Done' : 'Open'}</Lozenge>
               </td>
             </tr>
@@ -121,7 +141,7 @@ export function PlanTab(_props: TabProps) {
   useEffect(() => { void load(); }, [load]);
 
   if (failed) return <ErrorState title={LOAD_FAILED} onRetry={() => { setView(null); void load(); }} />;
-  if (!view) return <LoadingState layout="table" rows={10} />;
+  if (!view) return <PlanSkeleton />;
 
   const onDate = async (value: string) => {
     setDateError(null);
@@ -150,14 +170,34 @@ export function PlanTab(_props: TabProps) {
   const daysLeft = view.daysLeft;
 
   return (
-    <div style={{ display: 'grid', gap: space.s300 }}>
+    <div style={{ display: 'grid', gap: space.s200 }}>
+      <style>{PLAN_CSS}</style>
       <p className="co-print-only" style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
         Working score {view.score} of 110 on {today}. Not a submission.
       </p>
 
-      <section aria-labelledby="co-plan-date" style={{ display: 'flex', flexWrap: 'wrap', gap: space.s300, alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <div className="co-no-print" style={{ maxWidth: 320 }}>
-          <label id="co-plan-date" htmlFor="co-plan-date-input" style={{ display: 'block', fontSize: 14, fontWeight: 653, marginBottom: space.s050 }}>
+      <div className="co-plan-head">
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ margin: 0, fontSize: 20, lineHeight: '24px', fontWeight: 653 }}>Fix plan</h2>
+          <p style={{ margin: `${space.s050} 0 0`, fontSize: 14, lineHeight: '20px', color: color.subtle }}>
+            The gaps you plan to close later, each with an owner and a due date. {planCount(view.items)}
+          </p>
+        </div>
+        <div className="co-no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: space.s100, alignItems: 'center' }}>
+          {saved ? (
+            <span role="status" style={{ fontSize: 14, color: color.success }}>
+              Saved: {saved.score} of 110 on {formatDate(saved.savedAt.slice(0, 10))}.
+            </span>
+          ) : null}
+          <Button iconBefore={DownloadIcon} onClick={() => void onExport()}>Export CSV</Button>
+          <Button iconBefore={PrinterIcon} onClick={() => window.print()}>Print</Button>
+          <Button appearance="primary" onClick={() => { setSaveError(null); setSaveOpen(true); }}>Save as assessment</Button>
+        </div>
+      </div>
+
+      <section aria-labelledby="co-plan-date" className="co-plan-date">
+        <div className="co-no-print">
+          <label id="co-plan-date" htmlFor="co-plan-date-input" style={{ display: 'block', fontSize: 14, lineHeight: '20px', fontWeight: 653, marginBottom: space.s050 }}>
             Conditional status date
           </label>
           <DatePicker
@@ -168,37 +208,29 @@ export function PlanTab(_props: TabProps) {
             dateFormat="MMM D, YYYY"
             placeholder="Pick a date"
           />
-          <p style={{ margin: `${space.s050} 0 0`, fontSize: 12, color: color.subtle }}>
+          <p style={{ margin: `${space.s050} 0 0`, fontSize: 12, lineHeight: '16px', color: color.subtle }}>
             The date your Conditional status began. Leave it empty until you have one.
           </p>
-          {dateError ? <p role="alert" style={{ margin: `${space.s050} 0 0`, fontSize: 12, color: color.danger }}>{dateError}</p> : null}
+          {dateError ? <p role="alert" style={{ margin: `${space.s050} 0 0`, fontSize: 12, lineHeight: '16px', color: color.danger }}>{dateError}</p> : null}
         </div>
 
-        {view.deadline && daysLeft !== null ? (
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 16 }}>Close every plan item by <strong>{formatDate(view.deadline)}</strong></div>
-            <div style={{ fontSize: 16, color: daysLeft < 0 ? color.danger : color.text }}>
-              <strong>{daysLeft < 0 ? `${-daysLeft} days past the deadline` : daysLeft === 1 ? '1 day left' : `${daysLeft} days left`}</strong>
-            </div>
-          </div>
-        ) : null}
+        <div className="co-plan-deadline">
+          {view.deadline && daysLeft !== null ? (
+            <>
+              <div style={{ fontSize: 14, lineHeight: '20px', color: color.subtle }}>Close every plan item by <strong style={{ color: color.text }}>{formatDate(view.deadline)}</strong></div>
+              <div style={{ fontSize: 24, lineHeight: '32px', color: daysLeft < 0 ? color.danger : color.text, fontVariantNumeric: 'tabular-nums' }}>
+                <strong>{daysLeft < 0 ? `${-daysLeft} days past the deadline` : daysLeft === 1 ? '1 day left' : `${daysLeft} days left`}</strong>
+              </div>
+            </>
+          ) : null}
+          <p className="co-no-print" style={{ margin: view.deadline ? `${space.s050} 0 0` : 0, fontSize: 13, lineHeight: '20px', color: color.subtle }}>{CONDITIONAL_TEXT}</p>
+        </div>
       </section>
-
-      <div className="co-no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: space.s100, alignItems: 'center' }}>
-        <Button iconBefore={DownloadIcon} onClick={() => void onExport()}>Export CSV</Button>
-        <Button iconBefore={PrinterIcon} onClick={() => window.print()}>Print</Button>
-        <Button appearance="primary" onClick={() => { setSaveError(null); setSaveOpen(true); }}>Save as assessment</Button>
-        {saved ? (
-          <span role="status" style={{ fontSize: 14, color: color.success }}>
-            Saved: {saved.score} of 110 on {formatDate(saved.savedAt.slice(0, 10))}.
-          </span>
-        ) : null}
-      </div>
 
       {view.items.length === 0 ? (
         <EmptyState title="Nothing on the fix plan yet" body="Gaps that may wait on a fix plan show up here, with an owner, a milestone and a due date." />
       ) : (
-        <div style={{ border: `1px solid ${color.border}`, borderRadius: radius, background: color.surfaceRaised, overflowX: 'auto' }}>
+        <div className="co-plan-box" style={{ border: `1px solid ${color.border}`, borderRadius: token('radius.large'), background: color.surfaceRaised, overflowX: 'auto' }}>
           <PlanTable items={view.items} />
         </div>
       )}
@@ -228,3 +260,34 @@ export function PlanTab(_props: TabProps) {
     </div>
   );
 }
+
+// The title row holds the three buttons on the right. The date strip puts the field beside what
+// the date means. Under 700 px (a phone) the table becomes one small card per plan item with every
+// field labeled, so no column is hidden and no ID is split. `screen` keeps paper a table (print.css).
+export const PLAN_CSS = `
+.co-plan-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.co-plan-date {
+  display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 12px 32px; align-items: start;
+  padding: 16px; border: 1px solid ${color.border}; border-radius: ${token('radius.large')}; background: ${color.sunken};
+}
+.co-plan-deadline { max-width: 560px; }
+.co-plan-id { white-space: nowrap; }
+@media screen {
+  .co-plan-table tbody tr:last-child td { border-bottom: 0 !important; }
+}
+@media screen and (max-width: 699px) {
+  .co-plan-date { grid-template-columns: minmax(0, 1fr); }
+  .co-plan-box { overflow-x: visible !important; }
+  .co-plan-table, .co-plan-table tbody, .co-plan-table tr, .co-plan-table td { display: block; }
+  .co-plan-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .co-plan-table tr { padding: 12px 16px; border-bottom: 1px solid ${color.border}; }
+  .co-plan-table tr:last-child { border-bottom: 0; }
+  .co-plan-table td { padding: 0 !important; border: 0 !important; }
+  .co-plan-table td[data-label] { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 12px; align-items: start; margin-top: 6px; }
+  .co-plan-table td[data-label] > * { justify-self: start; }
+  .co-plan-table td[data-label]::before { content: attr(data-label); font-size: 12px; line-height: 20px; font-weight: 600; color: ${color.subtle}; }
+}
+@media print {
+  .co-plan-date { display: block; padding: 0; border: 0; background: none; }
+}
+`;
