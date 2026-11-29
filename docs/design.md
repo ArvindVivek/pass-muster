@@ -34,7 +34,7 @@ Layout at 1280 px wide, top to bottom:
      - an "Our rule" chip when `ours` is true.
 
      Warnings sit under the reasons in amber. A new reason slides in (200 ms) and gets a 2 s highlight, so the eye goes to it.
-   - **Next steps card ("Shortest path"):** "You need 4 more points, and 4 named gaps must close before a plan is allowed. Close these first:", then up to five Jira work items with their points.
+   - **Next steps card ("What to do next"):** "You need 4 more points, and 4 named gaps must close before a plan is allowed. Close these first:", then up to five Jira work items with their points. A step with no work item yet shows its name with the requirement ID under it.
 2. **Weak evidence strip** (one line, full width): "9 points rest on weak evidence", with a "Show" link and a **Check evidence** button. With AI off the button is hidden and the strip counts only the code flags.
 3. **Requirement list.** Above the list sit filter chips: All 110, Gaps 12, Ready to confirm 0, Weak evidence 3. Rows are grouped by family ("Access Control: 3 gaps, 3 points lost"); a family with gaps opens by default, and the others are collapsed. Each row shows:
    - the ID (monospace), the short name, and a points chip ("5 pts"; "3 or 5 pts" for the two partial ones);
@@ -55,7 +55,9 @@ Layout at 1280 px wide, top to bottom:
 
 **Glossary at first contact:** a dismissible info line above the list, shown once per user (kept in `localStorage`):
 
-> "Fix plan: what the rules call a POA&M (plan of action and milestones). Conditional status: some small gaps may wait on a fix plan, and you then have 180 days to close them. Affirming Official: the senior person who signs."
+> "Fix plan: what the rules call a POA&M (plan of action and milestones). Conditional status: some small gaps may wait on a fix plan, and you then have 180 days to close them. Affirming Official: the senior person who signs. CUI: controlled unclassified information, the government data these rules protect."
+
+The line is quiet text with an info icon, not a boxed strip, and the loading skeleton shows it too. The CUI sentence is there because the official requirement names in the list use the term ("Control CUI Flow").
 
 Nowhere else does the UI use "POA&M" or "CMMC" without explaining it first.
 
@@ -77,7 +79,8 @@ This tab has its own layout. It is not Day Zero's "Check quality" design: rule t
 2. **"Does the evidence check catch off-topic evidence?"**, a three-row table.
    - Rows: "A link exists, so it counts", "Keyword match" and "Pass Muster".
    - Columns: "Off topic called On topic" (the headline, first column) and "Accuracy".
-   - Under the table: the label hash, the prompt hash, the model, the run date, and the note "40 written test pairs, labeled before the prompt was tuned. Real evidence is screenshots, exports and settings."
+   - Under the table: one line that says what "Off topic called On topic" costs, the note "40 written test pairs, labeled before the prompt was tuned. Real evidence is screenshots, exports and settings.", the run date and the model, and the label hash and the prompt hash, shown as the "Answer key fingerprint" and the "AI instructions fingerprint" (12 characters, the full hash on hover) with one sentence on what a fingerprint tells you.
+   - Rule tests show plain names (`static/co-home/src/lib/ruleTestNames.ts`); the test ids stay in the build report. The Section column drops "32 CFR", which the intro line explains once.
    - A **Run again** button, gated by `canRerun`. When it is blocked: "You can run this once a day per site." (`EVAL_LIMIT_TEXT` in `src/ai/budget.ts`.)
 3. The kit's cost line. Nothing else.
 
@@ -92,7 +95,7 @@ This tab has its own layout. It is not Day Zero's "Check quality" design: rule t
 ### States
 | State | What shows |
 | --- | --- |
-| Loading | The kit's `LoadingState` skeleton in the final layout: three card skeletons and ten row skeletons. Never a blank page, and never old numbers that then jump |
+| Loading | A skeleton in the final layout of each tab (`components/Skeletons.tsx`; the kit's `LoadingState` draws one shape, and a tab is several): on the Board three card skeletons, the weak evidence strip, the real glossary line and ten row skeletons. Text that needs no data is real from the first paint. Never a blank page, and never old numbers that then jump. `scripts/jump.mjs` checks that no part moves more than 2 px when the data lands |
 | No project set | `EmptyState`: "Pick the Jira project that holds your security fix work, or load the sample company to try Pass Muster." Two buttons: **Load sample company** and **Open Setup** |
 | Nothing assessed | The board shows the honest number with the line "Nothing marked yet. Every requirement counts as Not met until you mark it, so the score starts at −203 and cannot be reported yet." A **Load sample company** button sits in the score card |
 | Job running | `JobProgress(jobId)`: "Checking evidence: 34 of 96". The board stays usable |
