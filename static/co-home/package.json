@@ -1,0 +1,38 @@
+{
+  "name": "co-home",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev:mock": "vite --mode mock",
+    "preview:mock": "vite build --mode mock --outDir build-mock && vite preview --mode mock --outDir build-mock"
+  },
+  "dependencies": {
+    "@atlaskit/button": "25.8.3",
+    "@atlaskit/css-reset": "8.4.10",
+    "@atlaskit/datetime-picker": "19.5.5",
+    "@atlaskit/dynamic-table": "19.3.9",
+    "@atlaskit/flag": "19.0.7",
+    "@atlaskit/icon": "38.2.0",
+    "@atlaskit/lozenge": "17.0.11",
+    "@atlaskit/modal-dialog": "17.3.4",
+    "@atlaskit/popup": "11.0.5",
+    "@atlaskit/primitives": "22.9.0",
+    "@atlaskit/select": "23.3.2",
+    "@atlaskit/skeleton": "4.4.4",
+    "@atlaskit/tabs": "21.3.1",
+    "@atlaskit/tokens": "20.15.0",
+    "@forge/bridge": "7.4.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "31.0.1",
+    "vite": "8.4.0"
+  }
+}

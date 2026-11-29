@@ -1,0 +1,10 @@
+node_modules/
+static/co-home/build/
+static/co-home/build-mock/
+.env
+.env.*
+*.secrets.env
+.DS_Store
+coverage/
+src/generated/
+*.log
