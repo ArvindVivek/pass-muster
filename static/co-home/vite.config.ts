@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { kitUiVitePreset } from '../../src/kit/ui/vite-preset.ts';
 import { aliases, dedupe, mockBridgeAlias, repoRoot } from './aliases.ts';
 
 // Forge serves the build from a relative path inside Jira's iframe, so assets use base './'.
@@ -13,11 +14,9 @@ export default defineConfig(({ mode }) => ({
   },
   resolve: { alias: mode === 'mock' ? { ...aliases, ...mockBridgeAlias } : aliases, dedupe },
   server: { fs: { allow: [repoRoot] } },
-  // Atlaskit's icon glyphs (@atlaskit/icon/core/*) ship as CommonJS only, with `exports.default`.
-  // Vite 8 follows Node rules in a "type": "module" package, so `import Icon from` gave the
-  // whole exports object and React threw "Element type is invalid" (a blank page). This restores
-  // the pre-Vite 8 interop, which unwraps `default`.
-  legacy: { inconsistentCjsInterop: true },
+  // Atlaskit's icon glyphs are CommonJS only; the kit preset turns on the interop that unwraps
+  // their `default` (without it the built page is blank). Its dedupe list is in aliases.ts.
+  legacy: kitUiVitePreset({ cjsInterop: true }).legacy,
   build: {
     outDir: 'build',
     emptyOutDir: true,
