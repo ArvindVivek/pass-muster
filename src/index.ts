@@ -1,9 +1,14 @@
 // Seam (main session): the handler exports named in manifest.yml.
-// Each is a stub until its package lands (resolver A2, trigger A2, actions A4). The three kit
-// handlers become re-exports at the Dec 5 kit sync:
-//   export { jobConsumer as kitJobConsumer, reaperTrigger as kitReaper, installTrigger as kitInstall } from './kit';
-// plus one registerMigrations(appMigrations) call (contract C10, C11).
+// The three kit handlers are the kit's own (contract C10). The app's tables are registered once at
+// module load, so the kit's install trigger and reaper create them after the kit's DDL (C11).
+// resolver, trigger and actions stay stubs until their packages land (A2, A2, A4).
 import { BRAND } from './brand';
+import { registerMigrations } from './kit';
+import { APP_MIGRATIONS } from './store/schema';
+
+registerMigrations(APP_MIGRATIONS);
+
+export { jobConsumer as kitJobConsumer, reaperTrigger as kitReaper, installTrigger as kitInstall } from './kit';
 
 export const NOT_BUILT = `${BRAND.displayName}: this part is not built yet.`;
 
@@ -17,6 +22,3 @@ function stub(name: string) {
 export const resolver = stub('resolver');
 export const trigger = stub('trigger');
 export const actions = stub('actions');
-export const kitJobConsumer = stub('kitJobConsumer');
-export const kitReaper = stub('kitReaper');
-export const kitInstall = stub('kitInstall');

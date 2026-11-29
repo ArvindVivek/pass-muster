@@ -1,8 +1,15 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// src/index.ts loads the kit barrel, which pulls in @forge/llm; the real one needs the Forge runtime.
+vi.mock('@forge/llm', async () => (await import('./kit-fakes/llm')).llmModule());
+
 import { BRAND } from '../src/brand';
 import { CALL_PERMISSION } from '../src/contracts';
 import * as handlers from '../src/index';
+import { installTrigger, jobConsumer, reaperTrigger } from '../src/kit';
+import { registeredMigrations } from '../src/kit/sql/migrations';
+import { APP_MIGRATIONS } from '../src/store/schema';
 
 const manifest = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
 
@@ -22,6 +29,13 @@ describe('brand and manifest', () => {
     const named = [...manifest.matchAll(/handler: index\.(\w+)/g)].map((m) => m[1]);
     expect(named.length).toBe(6);
     for (const name of named) expect(typeof (handlers as Record<string, unknown>)[name!]).toBe('function');
+  });
+
+  it('[ours] the kit handlers are the kit\'s own, and loading src/index.ts registers our tables', () => {
+    expect(handlers.kitJobConsumer).toBe(jobConsumer);
+    expect(handlers.kitReaper).toBe(reaperTrigger);
+    expect(handlers.kitInstall).toBe(installTrigger);
+    expect(registeredMigrations()).toEqual(APP_MIGRATIONS);
   });
 
   it('[ours] the manifest declares the llm module and the kit job queue from day one', () => {
