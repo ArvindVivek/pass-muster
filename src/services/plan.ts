@@ -5,7 +5,9 @@ import type { PlanView, PlanViewItem } from '../contracts';
 import { checkPlan, computeScore } from '../engine';
 import { closeoutDates, daysBetween, todayUtc } from '../engine/dates';
 import { compareReqIds, getRequirement } from '../engine/table';
+import { gapFallback, SEED_TAG, sampleOwnerOf } from '../seed/sampleCompany';
 import { listPlanItems, listStatuses, upsertPlanItem, upsertStatus, type PlanItemRow, type StatusRow } from '../store/repo';
+import { getSeedState } from '../store/settings';
 import { engineStateOf, loadBoardData } from './board';
 import { isMetFamily } from './evidence';
 import { displayNames, searchIssueStates, type IssueState } from './jira';
@@ -98,18 +100,35 @@ export async function recheck(): Promise<{ ready: number; skipped: number }> {
 export const OWNER_UNKNOWN = 'Assigned in Jira';
 
 /**
- * The Plan tab's view. Owners are shown by display name (asUser); if Jira cannot answer, the
- * item still shows it has an owner. Severity follows the engine's dates: block when due after
+ * The sample company's owner of a sample plan item (Priya Raman and her colleagues), or null.
+ * Those people have no Jira accounts, so the seed assigns every sample work item to the person
+ * who loaded the sample. While that placeholder is still the assignee, the Plan shows the sample
+ * owner. Once someone assigns the work item to a real person in Jira, the real name shows.
+ */
+export function sampleOwnerName(p: Pick<PlanItemRow, 'reqId' | 'ownerAccountId' | 'seedTag'>, loadedBy: string | null): string | null {
+  if (p.seedTag !== SEED_TAG || !loadedBy || p.ownerAccountId !== loadedBy) return null;
+  return sampleOwnerOf(p.reqId)?.name ?? null;
+}
+
+/**
+ * The Plan tab's view. Owners are shown by display name (asUser), sample items by their sample
+ * owner (sampleOwnerName); if Jira cannot answer, the item still shows it has an owner. Severity follows the engine's dates: block when due after
  * the closeout deadline, warn when due in the last 14 days, only for open items with a due date.
  */
 export async function buildPlanView(today = todayUtc()): Promise<PlanView> {
-  const d = await loadBoardData();
+  const [d, seed] = await Promise.all([loadBoardData(), getSeedState()]);
   const state = engineStateOf(d.statuses, d.planItems);
   const plan = checkPlan(state, { today, ...(d.conditionalDate ? { conditionalDate: d.conditionalDate } : {}) });
   const dates = d.conditionalDate ? closeoutDates(d.conditionalDate, today) : null;
 
+  const sampleOwner = new Map<string, string>();
+  for (const p of d.planItems) {
+    const name = sampleOwnerName(p, seed.loadedBy ?? null);
+    if (name) sampleOwner.set(p.id, name);
+  }
   let names = new Map<string, string>();
-  const owners = d.planItems.map((p) => p.ownerAccountId).filter((a): a is string => a !== null);
+  // Only the owners Jira has to name: a sample owner is already known.
+  const owners = d.planItems.filter((p) => !sampleOwner.has(p.id)).map((p) => p.ownerAccountId).filter((a): a is string => a !== null);
   if (owners.length > 0) {
     try {
       names = await displayNames(owners, 'user');
@@ -126,9 +145,11 @@ export async function buildPlanView(today = todayUtc()): Promise<PlanView> {
         if (daysBetween(dates.deadline, p.dueDate) > 0) severity = 'block';
         else if (daysBetween(dates.warnFrom, p.dueDate) >= 0) severity = 'warn';
       }
+      const plainName = getRequirement(p.reqId)?.plainName ?? p.reqId;
       return {
-        reqId: p.reqId, plainName: getRequirement(p.reqId)?.plainName ?? p.reqId, weakness: p.weakness,
-        owner: p.ownerAccountId ? (names.get(p.ownerAccountId) ?? OWNER_UNKNOWN) : null,
+        // An item saved with no description of its own still says something: the requirement's name.
+        reqId: p.reqId, plainName, weakness: p.weakness.trim() || gapFallback(plainName),
+        owner: p.ownerAccountId ? (sampleOwner.get(p.id) ?? names.get(p.ownerAccountId) ?? OWNER_UNKNOWN) : null,
         milestone: p.milestone, dueDate: p.dueDate, jiraKey: p.jiraKey, state: p.state, severity,
       };
     });

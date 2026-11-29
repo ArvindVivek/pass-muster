@@ -8,10 +8,10 @@ vi.mock('../../src/store/repo', async () => (await import('./fakeRepo')).repoMod
 import { fakeApi, type FakeRequest } from '../../src/kit/testing/api';
 import { fakeKvs } from '../../src/kit/testing/kvs';
 import { db, fakeRepo, seedLikeTheJob } from './fakeRepo';
-import { applyIssueStates, buildPlanView, OWNER_UNKNOWN, RECHECK_MAX_KEYS, recheck, recheckKeys } from '../../src/services/plan';
+import { applyIssueStates, buildPlanView, OWNER_UNKNOWN, RECHECK_MAX_KEYS, recheck, recheckKeys, sampleOwnerName } from '../../src/services/plan';
 import { buildBoard } from '../../src/services/board';
-import { setConditionalDate } from '../../src/store/settings';
-import { SAMPLE_GAPS } from '../../src/seed/sampleCompany';
+import { setConditionalDate, setSeedState } from '../../src/store/settings';
+import { SAMPLE_GAPS, SAMPLE_PEOPLE, SEED_TAG } from '../../src/seed/sampleCompany';
 import type { PlanItemRow } from '../../src/store/repo';
 
 /** Answers the JQL search: every key in `done` is in the done category. */
@@ -133,6 +133,53 @@ describe('the Plan view', () => {
     expect(view.items).toHaveLength(SAMPLE_GAPS.length);
     expect(view.items.every((i) => i.owner === 'Robin Lee')).toBe(true);
     expect(fakeApi.find('GET', /user\/bulk/)[0]!.as).toBe('user');
+  });
+
+  it('[ours] a sample item still assigned to the person who loaded the sample shows its sample owner, with no Jira call', async () => {
+    await setSeedState({ state: 'loaded', loadedAt: '2026-11-28T09:00:00.000Z', jobId: 'j1', loadedBy: 'acc-owner' });
+    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, () => ({ status: 200, body: { values: [{ accountId: 'acc-owner', displayName: 'Robin Lee' }] } }));
+    const view = await buildPlanView('2026-11-28');
+    for (const g of SAMPLE_GAPS) {
+      expect(view.items.find((i) => i.reqId === g.reqId)!.owner, g.reqId).toBe(SAMPLE_PEOPLE[g.owner].name);
+    }
+    expect(new Set(view.items.map((i) => i.owner)).size).toBe(4);
+    expect(fakeApi.find('GET', /user\/bulk/)).toHaveLength(0);
+  });
+
+  it('[ours] a sample item assigned to someone else in Jira shows that person, not the sample owner', async () => {
+    await setSeedState({ state: 'loaded', loadedAt: '2026-11-28T09:00:00.000Z', jobId: 'j1', loadedBy: 'acc-owner' });
+    const moved = (await fakeRepo.listPlanItems()).find((p) => p.reqId === 'IA.L2-3.5.3')!;
+    await applyIssueStates([{ key: moved.jiraKey!, done: false, ownerAccountId: 'acc-real', dueDate: moved.dueDate }]);
+    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, () => ({ status: 200, body: { values: [{ accountId: 'acc-real', displayName: 'Sam Rivera' }] } }));
+    const view = await buildPlanView('2026-11-28');
+    expect(view.items.find((i) => i.reqId === 'IA.L2-3.5.3')!.owner).toBe('Sam Rivera');
+    expect(view.items.find((i) => i.reqId === 'AU.L2-3.3.1')!.owner).toBe('Dana Whitfield');
+  });
+
+  it('[ours] the sample owner is only for sample items whose assignee is still the loader', () => {
+    const item = { reqId: 'IA.L2-3.5.3', ownerAccountId: 'acc-owner', seedTag: SEED_TAG };
+    expect(sampleOwnerName(item, 'acc-owner')).toBe('Priya Raman');
+    expect(sampleOwnerName(item, null)).toBeNull();
+    expect(sampleOwnerName({ ...item, ownerAccountId: 'acc-real' }, 'acc-owner')).toBeNull();
+    expect(sampleOwnerName({ ...item, ownerAccountId: null }, 'acc-owner')).toBeNull();
+    expect(sampleOwnerName({ ...item, seedTag: null }, 'acc-owner')).toBeNull();
+    expect(sampleOwnerName({ ...item, reqId: 'AC.L2-3.1.1' }, 'acc-owner')).toBeNull();
+  });
+
+  it('[ours] the sample plan shows what is missing and the next step for every item', async () => {
+    const view = await buildPlanView('2026-11-28');
+    for (const g of SAMPLE_GAPS) {
+      expect(view.items.find((i) => i.reqId === g.reqId)).toMatchObject({ weakness: g.weakness, milestone: g.milestone });
+    }
+  });
+
+  it('[ours] an item saved with no description shows the plain fallback, built from the requirement name', async () => {
+    const first = [...db.plan.values()][0]!;
+    await fakeRepo.upsertPlanItem({ ...first, weakness: '  ' });
+    const view = await buildPlanView('2026-11-28');
+    const shown = view.items.find((i) => i.reqId === first.reqId)!;
+    expect(shown.weakness).toBe(`Not in place yet: ${shown.plainName}`);
+    expect(view.items.filter((i) => i.weakness.startsWith('Not in place yet'))).toHaveLength(1);
   });
 
   it('[ours] when Jira cannot give names, owners still show as assigned', async () => {
