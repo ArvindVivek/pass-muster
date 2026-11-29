@@ -1,13 +1,9 @@
-// Copied from forge-agent-kit test/fakes/kvs.ts at v0.1.0-rc1 (8fc8a7f). The kit does not vendor
-// its fakes (a Kit rc1 finding in docs/STATUS.md); only the import path below is changed, to
-// point at the vendored kit. Replace with the kit's copy if a later sync ships the fakes.
-//
 // In-memory fake of @forge/kvs (the parts the kit uses): get, set with keyPolicy and ttl,
 // delete, and transact(). Time comes from the kit clock, so installFakeClock() drives TTLs.
 //
 // Use in a test file:
-//   vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
-//   import { fakeKvs } from '../kit-fakes/kvs';
+//   vi.mock('@forge/kvs', async () => (await import('../testing/kvs')).kvsModule());
+//   import { fakeKvs } from '../testing/kvs';
 //   beforeEach(() => fakeKvs.reset());
 //
 // Behavior worth knowing:
@@ -18,7 +14,7 @@
 // - `fakeKvs.beforeOp` is awaited before every operation; use it to inject latency or to
 //   interleave two callers.
 // - `fakeKvs.ops` records every operation in order, e.g. { op: 'set', key, keyPolicy, ttlSeconds }.
-import { now } from '../../src/kit/internal/clock';
+import { now } from '../internal/clock';
 
 export interface FakeKvsEntry { value: unknown; expiresAt?: number }
 

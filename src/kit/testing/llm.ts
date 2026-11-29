@@ -1,12 +1,7 @@
-// Copied from forge-agent-kit test/fakes/llm.ts at v0.1.0-rc1 (8fc8a7f). The kit does not vendor
-// its fakes (a Kit rc1 finding in docs/STATUS.md); only the usage paths below are changed.
-// Replace with the kit's copy if a later sync ships the fakes.
+// Fake @forge/llm: chat() and list().
 //
-// Fake @forge/llm: chat() and list(). Any test that imports the kit barrel (src/kit or
-// src/index.ts) must mock @forge/llm, because the real module reads the Forge runtime at import.
-//
-//   vi.mock('@forge/llm', async () => (await import('../kit-fakes/llm')).llmModule());
-//   import { fakeLlm } from '../kit-fakes/llm';
+//   vi.mock('@forge/llm', async () => (await import('../testing/llm')).llmModule());
+//   import { fakeLlm } from '../testing/llm';
 //   beforeEach(() => fakeLlm.reset());
 //
 //   fakeLlm.reply({ choices: [...], usage: {...} });   // queue the next chat() result
