@@ -269,7 +269,7 @@ const SKELETON_CSS = `
 @media (max-width: 559px) { .co-skel-under560 { display: block; } }
 @media (max-width: 699px) { .co-skel-under700 { display: block; } .co-skel-from700 { display: none !important; } }
 
-@media (min-width: 900px) { .co-skel-card { min-height: 422px; } }
+@media (min-width: 900px) { .co-skel-card { min-height: 402px; } }
 .co-skel-strip {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
   min-height: 58px; box-sizing: border-box;
@@ -285,7 +285,7 @@ const SKELETON_CSS = `
 }
 @media (max-width: 559px) {
   .co-skel-card:nth-child(2) { min-height: 482px; }
-  .co-skel-card:nth-child(3) { min-height: 498px; }
+  .co-skel-card:nth-child(3) { min-height: 479px; }
   .co-skel-strip { min-height: 86px; }
   .co-skel-listhead { min-height: 56px; }
   .co-skel-row { grid-template-columns: minmax(0, 1fr); row-gap: 10px; align-content: center; min-height: 133px; }
@@ -309,12 +309,12 @@ const SKELETON_CSS = `
   .co-skel-table { min-height: 951px; }
   .co-skel-table .co-skel-thead { display: none !important; }
   .co-skel-table2 { min-height: 300px; }
-  .co-skel-notes { min-height: 172px; }
+  .co-skel-notes { min-height: 152px; }
 }
 
 .co-skel-setup-1 { min-height: 351px; }
 .co-skel-setup-2 { min-height: 166px; }
-.co-skel-setup-3 { min-height: 386px; }
+.co-skel-setup-3 { min-height: 366px; }
 .co-skel-setup-4 { min-height: 276px; }
 @media (max-width: 559px) {
   .co-skel-setup-1 { min-height: 391px; }

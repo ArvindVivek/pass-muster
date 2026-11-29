@@ -1,22 +1,6 @@
 /* Page-level styles: the few places where Pass Muster adjusts a shared part from the outside.
    Each block says which part it adjusts and why. Component styles stay in their components. */
 
-/* Compact title. Jira already titles the page, so the kit's accent bar and 24 px heading would
-   repeat it and push the score down. The heading stays (one h1 per page), at label size. */
-[data-testid="kit-app-shell"] > header { margin-bottom: 8px !important; }
-[data-testid="kit-app-shell"] > header > div[aria-hidden="true"] { display: none; }
-[data-testid="kit-app-shell"] > header h1 {
-  font-size: 14px !important;
-  line-height: 20px !important;
-  font-weight: 653 !important;
-  letter-spacing: 0 !important;
-}
-
-/* On a phone the kit's 24 px page padding leaves too little room for a row. */
-@media (max-width: 480px) {
-  [data-testid="kit-app-shell"] { padding: 16px !important; }
-}
-
 /* The open weak evidence list on a phone: ID and points on one line, then the name, then why. */
 @media (max-width: 559px) {
   .co-weak-item { grid-template-columns: minmax(0, 1fr) auto !important; row-gap: 2px; }
