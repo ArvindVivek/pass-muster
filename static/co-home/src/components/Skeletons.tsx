@@ -50,6 +50,15 @@ export function BoardSkeleton() {
             <div style={{ marginTop: space.s150 }}><Bar w="100%" h={8} /></div>
             <div style={{ marginTop: space.s050 }}><Line w="55%" /></div>
             <div style={{ marginTop: space.s100 }}><Line w="70%" /></div>
+            {/* Where the points went: three lines of 36 px, each under a divider. */}
+            <div style={{ marginTop: space.s150 }}>
+              {['64%', '52%', '60%'].map((w) => (
+                <div key={w} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.s150, height: 36, borderTop: divider }}>
+                  <div style={grow}><Bar w={w} h={12} /></div>
+                  <Bar w={24} h={12} />
+                </div>
+              ))}
+            </div>
             <div style={{ marginTop: 'auto', paddingTop: space.s200 }}>
               <div style={{ borderTop: divider, paddingTop: space.s150 }}><Line w="60%" /></div>
             </div>

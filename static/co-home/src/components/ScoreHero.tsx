@@ -1,6 +1,6 @@
 // The score card: the largest thing on the Board (design.md section 1). "Working score", the
-// number at 64 px in the accent, "of 110", a meter with the 88 mark, and the last saved assessment
-// as its own labeled line.
+// number at 64 px in the accent, "of 110", a meter with the 88 mark, where the lost points went
+// (the open gaps grouped by what each costs), and the last saved assessment as its own labeled line.
 // The number counts from the old value to the new one; a small "+10" or "−5" chip shows for 2 s.
 import type { CSSProperties, ReactNode } from 'react';
 import WarningIcon from '@atlaskit/icon/core/warning';
@@ -62,7 +62,27 @@ function ScoreMeter({ score }: { score: number }) {
   );
 }
 
-export const UNASSESSED_LINE = 'Nothing marked yet. Every requirement counts as Not met until you mark it, so the score starts at −203 and cannot be reported yet.';
+/** One line of the score card's list of where the points went: the gaps that cost the same. */
+export interface GapGroup { cost: number; count: number; lost: number; text: string }
+
+/**
+ * The engine's open gaps, grouped by what each one costs, dearest first: "3 gaps worth 5 points
+ * each", 15 lost. It only groups the engine's own numbers (ScoreResult.gaps), so the lines add
+ * up to the points lost and nothing is scored here.
+ */
+export function gapBreakdown(gaps: ScoreResult['gaps']): GapGroup[] {
+  const byCost = new Map<number, number>();
+  for (const g of gaps) byCost.set(g.cost, (byCost.get(g.cost) ?? 0) + 1);
+  return [...byCost.entries()]
+    .filter(([cost]) => cost > 0)
+    .sort((a, b) => b[0] - a[0])
+    .map(([cost, count]) => ({
+      cost, count, lost: cost * count,
+      text: count === 1 ? `1 gap worth ${pointsText(cost)}` : `${count} gaps worth ${pointsText(cost)} each`,
+    }));
+}
+
+export const UNASSESSED_LINE ='Nothing marked yet. Every requirement counts as Not met until you mark it, so the score starts at −203 and cannot be reported yet.';
 // Shown if the engine sends no text of its own (ScoreResult.reportBlock).
 const REPORT_BLOCK_FALLBACK = 'Score cannot be reported until the system security plan is in place.';
 
@@ -79,6 +99,7 @@ export interface ScoreHeroProps {
 export function ScoreHero({ score, lastAssessment, delta, unassessed, sample }: ScoreHeroProps) {
   const shown = useTicker(score.score);
   const gaps = score.gaps.length;
+  const breakdown = gapBreakdown(score.gaps);
 
   return (
     <section aria-labelledby="co-score-title" style={cardStyle}>
@@ -122,6 +143,24 @@ export function ScoreHero({ score, lastAssessment, delta, unassessed, sample }: 
           <p style={{ margin: `${space.s100} 0 0`, fontSize: 14, lineHeight: '20px', color: color.text }}>
             {gaps === 0 ? 'No open gaps.' : `${gaps === 1 ? '1 open gap costs' : `${gaps} open gaps cost`} ${pointsText(score.lost)}.`}
           </p>
+          {breakdown.length > 0 ? (
+            // Where the points went. It fills the card down to the last line, so the card reads as one unit.
+            <ul aria-label="Where the points went" style={{ listStyle: 'none', margin: `${space.s150} 0 0`, padding: 0 }}>
+              {breakdown.map((b) => (
+                <li
+                  key={b.cost}
+                  style={{
+                    // margin 0: the Atlaskit reset puts 4 px between list items, and the dividers already space these.
+                    display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: space.s150, margin: 0,
+                    padding: `${space.s100} 0`, borderTop: `1px solid ${color.border}`, fontSize: 14, lineHeight: '20px',
+                  }}
+                >
+                  <span style={{ minWidth: 0, color: color.subtle }}>{b.text}</span>
+                  <span style={{ fontWeight: 600, color: color.text, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{signed(-b.lost)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </>
       )}
 
