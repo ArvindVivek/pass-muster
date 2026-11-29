@@ -12,6 +12,8 @@ export default defineProject({
     name: 'ui',
     root: import.meta.dirname,
     include: ['src/**/*.test.tsx', 'src/**/*.test.ts'],
-    environment: 'jsdom',
+    // happy-dom, not jsdom: jsdom's bundled undici crashes on this Mac's default Node 23,
+    // so the UI files never started while the run still looked green.
+    environment: 'happy-dom',
   },
 });
