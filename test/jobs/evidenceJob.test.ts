@@ -85,12 +85,15 @@ const onTopic = (): LlmResult<unknown> => ({
 
 interface Run { state: EvidenceJobState; progress: string[] }
 
-/** Runs steps [from, to) the way the kit runner does, starting from `state`. */
+/**
+ * Runs steps [from, to) the way the kit runner does, starting from `state`. By default it stops
+ * before the last step (finish), which empties the pairs, so tests can read what was checked.
+ */
 async function runSteps(payload: EvidencePayload = {}, state?: EvidenceJobState, from = 0, to?: number): Promise<Run> {
   const steps = evidenceJobSteps(fetchers);
   const progress: string[] = [];
   let s = state;
-  for (let i = from; i < (to ?? steps.length); i++) {
+  for (let i = from; i < (to ?? steps.length - 1); i++) {
     const ctx: JobStepContext<EvidencePayload, EvidenceJobState> = {
       jobId: 'job-1', payload, state: s, step: i, attempt: 1,
       progress: async (m) => { progress.push(m); },
@@ -280,5 +283,20 @@ describe('evidence job', () => {
     pair('AC.L2-3.1.1', 'e1');
     const { state } = await runSteps();
     expect(JSON.stringify(state)).not.toContain('Dana Ortiz');
+  });
+
+  it('[ours] the finished state that kit.getJob shows holds counts only: no ids, refs or hashes', async () => {
+    pair('AT.L2-3.2.1', 'draft', page('DRAFT Security training policy'));
+    pair('AC.L2-3.1.1', 'e1');
+    pair('AC.L2-3.1.2', 'e2');
+    const steps = evidenceJobSteps(fetchers);
+    const { state } = await runSteps({}, undefined, 0, steps.length);
+    expect(steps.at(-1)?.name).toBe('Finishing');
+    expect(state).toEqual({ pairs: [], forAi: [], found: 3, aiStopped: null, summary: { listed: 3, sentToAi: 2 } });
+    const text = JSON.stringify(state);
+    for (const leak of ['AC.L2-3.1.1', 'AT.L2-3.2.1', 'e1', 'ref-', 'Dana Ortiz', evidenceInputHash('AC.L2-3.1.1', GOOD)]) {
+      expect(text).not.toContain(leak);
+    }
+    expect(calls).toHaveLength(2);
   });
 });

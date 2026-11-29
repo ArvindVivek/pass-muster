@@ -29,6 +29,8 @@ export interface SeedJobState {
   issueKeys: Record<ReqId, string>;
   /** Confluence page id or Jira key of each evidence page, by page slug. */
   evidenceRefs: Record<string, string>;
+  /** Set by the last step only, which empties issueKeys and evidenceRefs: the finished state kit.getJob shows holds counts only. */
+  created?: { workItems: number; evidence: number };
 }
 
 export interface UnseedState {
@@ -192,7 +194,10 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
         ...(state.useConfluence ? { confluenceSpaceKey: SAMPLE_SPACE.key } : {}),
       });
       await setSeedState({ state: 'loaded', loadedAt: new Date().toISOString(), jobId: ctx.jobId });
-      return state;
+      return {
+        seedDay: state.seedDay, useConfluence: state.useConfluence, issueKeys: {}, evidenceRefs: {},
+        created: { workItems: Object.keys(state.issueKeys).length, evidence: Object.keys(state.evidenceRefs).length },
+      };
     },
   },
 ];

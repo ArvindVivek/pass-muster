@@ -16,8 +16,9 @@ describe('job registration', () => {
     expect(byType.get(JOB.seed)).toBe(seedJobSteps);
     expect(byType.get(JOB.unseed)).toBe(unseedJobSteps);
     expect(byType.get(JOB.eval)).toBe(evalJobSteps);
-    // The evidence job is built per set of text readers; 2 code steps plus 10 AI steps of 12 pairs.
-    expect(byType.get(JOB.evidence)).toHaveLength(12);
+    // The evidence job is built per set of text readers; 2 code steps, 10 AI steps of 12 pairs,
+    // and the finish step that leaves counts only in the state kit.getJob shows.
+    expect(byType.get(JOB.evidence)).toHaveLength(13);
     for (const steps of byType.values()) for (const s of steps) expect(s.name).toMatch(/\S/);
   });
 

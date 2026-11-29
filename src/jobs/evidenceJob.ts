@@ -34,6 +34,8 @@ export interface EvidenceJobState {
   forAi: (EvidencePair & { hash: string })[];
   /** Why AI stopped early in this run, if it did. */
   aiStopped: 'cap_reached' | 'ai_off' | null;
+  /** Set by the last step only, which empties pairs and forAi (see finish). */
+  summary?: { listed: number; sentToAi: number };
 }
 
 // Why 120: 110 requirements plus room for a few extra links. One run stays well inside the
@@ -207,9 +209,23 @@ async function checkBatch(ctx: Ctx, fetchers: EvidenceTextFetchers, batch: numbe
   return { ...state, aiStopped: stopped };
 }
 
+// ---- last step: counts only ----
+
 /**
- * The steps of co.evidence: list, read and flag, then one AI step per 12 pairs. The step count is
- * fixed (the kit's job total), so AI steps past the last pair return the state unchanged.
+ * The finished job's state is what kit.getJob hands the starter and anyone canViewJob allows. A
+ * viewer may not be allowed to open every linked page or work item, so the finished state keeps
+ * counts only: no requirement ids, evidence ids, page refs or hashes.
+ */
+export function finish(state: EvidenceJobState): EvidenceJobState {
+  return {
+    pairs: [], forAi: [], found: state.found, aiStopped: state.aiStopped,
+    summary: { listed: state.pairs.length, sentToAi: state.forAi.length },
+  };
+}
+
+/**
+ * The steps of co.evidence: list, read and flag, one AI step per 12 pairs, then finish. The step
+ * count is fixed (the kit's job total), so AI steps past the last pair return the state unchanged.
  */
 export function evidenceJobSteps(fetchers: EvidenceTextFetchers): JobStep<EvidencePayload, EvidenceJobState>[] {
   return [
@@ -219,5 +235,6 @@ export function evidenceJobSteps(fetchers: EvidenceTextFetchers): JobStep<Eviden
       name: 'Checking evidence',
       run: (ctx) => checkBatch(ctx, fetchers, i),
     })),
+    { name: 'Finishing', run: async (ctx) => finish(ctx.state as EvidenceJobState) },
   ];
 }

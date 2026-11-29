@@ -211,6 +211,15 @@ describe('the seed job', () => {
     expect(h.seedState.loadedAt).toBe('2026-12-01T10:00:00.000Z');
   });
 
+  it('[ours] the finished seed state that kit.getJob shows holds counts only, no keys or page ids', async () => {
+    const state = await seed();
+    expect(state).toEqual({
+      seedDay: '2026-12-01', useConfluence: true, issueKeys: {}, evidenceRefs: {},
+      created: { workItems: SAMPLE_GAPS.length, evidence: EVIDENCE_PAGES.length },
+    });
+    expect(JSON.stringify(state)).not.toMatch(/SECFIX-\d|page-\d/);
+  });
+
   it('[design 9] running seed twice makes no duplicates', async () => {
     await seed();
     const before = {
