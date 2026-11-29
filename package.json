@@ -22,6 +22,7 @@
     "rules:status": "node scripts/rule-status.mjs",
     "crowding": "node scripts/crowding-check.mjs",
     "sync-skill-table": "node scripts/sync-skill-table.mjs",
+    "paper-test": "tsx scripts/paper-test.ts",
     "preview:ui": "npm --prefix static/co-home run preview:mock"
   },
   "dependencies": {
