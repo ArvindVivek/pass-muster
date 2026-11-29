@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { PlanView } from '@contracts';
+import { compareReqIds } from '@engine/table';
 import { EVAL_LIMIT_TEXT, EVAL_RUNS_PER_DAY } from '../../../../src/ai/budget';
+import { SAMPLE_GAPS, SAMPLE_PEOPLE } from '../../../../src/seed/sampleCompany';
+import { CSV_HEADER } from '../../../../src/services/csv';
 import { resetMock } from './backend';
 import { invoke } from './bridge';
 
@@ -42,6 +46,32 @@ describe('[ours] mock bridge', () => {
       vi.useRealTimers();
       resetMock();
     }
+  });
+
+  it('[ours] the sample plan says what the real seed writes: each gap in its own words, four owners, real order', async () => {
+    resetMock();
+    const plan = (await invoke('getPlan', {})) as { ok: boolean; data: PlanView };
+    expect(plan.ok).toBe(true);
+    const items = plan.data.items;
+    expect(items).toHaveLength(SAMPLE_GAPS.length);
+    for (const g of SAMPLE_GAPS) {
+      expect(items.find((i) => i.reqId === g.reqId), g.reqId).toMatchObject({
+        weakness: g.weakness, milestone: g.milestone, owner: SAMPLE_PEOPLE[g.owner].name,
+      });
+    }
+    expect(new Set(items.map((i) => i.owner)).size).toBe(4);
+    expect(items.map((i) => i.reqId)).toEqual([...items.map((i) => i.reqId)].sort(compareReqIds));
+  });
+
+  it('[ours] the sample plan downloads through the real CSV writer, which quotes the commas in a gap', async () => {
+    resetMock();
+    const out = (await invoke('exportCsv', {})) as { ok: boolean; data: { filename: string; csv: string } };
+    const lines = out.data.csv.split('\r\n');
+    expect(lines[0]).toBe(CSV_HEADER.join(','));
+    expect(lines).toHaveLength(SAMPLE_GAPS.length + 2);
+    const fips = SAMPLE_GAPS.find((g) => g.reqId === 'SC.L2-3.13.11')!;
+    expect(out.data.csv).toContain(`SC.L2-3.13.11,"${fips.weakness}",Priya Raman,`);
+    expect(out.data.filename).toMatch(/^pass-muster-plan-\d{4}-\d{2}-\d{2}\.csv$/);
   });
 
   it('[ours] app calls still return the ApiResult envelope', async () => {

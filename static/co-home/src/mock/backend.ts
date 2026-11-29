@@ -12,9 +12,10 @@ import {
 } from '@engine';
 import { closeoutDates, daysBetween } from '@engine/dates';
 import { rowCost } from '@engine/score';
-import { reqIdByNumber } from '@engine/table';
+import { compareReqIds, reqIdByNumber } from '@engine/table';
 import { DAILY_TOKEN_CAP, EVAL_LIMIT_TEXT, EVAL_RUNS_PER_DAY, SAMPLE_CHECK_TOKENS } from '../../../../src/ai/budget';
-import { SAMPLE_PROJECT, SAMPLE_SPECIAL, sampleEngineState } from '../../../../src/seed/sampleCompany';
+import { gapFallback, SAMPLE_GAPS, SAMPLE_PROJECT, SAMPLE_SPECIAL, sampleEngineState, sampleOwnerOf } from '../../../../src/seed/sampleCompany';
+import { csvFilename, planCsv } from '../../../../src/services/csv';
 import ruleTests from '../../../../src/generated/rule-tests.json';
 import type { JobStatus } from '../../../../src/kit/types';
 
@@ -63,7 +64,10 @@ const params = new URLSearchParams(typeof location === 'undefined' ? '' : locati
 const start = params.get('state') ?? 'seeded';
 const today = params.get('today') ?? '2026-12-09';
 const failing = new Set((params.get('fail') ?? '').split(',').filter(Boolean));
-const SAMPLE_OWNER = 'Dana Ortiz';
+// The real seed records the account that pressed Load as the one who confirmed the Met rows. No screen shows it.
+const SAMPLE_LOADER = 'sample-owner';
+// What the real Plan shows when Jira cannot name an owner (OWNER_UNKNOWN in src/services/plan.ts).
+const OWNER_UNKNOWN = 'Assigned in Jira';
 
 interface Db {
   projectKey: string | null; aiOn: boolean; seed: 'none' | 'loaded';
@@ -146,7 +150,7 @@ function board(): BoardView {
       ...(r.partialKind ? { partialKind: r.partialKind } : {}), neverOnPlan: r.neverOnPlan,
       status, partial: s?.partial ?? 'none', cost: cost.cost,
       readyToConfirm: !isMet(status) && item?.state === 'done',
-      confirmedBy: conf?.by ?? (db.seed === 'loaded' && isMet(status) ? SAMPLE_OWNER : null),
+      confirmedBy: conf?.by ?? (db.seed === 'loaded' && isMet(status) ? SAMPLE_LOADER : null),
       confirmedAt: conf?.at ?? (db.seed === 'loaded' && isMet(status) ? `${today}T15:00:00.000Z` : null),
       note: conf?.note ?? db.notes.get(r.id) ?? null,
       jiraKey: item?.jiraKey ?? null, evidence: ev, flags: rowFlags(r.id, status, ev),
@@ -166,17 +170,21 @@ function board(): BoardView {
 function planView(): PlanView {
   const b = board();
   const dates = db.conditionalDate ? closeoutDates(db.conditionalDate, today) : null;
-  const items = db.engine.planItems.map((p) => {
+  // The same order as the real Plan (src/services/plan.ts): by requirement, then by due date.
+  const sorted = [...db.engine.planItems].sort((a, b) => compareReqIds(a.reqId, b.reqId) || (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
+  const items = sorted.map((p) => {
     const req = requirements().find((r) => r.id === p.reqId);
+    const gap = SAMPLE_GAPS.find((g) => g.reqId === p.reqId);
     let severity: 'ok' | 'warn' | 'block' = 'ok';
     if (dates && p.dueDate && p.state === 'open') {
       if (daysBetween(dates.deadline, p.dueDate) > 0) severity = 'block';
       else if (daysBetween(dates.warnFrom, p.dueDate) >= 0) severity = 'warn';
     }
     return {
-      // The gap text the real sample company writes (src/seed/seedJob.ts).
-      reqId: p.reqId, plainName: req?.plainName ?? p.reqId, weakness: `Not in place yet: ${req?.plainName ?? p.reqId}`,
-      owner: p.ownerAccountId ? SAMPLE_OWNER : null, milestone: p.dueDate ? 'Fix and re-check' : null,
+      // The gap text, the milestone and the owner the real sample company shows (src/seed/seedJob.ts
+      // writes the first two, and src/services/plan.ts names the sample owner).
+      reqId: p.reqId, plainName: req?.plainName ?? p.reqId, weakness: gap?.weakness ?? gapFallback(req?.plainName ?? p.reqId),
+      owner: p.ownerAccountId ? (sampleOwnerOf(p.reqId)?.name ?? OWNER_UNKNOWN) : null, milestone: gap?.milestone ?? null,
       dueDate: p.dueDate, jiraKey: p.jiraKey, state: p.state, severity,
     };
   });
@@ -265,11 +273,8 @@ const handlers: { [N in ResolverName]: Handler<N> } = {
   },
   getPlan: () => planView(),
   setConditionalDate: ({ date }) => { db.conditionalDate = date; return planView(); },
-  exportCsv: () => {
-    const v = planView();
-    const lines = ['requirement,gap,owner,milestone,due date,jira key,status', ...v.items.map((i) => [i.reqId, i.weakness, i.owner ?? '', i.milestone ?? '', i.dueDate ?? '', i.jiraKey ?? '', i.state].join(','))];
-    return { filename: `pass-muster-plan-${today}.csv`, csv: `${lines.join('\n')}\n` };
-  },
+  // The real CSV writer: the gap text has commas, which it quotes.
+  exportCsv: () => ({ filename: csvFilename(today), csv: planCsv(planView()) }),
   saveAssessment: () => {
     const b = board();
     const row: AssessmentRow = {
