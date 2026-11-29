@@ -11,6 +11,7 @@ vi.hoisted(() => {
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ApiResult, BoardView } from '@contracts';
 import { MET_TEXT, NOTE_NEEDED } from '../components/ConfirmDialog';
+import { FIX_PLAN_TEXT } from '../components/PlanVerdict';
 import { UNASSESSED_LINE } from '../components/ScoreHero';
 import { setTransport } from '../lib/api';
 import { mockTransport, resetMock } from '../mock/backend';
@@ -231,10 +232,38 @@ describe('BoardTab', () => {
     render(<BoardTab go={vi.fn()} />);
     await boardAt('84');
     fireEvent.click(screen.getByRole('button', { name: 'Check evidence' }));
-    expect(await screen.findByText(/^(Getting started|Checking evidence: \d+ of 96)$/, undefined, WAIT)).toBeTruthy();
+    expect(await screen.findByText(/^(Finding the evidence to check|Checking evidence: \d+ of 96)$/, undefined, WAIT)).toBeTruthy();
     expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull();
     expect(scoreNumber()).toBe('84');
     expect(screen.getByRole('button', { name: 'Recheck Jira' })).toBeTruthy();
+  });
+
+  it('[170.21(a)(2)(i)] the score card shows where 88 sits, and the cards say what they mean in plain words', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    const meter = screen.getByTestId('score-meter');
+    expect(meter.textContent).toBe('88 needed for a fix plan');
+    // 84 of 110 fills 76.4% of the bar.
+    expect(parseFloat((meter.querySelector('.co-meter-fill') as HTMLElement).style.width)).toBeCloseTo(76.36, 1);
+    expect(screen.getByRole('heading', { name: 'What to do next' })).toBeTruthy();
+    expect(screen.queryByText('Shortest path')).toBeNull();
+    expect(screen.getByText(FIX_PLAN_TEXT)).toBeTruthy();
+  });
+
+  it('[ours] the meter stays empty below zero, and is left out when nothing is marked yet', async () => {
+    const seeded = await seededBoard();
+    setTransport(async () => ({ ok: true, data: { ...seeded, score: { ...seeded.score, score: -12 } } }));
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('−12');
+    expect(parseFloat((screen.getByTestId('score-meter').querySelector('.co-meter-fill') as HTMLElement).style.width)).toBe(0);
+    cleanup();
+    setTransport(async () => ({
+      ok: true,
+      data: { ...seeded, score: { ...seeded.score, score: -203, reportable: false }, rows: seeded.rows.map((r) => ({ ...r, status: 'not_assessed', partial: 'none', flags: [] })) },
+    }));
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('−203');
+    expect(screen.queryByTestId('score-meter')).toBeNull();
   });
 
   it('[ours] with no project, the empty state offers Load sample company and Open Setup', async () => {
@@ -261,6 +290,26 @@ describe('BoardTab', () => {
     await boardAt('−203');
     expect(screen.getByText(UNASSESSED_LINE)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Load sample company' })).toBeTruthy();
+  });
+
+  it('[ours] a next step with no Jira work item shows its name first, with the requirement ID under it', async () => {
+    const seeded = await seededBoard();
+    const first = seeded.path.suggested[0]!;
+    const board: BoardView = {
+      ...seeded,
+      path: { ...seeded.path, suggested: [{ ...first, jiraKey: null }, ...seeded.path.suggested.slice(1)] },
+    };
+    setTransport(async () => ({ ok: true, data: board }));
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    const name = seeded.rows.find((r) => r.id === first.reqId)!.plainName;
+    const cells = screen.getAllByTestId('co-path-unlinked');
+    expect(cells.length).toBe(1);
+    expect(cells[0]!.textContent).toBe(`${name}${first.reqId}`);
+    // The steps that have a work item keep their link.
+    const steps = within(screen.getByRole('region', { name: 'What to do next' })).getAllByRole('listitem');
+    expect(steps.length).toBe(5);
+    expect(within(steps[1]!).getByRole('link', { name: seeded.path.suggested[1]!.jiraKey! })).toBeTruthy();
   });
 
   it('[ours] the security plan banner sits in the score card when the score cannot be reported', async () => {

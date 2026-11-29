@@ -1,5 +1,5 @@
 // The Board tab, the hero screen (design.md section 1): the score row (working score, the plan
-// answer, the shortest path), the weak evidence strip, and the requirement list. Every action
+// answer, what to do next), the weak evidence strip, and the requirement list. Every action
 // returns a whole new board, which is put in place where it stands: the score counts from the
 // old number to the new one, and a new reason slides in. Nothing is redrawn from a skeleton
 // after the first load.
@@ -9,14 +9,16 @@ import type { BoardView, EvidenceRef, ReqRow } from '@contracts';
 import type { Partial as PartialKind, Status } from '@engine';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Glossary } from '../components/Glossary';
+import { JobCard } from '../components/JobCard';
 import { freshReasons, PlanVerdict, type FreshReasons } from '../components/PlanVerdict';
 import {
   needsConfirm, RequirementList, rowStatusLabel, statusLabel, type ListFilter, type RowNotice,
 } from '../components/RequirementList';
-import { ScoreHero, signed, type ScoreDelta } from '../components/ScoreHero';
+import { SCORE_ROW_CSS, ScoreHero, signed, type ScoreDelta } from '../components/ScoreHero';
 import { ShortestPath } from '../components/ShortestPath';
+import { BoardSkeleton } from '../components/Skeletons';
 import { WeakEvidence } from '../components/WeakEvidence';
-import { EmptyState, ErrorState, JobProgress, LoadingState } from '@kit/ui';
+import { EmptyState, ErrorState } from '@kit/ui';
 import { invoke, LOAD_FAILED, type FinishedJob } from '../lib/api';
 import { color, space } from '../theme';
 import type { TabProps } from './types';
@@ -230,10 +232,10 @@ export function BoardTab({ go }: TabProps) {
   const onRecheck = useCallback(() => { void h.current.recheck(); }, []);
 
   if (loadFailed) return <ErrorState title={LOAD_FAILED} onRetry={() => void load(false)} />;
-  if (!board) return <LoadingState layout="cards" rows={10} />;
+  if (!board) return <BoardSkeleton />;
 
   const sampleControl = seed.jobId ? (
-    <div style={{ width: '100%', maxWidth: 360, textAlign: 'left' }}><JobProgress jobId={seed.jobId} onDone={handlers.sampleDone} /></div>
+    <div style={{ width: '100%', maxWidth: 360, textAlign: 'left' }}><JobCard jobId={seed.jobId} onDone={handlers.sampleDone} /></div>
   ) : null;
   const sampleError = seed.error ? <p role="alert" style={{ margin: 0, fontSize: 14, color: color.danger }}>{seed.error}</p> : null;
 
@@ -260,7 +262,7 @@ export function BoardTab({ go }: TabProps) {
 
   return (
     <div style={{ display: 'grid', gap: space.s200 }}>
-      <style>{BOARD_CSS}</style>
+      <style>{SCORE_ROW_CSS}</style>
       <div className="co-score-row">
         <ScoreHero
           score={board.score}
@@ -327,9 +329,3 @@ export function BoardTab({ go }: TabProps) {
     </div>
   );
 }
-
-// Three cards side by side from 900 px up; one column below that.
-const BOARD_CSS = `
-.co-score-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1.3fr); gap: 16px; align-items: stretch; }
-@media (max-width: 899px) { .co-score-row { grid-template-columns: minmax(0, 1fr); } }
-`;
