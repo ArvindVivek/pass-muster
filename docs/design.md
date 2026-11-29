@@ -301,7 +301,7 @@ permissions:
 | Trigger | `avi:jira:updated:issue` | Look up `co_plan_item` by `jira_key`. If the status category is done, set `state = 'done'` and `co_req_status.ready_to_confirm = 1`. If the payload has no status change (spike C1), fetch the issue `asApp()` | none |
 | Recheck | Board, Recheck button | One JQL search `key in (...)` `asUser()` over every linked key, then the same updates. At most 200 keys | none |
 
-No Realtime. The UI polls `getJob` every 1.5 s while a job runs, and never otherwise. There are no scheduled AI calls.
+No Realtime. The UI polls the kit's `kit.getJob` resolver every 1.5 s while a job runs, and never otherwise. There is no app `getJob` call: `kit.getJob` shows a job's messages and finished state only to its owner and to people who could have started it (`canViewJob`), and progress only to everyone else. A finished job's state holds counts only, never page text, keys or ids. There are no scheduled AI calls.
 
 ---
 
@@ -584,7 +584,6 @@ Every call is `invoke(name, payload)` from `static/co-home/src/lib/api.ts`. Ever
 | `exportCsv` | `{}` | `{ filename: string; csv: string }` | Browse project |
 | `saveAssessment` | `{}` | `AssessmentRow` | Edit issues |
 | `startEvidenceCheck` | `{ reqId?: string }` | `{ jobId }` | Browse project |
-| `getJob` | `{ jobId }` | kit `getJob` shape | Any |
 | `getMath` | `{}` | `{ ruleTests: RuleTestReport; lastEval: EvalResult \| null; baselines: BaselineRow[]; canRerun: boolean }` | Browse project |
 | `startEval` | `{}` | `{ jobId }` | Jira admin |
 | `getSetup` | `{}` | `SetupView` | Any |

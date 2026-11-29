@@ -2,7 +2,7 @@
 
 The offline core is built and committed. Nothing is deployed, nothing is pushed, and no remote exists.
 
-**Renamed to Pass Muster** (slug `pass-muster`, from `../codegeist-2026/docs/12-names.md`). The brand constants, manifest titles and agent key (`pass-muster-agent`), package name, UI copy, skill folder (`skill/pass-muster/`, `name: pass-muster-800-171`), seed tag (`pass-muster-sample`), CSV name, eval metric keys (`pass_muster.*`) and docs changed. Kept on purpose: `closeoutDates` and `CLOSEOUT_DAYS`, which name the regulation's plan closeout, not the product; internal `co-` and `co_` ids; the planning repo's file names. **`prompts/agent.md` still says "Closeout"** (lines 1 and 3). It is prompt text, so it was not edited; Main decides.
+**Renamed to Pass Muster** (slug `pass-muster`, from `../codegeist-2026/docs/12-names.md`). The brand constants, manifest titles and agent key (`pass-muster-agent`), package name, UI copy, skill folder (`skill/pass-muster/`, `name: pass-muster-800-171`), seed tag (`pass-muster-sample`), CSV name, eval metric keys (`pass_muster.*`) and docs changed. Kept on purpose: `closeoutDates` and `CLOSEOUT_DAYS`, which name the regulation's plan closeout, not the product; internal `co-` and `co_` ids; the planning repo's file names. `prompts/agent.md` (the live Rovo agent prompt) now says Pass Muster too; the 3-pair live check after that change was still 3 of 3 (about $0.0004).
 
 ## How the gate was run
 `PATH=/opt/homebrew/bin:/usr/bin:/bin npm --prefix <repo> run gate:local` (Node 23.6.1), which runs kit:check, test, typecheck, lint and build. The exit code was checked each time, and test files were counted against the files on disk. Each commit below was checked out alone in a scratch worktree and passed the gate, except V1, which was measured together with S1, and A1, which was gated in the main tree with nothing else changed. A fresh worktree needs the ignored `src/generated/rule-tests.json` copied in, because the UI tests import it before the build step writes it.
@@ -38,6 +38,7 @@ The offline core is built and committed. Nothing is deployed, nothing is pushed,
 | 114c3a2, 4c3d44a, 0702118 | Kit `v0.1.0`: sync, adopt the API, test against the kit's own fakes | 46/46, 474/474, 124/124 |
 | bd4840b | Docs: kit v0.1.0 budget and job contract | docs only |
 | 3334db1 | Screen captures with a contrast check (`static/co-home/scripts/screens.mjs`) | 46/46, 474/474, 124/124 |
+| Nov 28 follow-up | App `getJob` deleted, counts-only job state, agent prompt says Pass Muster, `?fail=` test | 47/47, 481/481, 124/124 |
 
 Typecheck, lint (0 warnings) and the build passed at every commit.
 
@@ -57,7 +58,7 @@ The kit is vendored at `v0.1.0` (3d4614f, synced Nov 28 from rc1 8fc8a7f) in `sr
 - `ensureIssue` and `ensureProject` return `{ id, key }`, so the seed job's key read-back is deleted.
 - The kit vendors its fakes (`src/kit/testing`): `test/kit-fakes/` and the barrel `@forge/llm` mocks are deleted. `@forge/llm` is imported lazily now.
 - `KIT_UI_DEDUPE` exists but lacks `@forge/bridge`, so `aliases.ts` spreads it and adds the bridge; `@atlaskit/primitives` left the list.
-- **Still open, app side:** the app's own `getJob` resolver (permission ANY) returns the kit `getJob` without the owner check. The UI uses `kit.getJob`, so it is unused there; delete it or route it through `canViewJob` before deploy.
+- **Closed:** the app's own `getJob` resolver (permission ANY, no owner check) is deleted. Job status comes only from `kit.getJob`, which shows messages and state to the owner and `canViewJob`, and progress only to everyone else (pinned in the resolver test). Finished job state holds counts only: the evidence job's last step clears its pairs, and the seed job's last step clears its keys and page ids.
 1. **Sync paths.** The kit's script is vendored as `scripts/sync-kit.mjs`. `sync-kit` runs it with `--from ../forge-agent-kit`, and `kit:check` runs it with `--check`. The first sync used the kit repo's copy with `--to`. This replaces the paths in the plan.
 2. **Exports differ from the contract.**
    - `checkAndReserve` and `record` are not exported; the caps run inside `getLlm`.
@@ -71,7 +72,7 @@ The kit is vendored at `v0.1.0` (3d4614f, synced Nov 28 from rc1 8fc8a7f) in `sr
 9. **`runEval`** runs 3 items at a time. When `run` throws, the scorer gets `predicted: null`.
 10. **UI parts.**
     - The kit `LimitsLine` is an AI-usage line, so the app keeps its own rules line beside it.
-    - `JobProgress` polls `kit.getJob` with a bare `JobStatus`, so the app's own `getJob` resolver is redundant.
+    - `JobProgress` polls `kit.getJob` with a bare `JobStatus`, so the app's own `getJob` resolver was redundant (now deleted).
     - The default `ErrorState` title has no app name, and `JobProgress` says "Getting started". **v0.1.0:** the title uses `appName` ("Pass Muster hit a problem"), which is vaguer than the app's `LOAD_FAILED`, so the tabs keep their own title.
 11. **UI build.**
     - The kit UI targets React 19, but the app uses React 18. It works on 18 through `resolve.dedupe` and a `"*"` types path. The root tsconfig excludes `src/kit/ui`.
@@ -109,7 +110,7 @@ A security review (MEDIUM) found that `installId()` in `src/services/access.ts` 
   5. Reopening a requirement clears "ready".
   6. Recheck takes at most 200 keys.
   7. A deleted Jira key makes the search fail, and the person sees the general error.
-  8. `getJob` with an empty id answers `BAD_INPUT`.
+  8. `getJob` with an empty id answers `BAD_INPUT` (that resolver is now deleted; `kit.getJob` answers not found).
 - **Eval key.** A2's first eval idempotency key was one per day, so the second run the kit allows would have returned the first run's job. `idemKey.eval` in `src/jobs/register.ts` now adds `after-<ranAt>` once a run finished today, and the resolver passes `lastEval().ranAt`. Pinned in `test/jobs/register.test.ts` and the resolver test.
 - **A2 seams.** `src/jobs/register.ts` uses the real readers (`evidenceFetchers('app')`), and `NOT_YET_FETCHERS` is gone. The manifest adds `read:page:confluence` and `read:space:confluence`; A2's scope list was only partly checked against the manifest.
 - **A4, one function per action.** Each action has its own manifest function and handler export (`getScoreAction` and so on), so no handler reads the action key from the invocation. The shared dispatcher, `actionKeyOf`, `UNKNOWN_ACTION` and the "not built yet" stub are removed as dead code. `test/brand.test.ts` now expects 10 manifest handlers.
