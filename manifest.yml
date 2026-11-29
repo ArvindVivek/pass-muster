@@ -138,6 +138,10 @@ permissions:
     - read:jira-user
     - read:confluence-content.all
     - read:confluence-content.summary
+    # The page and space reads use the Confluence v2 API (src/services/confluence.ts), which
+    # takes granular scopes. forge lint on the day confirms the list (labels may need one more).
+    - read:page:confluence
+    - read:space:confluence
     - write:confluence-content
     - storage:app
   external:

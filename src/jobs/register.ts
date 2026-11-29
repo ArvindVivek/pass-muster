@@ -4,7 +4,7 @@
 import { evalJobSteps } from '../eval/evalJob';
 import { defineJob } from '../kit';
 import { seedJobSteps, unseedJobSteps } from '../seed/seedJob';
-import { NOT_YET_FETCHERS } from '../services/evidenceText';
+import { evidenceFetchers } from '../services/evidenceText';
 import { evidenceJobSteps } from './evidenceJob';
 
 export const JOB = {
@@ -21,17 +21,26 @@ export const idemKey = {
   seed: (): string => 'seed:closeout-sample',
   unseed: (nowIso: string): string => `unseed:${nowIso.slice(0, 13).replace('T', '-')}`,
   evidence: (pairHashDigest: string): string => `evidence:${pairHashDigest}`,
-  eval: (todayIso: string): string => `eval:co-evidence-40:${todayIso.slice(0, 10)}`,
+  /**
+   * One key per eval run: the kit allows two runs a day (EVAL_RUNS_PER_DAY in src/ai/budget.ts),
+   * so a single key per day would hand the second press the first run's finished job. After a
+   * run today, the key names that run's time, so a double click on one run still gives one job.
+   */
+  eval: (todayIso: string, lastRanAt: string | null): string => {
+    const day = todayIso.slice(0, 10);
+    const ranToday = lastRanAt !== null && lastRanAt.slice(0, 10) === day;
+    return ranToday ? `eval:co-evidence-40:${day}:after-${lastRanAt}` : `eval:co-evidence-40:${day}`;
+  },
 };
 
 /**
- * Registers every job with the kit. The evidence job reads page and work item text through
- * NOT_YET_FETCHERS until A2 builds the Jira and Confluence readers; swap them in here.
+ * Registers every job with the kit. The evidence job runs as the app, because a person started
+ * it and the queue consumer has no user to act as (design.md section 6).
  */
 export function registerJobs(): readonly JobType[] {
   defineJob(JOB.seed, seedJobSteps);
   defineJob(JOB.unseed, unseedJobSteps);
-  defineJob(JOB.evidence, evidenceJobSteps(NOT_YET_FETCHERS));
+  defineJob(JOB.evidence, evidenceJobSteps(evidenceFetchers('app')));
   defineJob(JOB.eval, evalJobSteps);
   return Object.values(JOB);
 }

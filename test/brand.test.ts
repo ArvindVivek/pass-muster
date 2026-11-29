@@ -52,7 +52,7 @@ describe('brand and manifest', () => {
     const spy = console.error;
     console.error = () => {};
     try {
-      await expect(handlers.resolver()).resolves.toEqual({ ok: false, message: 'Closeout: this part is not built yet.' });
+      await expect(handlers.actions()).resolves.toEqual({ ok: false, message: 'Closeout: this part is not built yet.' });
     } finally {
       console.error = spy;
     }

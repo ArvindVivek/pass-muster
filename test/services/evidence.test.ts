@@ -9,7 +9,7 @@ import {
   WHY_OFF_TOPIC,
   WHY_PARTLY,
 } from '../../src/services/evidence';
-import { isDraft, NOT_YET_FETCHERS } from '../../src/services/evidenceText';
+import { isDraft } from '../../src/services/evidenceText';
 import type { EvidenceCheckRow, EvidenceLinkRow, Verdict } from '../../src/store/repo';
 
 const req = (id: string): Requirement => getRequirement(id) as Requirement;
@@ -140,10 +140,5 @@ describe('isDraft', () => {
     expect(isDraft(t({ status: 'In Progress' }), 'jira_issue')).toBe(false);
     expect(isDraft(t({ status: 'Done', title: 'DRAFT Security training policy' }), 'jira_issue')).toBe(true);
     expect(isDraft(t({ status: 'Done', labels: ['draft'] }), 'jira_issue')).toBe(true);
-  });
-
-  it('[ours] the stand-in readers reject with a plain message', async () => {
-    await expect(NOT_YET_FETCHERS.getPageText('1')).rejects.toThrow(/not built yet/);
-    await expect(NOT_YET_FETCHERS.getIssueText('SECFIX-1')).rejects.toThrow(/not built yet/);
   });
 });

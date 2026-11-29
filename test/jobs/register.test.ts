@@ -22,9 +22,14 @@ describe('job registration', () => {
     for (const steps of byType.values()) for (const s of steps) expect(s.name).toMatch(/\S/);
   });
 
-  it('[design 2] idempotency keys: one seed, one unseed per hour, one eval per day', () => {
+  it('[design 2] idempotency keys: one seed, one unseed per hour, one key per eval run', () => {
     expect(idemKey.seed()).toBe('seed:closeout-sample');
     expect(idemKey.unseed('2026-11-28T14:05:09Z')).toBe('unseed:2026-11-28-14');
-    expect(idemKey.eval('2026-11-28T23:59:00Z')).toBe('eval:co-evidence-40:2026-11-28');
+    expect(idemKey.eval('2026-11-28T23:59:00Z', null)).toBe('eval:co-evidence-40:2026-11-28');
+    // A run from an earlier day does not count against today.
+    expect(idemKey.eval('2026-11-28T23:59:00Z', '2026-11-27T10:00:00.000Z')).toBe('eval:co-evidence-40:2026-11-28');
+    // The second run today gets its own key, so it is a new job, not the first run's.
+    expect(idemKey.eval('2026-11-28T23:59:00Z', '2026-11-28T10:00:00.000Z'))
+      .toBe('eval:co-evidence-40:2026-11-28:after-2026-11-28T10:00:00.000Z');
   });
 });

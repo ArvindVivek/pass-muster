@@ -1,7 +1,9 @@
 // The evidence text contract (docs/design.md sections 6 and 7): what the evidence job reads from a
 // linked Confluence page or Jira work item, and the draft flag, which code decides, never AI.
-// A2 implements the real fetchers (asUser reads); the main session wires them in when A2 lands.
+// The real readers live in confluence.ts and jira.ts; evidenceFetchers() binds them to a caller.
 import type { EvidenceKind } from '../contracts';
+import { getPageText, type Caller } from './confluence';
+import { getIssueText } from './jira';
 
 export interface EvidenceText { title: string; status: string; labels: string[]; text: string }
 
@@ -10,14 +12,16 @@ export interface EvidenceTextFetchers {
   getIssueText(key: string): Promise<EvidenceText>;
 }
 
-const notYet = (): Promise<EvidenceText> =>
-  Promise.reject(new Error('The Jira and Confluence evidence readers are not built yet.'));
-
-/** Stand-in until A2's readers land: every read fails, so each pair is marked failed, never the job. */
-export const NOT_YET_FETCHERS: EvidenceTextFetchers = {
-  getPageText: notYet,
-  getIssueText: notYet,
-};
+/**
+ * The real readers (design 6): 'user' in the resolver, 'app' in the evidence job, which a person
+ * started. Each read throws on failure, which the job records as a failed check.
+ */
+export function evidenceFetchers(as: Caller): EvidenceTextFetchers {
+  return {
+    getPageText: (id) => getPageText(id, as),
+    getIssueText: (key) => getIssueText(key, as),
+  };
+}
 
 // Confluence page statuses that mean the page is published. Anything else (draft, archived,
 // historical, trashed) is not live policy, so it cannot back a Met requirement.
