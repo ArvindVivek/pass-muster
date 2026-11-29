@@ -63,19 +63,19 @@ modules:
   action:
     - key: get-score
       name: Get working score
-      function: actions-fn
+      function: action-get-score
       actionVerb: GET
       description: Returns the NIST SP 800-171 working score (of 110), points lost by family, and the last saved assessment.
       inputs: {}
     - key: check-plan
       name: Check fix plan
-      function: actions-fn
+      function: action-check-plan
       actionVerb: GET
       description: Says whether the open gaps may wait on a fix plan under 32 CFR 170.21, with each reason and its section number.
       inputs: {}
     - key: list-gaps
       name: List gaps
-      function: actions-fn
+      function: action-list-gaps
       actionVerb: GET
       description: Lists open gaps and weak evidence. Use kind "gaps", "weak" or "ready".
       inputs:
@@ -86,13 +86,13 @@ modules:
           description: gaps (default), weak, or ready
     - key: shortest-path
       name: Shortest path
-      function: actions-fn
+      function: action-shortest-path
       actionVerb: GET
       description: Points still needed for 88, the gaps that must close before any plan is allowed, and the Jira work items to close first.
       inputs: {}
     - key: what-if
       name: What if
-      function: actions-fn
+      function: action-what-if
       actionVerb: GET
       description: Call this BEFORE a change that could weaken a security control (sign-in, logging, encryption, access, backups, visitors). Give the requirements the change affects. Returns the new working score, whether a fix plan is still allowed, and the reasons with rule numbers. If delta is negative or allowedAfter is false, stop and tell the person.
       inputs:
@@ -116,8 +116,18 @@ modules:
       handler: index.resolver
     - key: trigger-fn
       handler: index.trigger
-    - key: actions-fn
-      handler: index.actions
+    # One function per action, so each handler knows which action ran without reading it from
+    # the invocation (src/handlers/actions.ts).
+    - key: action-get-score
+      handler: index.getScoreAction
+    - key: action-check-plan
+      handler: index.checkPlanAction
+    - key: action-list-gaps
+      handler: index.listGapsAction
+    - key: action-shortest-path
+      handler: index.shortestPathAction
+    - key: action-what-if
+      handler: index.whatIfAction
     - key: kit-job
       handler: index.kitJobConsumer
       # Kit default: evidence checks of 40 pairs fit well inside 300 s.

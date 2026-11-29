@@ -185,19 +185,19 @@ modules:
   action:                # the primer calls these rovo:action; the manifest key is `action`
     - key: get-score
       name: Get working score
-      function: actions-fn
+      function: action-get-score
       actionVerb: GET
       description: Returns the NIST SP 800-171 working score (of 110), points lost by family, and the last saved assessment.
       inputs: {}
     - key: check-plan
       name: Check fix plan
-      function: actions-fn
+      function: action-check-plan
       actionVerb: GET
       description: Says whether the open gaps may wait on a fix plan under 32 CFR 170.21, with each reason and its section number.
       inputs: {}
     - key: list-gaps
       name: List gaps
-      function: actions-fn
+      function: action-list-gaps
       actionVerb: GET
       description: Lists open gaps and weak evidence. Use kind "gaps", "weak" or "ready".
       inputs:
@@ -208,13 +208,13 @@ modules:
           description: gaps (default), weak, or ready
     - key: shortest-path
       name: Shortest path
-      function: actions-fn
+      function: action-shortest-path
       actionVerb: GET
       description: Points still needed for 88, the gaps that must close before any plan is allowed, and the Jira work items to close first.
       inputs: {}
     - key: what-if
       name: What if
-      function: actions-fn
+      function: action-what-if
       actionVerb: GET
       description: Call this BEFORE a change that could weaken a security control (sign-in, logging, encryption, access, backups, visitors). Give the requirements the change affects. Returns the new working score, whether a fix plan is still allowed, and the reasons with rule numbers. If delta is negative or allowedAfter is false, stop and tell the person.
       inputs:
@@ -243,8 +243,16 @@ modules:
       timeoutSeconds: 900
     - key: reaper-fn
       handler: index.reaper
-    - key: actions-fn
-      handler: index.actions
+    - key: action-get-score
+      handler: index.getScoreAction
+    - key: action-check-plan
+      handler: index.checkPlanAction
+    - key: action-list-gaps
+      handler: index.listGapsAction
+    - key: action-shortest-path
+      handler: index.shortestPathAction
+    - key: action-what-if
+      handler: index.whatIfAction
 resources:
   - key: co-home
     path: static/co-home/build
@@ -268,7 +276,7 @@ permissions:
       - unsafe-inline
 ```
 - `propose-evidence` (`actionVerb: CREATE`) is added to `action`, `actions` and `tools` **only if spike C3 passes**.
-- A single `actions-fn` routes on the action key. F0 checks the context field that carries the key during spike Q3. If it is not present, use five functions.
+- Each action has its own function (`action-get-score`, `action-check-plan`, `action-list-gaps`, `action-shortest-path`, `action-what-if`), so no handler reads the action key from the invocation. (A single `actions-fn` was the first plan, but it depended on a context field nobody has confirmed; A4 chose five functions on Nov 28.)
 - Write scopes: `write:jira-work` is needed by the seeder and the evidence link, and `write:confluence-content` is needed by the seeder only.
 
 ### Modules and their jobs

@@ -27,7 +27,8 @@ describe('brand and manifest', () => {
 
   it('[ours] every handler named in the manifest is exported from src/index.ts', () => {
     const named = [...manifest.matchAll(/handler: index\.(\w+)/g)].map((m) => m[1]);
-    expect(named.length).toBe(6);
+    // resolver, trigger, five actions (one function each) and the three kit handlers.
+    expect(named.length).toBe(10);
     for (const name of named) expect(typeof (handlers as Record<string, unknown>)[name!]).toBe('function');
   });
 
@@ -46,15 +47,5 @@ describe('brand and manifest', () => {
 
   it('[ours] every resolver call has a permission', () => {
     expect(Object.keys(CALL_PERMISSION)).toHaveLength(18);
-  });
-
-  it('[ours] a stub handler answers in plain words', async () => {
-    const spy = console.error;
-    console.error = () => {};
-    try {
-      await expect(handlers.actions()).resolves.toEqual({ ok: false, message: 'Closeout: this part is not built yet.' });
-    } finally {
-      console.error = spy;
-    }
   });
 });
