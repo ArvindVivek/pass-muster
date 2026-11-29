@@ -1,0 +1,84 @@
+{
+  "retrievedOn": "2026-11-28",
+  "sources": [
+    {
+      "id": "ecfr-170.24",
+      "title": "32 CFR 170.24 CMMC Scoring Methodology (eCFR, version of 2024-12-16)",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2024-12-16/title-32.xml?part=170&section=170.24",
+      "used_for": "point values (5, 3, 1), the two partial-credit rows, the system security plan gate",
+      "sha256": "62475756e7dfeb72c3965d538a88a767a6aea7cc5df59dbfb10a2990d9770e52"
+    },
+    {
+      "id": "ecfr-170.21",
+      "title": "32 CFR 170.21 Plan of Action and Milestones requirements (eCFR, version of 2024-12-16)",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2024-12-16/title-32.xml?part=170&section=170.21",
+      "used_for": "the six rows that can never be on a fix plan (170.21(a)(2)(iii))",
+      "sha256": "352282ff13456ca53c9dc97ad49c499d56494681c1f67072d96ea8190698f936"
+    },
+    {
+      "id": "ecfr-170.14",
+      "title": "32 CFR 170.14 CMMC Model (eCFR, version of 2024-12-16)",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2024-12-16/title-32.xml?part=170&section=170.14",
+      "used_for": "the ID format FAMILY.L2-REQ (170.14(c)(1)); this section has no per-row table of short names",
+      "sha256": "30e487ac8b10e5629d4d2f1f4688fd279f74246d758bae00dc96af16e1be96dd"
+    },
+    {
+      "id": "nist-sp800-171r2",
+      "title": "NIST SP 800-171 Rev 2 (updated Jan 28, 2021), security requirements spreadsheet",
+      "url": "https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/sp800-171r2-security-reqs.csv",
+      "used_for": "requirement statements, family names, the 110 requirement numbers",
+      "sha256": "0f4d59413bbcc9998da80495ce46ebfe0475e392803c4d2ed38d9941d83f138d"
+    },
+    {
+      "id": "dod-assessment-methodology",
+      "title": "NIST SP 800-171 DoD Assessment Methodology, Version 1.2.1, June 24, 2020",
+      "url": "https://www.acq.osd.mil/asda/dpc/cp/cyber/docs/safeguarding/NIST-SP-800-171-Assessment-Methodology-Version-1.2.1-6.24.2020.pdf",
+      "used_for": "cross-check of every point value (the SPRS scoring table, Annex A)",
+      "sha256": "dd88416ca43f34e817c05b9cb416ffce47f615765a9fd0e1cdc52b9f2de60835"
+    },
+    {
+      "id": "uh-cmmc-level-2",
+      "title": "University of Hawaii Information Security, CMMC Level 2 practice table",
+      "url": "https://www.hawaii.edu/infosec/cmmc/level-2/",
+      "used_for": "short names (secondary copy of the DoD CMMC Assessment Guide Level 2 names)",
+      "sha256": "c1c4b71a9b8057ddf05fd09beea7734d093635ea090d2eabcd74dbe13bdf97bd"
+    }
+  ],
+  "crossChecks": [
+    {
+      "between": [
+        "ecfr-170.24",
+        "dod-assessment-methodology"
+      ],
+      "field": "points",
+      "mismatches": []
+    },
+    {
+      "between": [
+        "ecfr-170.21+ecfr-170.24 inline names",
+        "uh-cmmc-level-2"
+      ],
+      "field": "shortName",
+      "mismatches": [],
+      "checked": [
+        "AC.L2-3.1.20",
+        "AC.L2-3.1.22",
+        "CA.L2-3.12.4",
+        "PE.L2-3.10.3",
+        "PE.L2-3.10.4",
+        "PE.L2-3.10.5",
+        "SC.L2-3.13.5"
+      ]
+    }
+  ],
+  "notes": [
+    "eCFR writes IA-L2-3.5.1 and IA-L2-3.5.2 with a hyphen after the family; normalized to dot form.",
+    "eCFR 170.24(c)(2)(i)(B)(2)(ii) writes \"AC.L2- 3.1.19\" with a stray space; normalized.",
+    "CA.L2-3.12.4 (system security plan) carries no point value in 170.24; 170.24(c)(2)(i)(B)(5) says the score cannot be completed without it. The methodology lists it as NA. Stored as points 0, gate ssp.",
+    "IA.L2-3.5.3 and SC.L2-3.13.11 are stored at 5 points; 170.24(c)(2)(i)(B)(4) lowers the deduction to 3 when the partial case applies. The methodology lists both as \"3 to 5\".",
+    "The DoD CMMC Assessment Guide Level 2 (dodcio.defense.gov and open.defense.gov) returned HTTP 403 to every automated fetch on 2026-11-28, so short names come from the University of Hawaii copy of the guide table, cross-checked against the names the regulation writes inline. Recheck by hand against the guide before submission.",
+    "Short names drop the \"[CUI Data]\" suffix the Level 2 tables put on rows shared with Level 1; 170.21 writes the same suffix as \"(CUI Data)\".",
+    "Statements drop the NIST spreadsheet footnote markers such as \"[23]\". Otherwise verbatim, with whitespace collapsed.",
+    "plainName is ours (plain English for the reason text), not from any source."
+  ]
+}
