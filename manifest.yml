@@ -1,0 +1,151 @@
+# Seam, owned by the main session. From docs/design.md section 2, with the kit's block
+# (forge-agent-kit docs/design.md section 10) in place of the design's own co-jobs queue and
+# hourly reaper: jobs run on the kit's queue, so the kit block wins (contract C10).
+# Not yet checked with `forge lint` (no login, no-cloud rule). The app id is a placeholder
+# until `forge register`, which waits on the owner unlock.
+# test/brand.test.ts pins that the page title, agent name and MCP name equal BRAND.displayName.
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+  # app.rovo metadata: required from Jan 5, 2027. Copy the exact block from the Forge
+  # rovo:mcp docs page on the day of the first forge lint.
+modules:
+  jira:globalPage:
+    - key: co-home
+      title: Closeout
+      resource: co-home
+      resolver:
+        function: resolver-fn
+      render: default
+  trigger:
+    - key: co-on-issue-updated
+      function: trigger-fn
+      events:
+        - avi:jira:updated:issue
+    - key: kit-install
+      function: kit-install
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+  consumer:
+    - key: kit-jobs-consumer
+      queue: kit-jobs
+      function: kit-job
+  scheduledTrigger:
+    - key: kit-reaper
+      function: kit-reap
+      interval: fiveMinute
+  sql:
+    - key: main
+      engine: mysql
+  llm:
+    # Declared from day one: adding it later forces a major version admins must re-approve.
+    - key: llm-app
+      model:
+        - claude
+  rovo:agent:
+    - key: closeout-agent
+      name: Closeout
+      description: Answers questions about your NIST SP 800-171 working score and fix plan, with numbers from Closeout's rule engine.
+      prompt: resource:agent-prompt;agent.md
+      conversationStarters:
+        - Why can't we use a fix plan yet?
+        - What is the fastest way to 88?
+        - Which done items have weak evidence?
+        - What happens if we drop multi-factor sign-in for staff?
+      actions:
+        - get-score
+        - check-plan
+        - list-gaps
+        - shortest-path
+        - what-if
+  action:
+    - key: get-score
+      name: Get working score
+      function: actions-fn
+      actionVerb: GET
+      description: Returns the NIST SP 800-171 working score (of 110), points lost by family, and the last saved assessment.
+      inputs: {}
+    - key: check-plan
+      name: Check fix plan
+      function: actions-fn
+      actionVerb: GET
+      description: Says whether the open gaps may wait on a fix plan under 32 CFR 170.21, with each reason and its section number.
+      inputs: {}
+    - key: list-gaps
+      name: List gaps
+      function: actions-fn
+      actionVerb: GET
+      description: Lists open gaps and weak evidence. Use kind "gaps", "weak" or "ready".
+      inputs:
+        kind:
+          title: Kind
+          type: string
+          required: false
+          description: gaps (default), weak, or ready
+    - key: shortest-path
+      name: Shortest path
+      function: actions-fn
+      actionVerb: GET
+      description: Points still needed for 88, the gaps that must close before any plan is allowed, and the Jira work items to close first.
+      inputs: {}
+    - key: what-if
+      name: What if
+      function: actions-fn
+      actionVerb: GET
+      description: Call this BEFORE a change that could weaken a security control (sign-in, logging, encryption, access, backups, visitors). Give the requirements the change affects. Returns the new working score, whether a fix plan is still allowed, and the reasons with rule numbers. If delta is negative or allowedAfter is false, stop and tell the person.
+      inputs:
+        changes:
+          title: Changes
+          type: string
+          required: true
+          description: 'One or more REQ=STATUS[:PARTIAL], separated by commas. Example: IA.L2-3.5.3=not_met:mfa_remote_privileged. STATUS is met, not_met, na or not_assessed. PARTIAL is mfa_remote_privileged (IA.L2-3.5.3 only) or encryption_not_fips (SC.L2-3.13.11 only).'
+  rovo:mcp:
+    - key: co-mcp
+      name: Closeout
+      description: NIST SP 800-171 working score, fix-plan rules and what-if checks from Jira work.
+      tools:
+        - get-score
+        - check-plan
+        - list-gaps
+        - shortest-path
+        - what-if
+  function:
+    - key: resolver-fn
+      handler: index.resolver
+    - key: trigger-fn
+      handler: index.trigger
+    - key: actions-fn
+      handler: index.actions
+    - key: kit-job
+      handler: index.kitJobConsumer
+      # Kit default: evidence checks of 40 pairs fit well inside 300 s.
+      timeoutSeconds: 300
+    - key: kit-reap
+      handler: index.kitReaper
+    - key: kit-install
+      handler: index.kitInstall
+resources:
+  - key: co-home
+    path: static/co-home/build
+  - key: agent-prompt
+    path: prompts
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.all
+    - read:confluence-content.summary
+    - write:confluence-content
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - address: api.anthropic.com
+          category: ai
+          inScopeEUD: false
+  content:
+    styles:
+      - unsafe-inline
