@@ -3,7 +3,7 @@
 //
 // Permissions (docs/design.md section 5): Jira's own answer for the caller, from mypermissions
 // asUser(), on the configured project. Identity is always context.accountId.
-import { getAppContext } from '@forge/api';
+import { getInstallId } from '../kit';
 import type { CALL_PERMISSION, ErrorCode } from '../contracts';
 import { getSettings } from '../store/settings';
 import { myPermissions } from './jira';
@@ -38,12 +38,12 @@ export function clearPermissionCache(): void {
 }
 
 // Module state can be shared between tenants in the Forge runtime, so the key names the install.
-// Read per call, the same way as the kit's own getInstallId (src/kit/internal/install.ts), which
-// the kit does not export. Null when the install cannot be named: there is no shared fallback
-// key, because one would let a cached yes from one site answer for another.
+// Read per call through the kit's getInstallId, which throws outside Forge. Null when the install
+// cannot be named: there is no shared fallback key, because one would let a cached yes from one
+// site answer for another.
 function installId(): string | null {
   try {
-    const id = getAppContext().installationAri.installationId;
+    const id = getInstallId();
     return typeof id === 'string' && id !== '' ? id : null;
   } catch {
     return null;
