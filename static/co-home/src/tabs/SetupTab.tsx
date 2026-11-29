@@ -13,7 +13,7 @@ import { color, radius, space } from '../theme';
 import type { TabProps } from './types';
 
 export const AI_TEXT =
-  "When you press Check evidence, Closeout sends the requirement text and up to 6 KB of each linked page or work item to Anthropic's Claude to judge whether it supports the requirement. The score and the plan check never use AI. Turn this off to send nothing.";
+  "When you press Check evidence, Pass Muster sends the requirement text and up to 6 KB of each linked page or work item to Anthropic's Claude to judge whether it supports the requirement. The score and the plan check never use AI. Turn this off to send nothing.";
 export const ADMIN_ONLY = 'Only a Jira admin can change Setup.';
 const NO_CONFLUENCE = 'This site has no Confluence, so sample evidence is in Jira work items.';
 
@@ -151,7 +151,7 @@ export function SetupTab(_props: TabProps) {
 
       <Section title="Sample company">
         <p style={{ margin: 0, fontSize: 14, lineHeight: '20px', color: color.subtle }}>
-          A made-up defense supplier with fix work in Jira, so you can try Closeout without your own data.
+          A made-up defense supplier with fix work in Jira, so you can try Pass Muster without your own data.
         </p>
         {view.hasConfluence === false ? <p style={{ margin: 0, fontSize: 14 }}>{NO_CONFLUENCE}</p> : null}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: space.s100 }}>
@@ -167,7 +167,7 @@ export function SetupTab(_props: TabProps) {
 
       <Section title="Connect an outside AI tool">
         <ol style={{ margin: 0, paddingLeft: space.s300, display: 'grid', gap: space.s100, fontSize: 14, lineHeight: '20px' }}>
-          <li>A Jira admin turns on outside access for Closeout in Connected apps.</li>
+          <li>A Jira admin turns on outside access for Pass Muster in Connected apps.</li>
           <li>
             In your AI tool, add an MCP server with this address:
             <div style={{ display: 'flex', alignItems: 'center', gap: space.s100, marginTop: space.s050 }}>

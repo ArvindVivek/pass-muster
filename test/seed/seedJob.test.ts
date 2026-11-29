@@ -31,7 +31,7 @@ const h = await vi.hoisted(async () => {
 
 vi.mock('../../src/kit', () => {
   const { kit } = h;
-  const wrapped = (): void => { if (kit.tag !== 'closeout-sample') kit.untagged++; };
+  const wrapped = (): void => { if (kit.tag !== 'pass-muster-sample') kit.untagged++; };
   return {
     withSeedTag: async <T,>(tag: string, fn: () => Promise<T>): Promise<T> => {
       kit.tag = tag;

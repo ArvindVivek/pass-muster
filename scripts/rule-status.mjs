@@ -8,7 +8,7 @@ const URL_VERSIONS = 'https://www.ecfr.gov/api/versioner/v1/versions/title-32.js
 const EXPECTED = '2024-12-16';
 
 async function main() {
-  const res = await fetch(URL_VERSIONS, { headers: { 'User-Agent': 'closeout-killgate', Accept: 'application/json' } });
+  const res = await fetch(URL_VERSIONS, { headers: { 'User-Agent': 'pass-muster-killgate', Accept: 'application/json' } });
   if (!res.ok) {
     console.error(`rules:status: eCFR answered ${res.status} ${res.statusText}`);
     process.exit(2);

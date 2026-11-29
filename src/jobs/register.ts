@@ -1,4 +1,4 @@
-// Seam (main session). Names every kit job Closeout runs and registers its steps with the kit's
+// Seam (main session). Names every kit job Pass Muster runs and registers its steps with the kit's
 // defineJob(). src/index.ts calls registerJobs() once at module load, because the kit's job
 // consumer looks job types up in a registry that is filled at load (design.md section 2).
 import { evalJobSteps } from '../eval/evalJob';
@@ -18,7 +18,7 @@ export type JobType = (typeof JOB)[keyof typeof JOB];
 
 /** Idempotency keys from design.md section 2, "Events and jobs". */
 export const idemKey = {
-  seed: (): string => 'seed:closeout-sample',
+  seed: (): string => 'seed:pass-muster-sample',
   unseed: (nowIso: string): string => `unseed:${nowIso.slice(0, 13).replace('T', '-')}`,
   evidence: (pairHashDigest: string): string => `evidence:${pairHashDigest}`,
   /**

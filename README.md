@@ -1,6 +1,6 @@
-# Closeout: NIST 800-171 score and fix-plan tracker for Jira
+# Pass Muster: NIST 800-171 score and fix-plan tracker for Jira
 
-Defense manufacturers and suppliers whose US Department of Defense contract names "Level 2 (Self)" must score themselves on 110 security requirements, and a senior person signs that number. Today the score lives in a spreadsheet and the fix work lives in Jira, so the two drift apart. One supplier reported 104 and a consultant later found −142. Closeout computes a working score from the Jira work that closes each gap. It answers in plain words, with the rule beside each reason, whether the open gaps may wait on a fix plan; a high score alone does not decide that. It flags done items whose evidence is missing, a draft, or about something else. It also lets a coding agent ask `what_if` before a change, so the agent stops when the change would cost the plan. The score and the plan rules are code with tests, never AI. Closeout is a working aid: the Affirming Official decides, and nothing is sent to the government.
+Defense manufacturers and suppliers whose US Department of Defense contract names "Level 2 (Self)" must score themselves on 110 security requirements, and a senior person signs that number. Today the score lives in a spreadsheet and the fix work lives in Jira, so the two drift apart. One supplier reported 104 and a consultant later found −142. Pass Muster computes a working score from the Jira work that closes each gap. It answers in plain words, with the rule beside each reason, whether the open gaps may wait on a fix plan; a high score alone does not decide that. It flags done items whose evidence is missing, a draft, or about something else. It also lets a coding agent ask `what_if` before a change, so the agent stops when the change would cost the plan. The score and the plan rules are code with tests, never AI. Pass Muster is a working aid: the Affirming Official decides, and nothing is sent to the government.
 
 Built for Atlassian Codegeist 2026, in the Apps for Specialized Industries category (defense manufacturers and suppliers). It claims two bonus prizes: Best app with Atlassian MCP (`rovo:mcp` plus a standalone tested `SKILL.md`) and the Rovo agent as an equal claim.
 
@@ -10,18 +10,18 @@ Built for Atlassian Codegeist 2026, in the Apps for Specialized Industries categ
 | --- | --- |
 | Install link | `<INSTALL_LINK>` |
 | Demo video (under 4:30) | `<VIDEO_URL>` |
-| Sample data | Jira, then **Apps**, then **Closeout**, then **Setup**, then **Load sample company**. One click. **Remove sample data** deletes only what it made |
+| Sample data | Jira, then **Apps**, then **Pass Muster**, then **Setup**, then **Load sample company**. One click. **Remove sample data** deletes only what it made |
 | Judge guide (7 steps) | In the Setup tab, and in [docs/submission-form.md](docs/submission-form.md) |
 | Outside MCP client steps | [MCP setup](#connect-an-outside-mcp-client) below. An admin must turn on outside MCP access first |
-| Standalone skill | [`skill/closeout/SKILL.md`](skill/closeout/SKILL.md) (MIT). It works with no app installed |
+| Standalone skill | [`skill/pass-muster/SKILL.md`](skill/pass-muster/SKILL.md) (MIT). It works with no app installed |
 | What is sent to Anthropic | Only when a person presses **Check evidence**, and only while AI is on: the requirement ID, short name and text, plus up to 6 KB of the linked page or work item text. Nothing else is sent, and the score, plan check and `what_if` never call AI. Setup has an **AI off** switch. With AI off, every feature works except the On topic / Partly / Off topic verdict |
 | What it stores | Requirement status, plan items, evidence links, check results and saved assessments, in this app's Forge SQL database on your site. **Do not store controlled information here** |
 | What it is not | Not a certification, not legal advice, and not for Atlassian Government Cloud (Forge SQL is not supported there) |
 
 ### Connect an outside MCP client
-1. A site admin opens Atlassian Administration, then Apps, then Sites, picks the site, then Connected apps, then Closeout, then App details, and turns on the MCP tools. Outside MCP access is off by default.
+1. A site admin opens Atlassian Administration, then Apps, then Sites, picks the site, then Connected apps, then Pass Muster, then App details, and turns on the MCP tools. Outside MCP access is off by default.
 2. In the MCP client, add the server `https://mcp.atlassian.com/forge/<APP_ID>` and sign in with OAuth when it asks.
-3. Ask the client: "Use Closeout's what_if: what happens if IA.L2-3.5.3 becomes partly met, for remote and admin users only?"
+3. Ask the client: "Use Pass Muster's what_if: what happens if IA.L2-3.5.3 becomes partly met, for remote and admin users only?"
 
 ## Status
 
@@ -52,10 +52,10 @@ Dates are in 2026. The full plan is [docs/build-plan.md](docs/build-plan.md).
 | 1. Rule status (pre-check) | Nov 28 | **Pass.** The eCFR versions API for 32 CFR part 170 shows one amendment date, Dec 16, 2024, so 170.21 and 170.24 are unchanged. No public task force report was found. Deviation Revision 3 (Sept 3, 2026, read through a law-firm write-up, secondary) keeps the pause on outside assessments and says "The suspension does not affect the underlying requirements to comply with NIST SP 800-171 Revision 2." The closeout duty in clause 252.204-7021(d)(5) is verified in the deviation text on acquisition.gov |
 | 1. Rule status (build day) | Dec 1 | Not run yet. Includes reading the primary Revision 3 memo; until then it is quoted as "reported by" |
 | 1. Rule status (re-run) | Dec 14 | Not run yet. A failure on this date drops the entry |
-| 2. Crowding (pre-check) | Nov 28 | **Pass.** 614 public Codegeist 2026 repos. `cmmc`, `poam`, `sprs`, `800-171`, `"defense contractor"`, `"self-assessment"`, `fedramp`, `dfars`: 0 each. `nist` gives 3 and `defense` gives 6, all unrelated (read). We re-read ControlProof, ComplianceMesh, EvidenceDesk, Audit Ready, Evidence Pack and ReAttest. None uses a government scoring method, a plan-eligibility rule or a closeout deadline. Outside the contest, Bastion and DefectDojo Pro already apply the plan rules (advisor review, Nov 28), so the claim is narrowed: Closeout is the only one we found that computes this from live Jira fix work and answers an AI agent's what-if before it makes a change |
+| 2. Crowding (pre-check) | Nov 28 | **Pass.** 614 public Codegeist 2026 repos. `cmmc`, `poam`, `sprs`, `800-171`, `"defense contractor"`, `"self-assessment"`, `fedramp`, `dfars`: 0 each. `nist` gives 3 and `defense` gives 6, all unrelated (read). We re-read ControlProof, ComplianceMesh, EvidenceDesk, Audit Ready, Evidence Pack and ReAttest. None uses a government scoring method, a plan-eligibility rule or a closeout deadline. Outside the contest, Bastion and DefectDojo Pro already apply the plan rules (advisor review, Nov 28), so the claim is narrowed: Pass Muster is the only one we found that computes this from live Jira fix work and answers an AI agent's what-if before it makes a change |
 | 2. Crowding (build day) | Dec 1 | Not run yet |
 | 3. Evidence paper test | Nov 28 | **Pass on the second run.** Pass means at most 1 wrong of 10 and zero Off topic pairs called On topic. Run 1 failed: 2 wrong, and one keyword-sharing Off topic pair (building HVAC contractors for "supervise maintenance personnel") was called On topic. As section 7 of the design allows once, the prompt gained one rule: the requirements protect information systems and their data, so a careful process for production machines, buildings or office logistics is Off topic. Run 2: 1 wrong of 10 (the same HVAC pair, now called Partly), 0 Off topic called On topic, 0 failed calls. `claude-haiku-5-5`, effort low; both runs cost about $0.003 |
-| 4. Storyboard check | Nov 28 | **Pass on paper.** Day Zero opens on a regulator's warning with voice-over and a sweep. Closeout opens on three settlement-fact cards with voice (no product screen), then the board at 94 with the plan still not allowed; the screen layout and closing line also differ. (Opener changed by the advisor review on Nov 28; the Dec 4 check re-reads it.) Re-check against the final scripts on Dec 14 |
+| 4. Storyboard check | Nov 28 | **Pass on paper.** Day Zero opens on a regulator's warning with voice-over and a sweep. Pass Muster opens on three settlement-fact cards with voice (no product screen), then the board at 94 with the plan still not allowed; the screen layout and closing line also differ. (Opener changed by the advisor review on Nov 28; the Dec 4 check re-reads it.) Re-check against the final scripts on Dec 14 |
 
 ## Develop
 

@@ -47,7 +47,7 @@ export function App() {
 
   return (
     <AppShell accent={ACCENT} title={BRAND.displayName}>
-      <div role="tablist" aria-label="Closeout sections" onKeyDown={onKey} className="co-tabs"
+      <div role="tablist" aria-label="Pass Muster sections" onKeyDown={onKey} className="co-tabs"
         style={{ display: 'flex', gap: space.s300, borderBottom: `2px solid ${color.border}`, marginBottom: space.s300 }}>
         {TABS.map((t) => {
           const active = t.key === tab;

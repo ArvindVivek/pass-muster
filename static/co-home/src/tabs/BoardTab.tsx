@@ -241,7 +241,7 @@ export function BoardTab({ go }: TabProps) {
     return (
       <EmptyState
         title="No Jira project picked yet"
-        body="Pick the Jira project that holds your security fix work, or load the sample company to try Closeout."
+        body="Pick the Jira project that holds your security fix work, or load the sample company to try Pass Muster."
         action={sampleControl ? <div style={{ display: 'flex', justifyContent: 'center' }}>{sampleControl}</div> : (
           <div style={{ display: 'grid', gap: space.s150, justifyItems: 'center' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: space.s100 }}>

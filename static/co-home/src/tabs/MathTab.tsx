@@ -41,7 +41,7 @@ export function MathTab(_props: TabProps) {
       setJobId(res.data.jobId);
     } else {
       console.error('[MathTab] startEval failed', res.error);
-      setRunError('Closeout could not start the check. Try again later.');
+      setRunError('Pass Muster could not start the check. Try again later.');
       await load();
     }
   };

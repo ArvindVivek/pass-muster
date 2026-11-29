@@ -65,13 +65,13 @@ describe('store repository: statuses', () => {
     fakeSql.on(/FROM co_req_status/, () => ({
       rows: [{
         req_id: 'IA.L2-3.5.3', status: 'not_met', partial: 'mfa_remote_privileged', ready_to_confirm: 1,
-        confirmed_by: null, confirmed_at: null, note: 'remote only', seed_tag: 'closeout-sample',
+        confirmed_by: null, confirmed_at: null, note: 'remote only', seed_tag: 'pass-muster-sample',
         updated_at: '2026-11-28 09:30:00',
       }],
     }));
     expect(await repo.listStatuses()).toEqual([{
       reqId: 'IA.L2-3.5.3', status: 'not_met', partial: 'mfa_remote_privileged', readyToConfirm: true,
-      confirmedBy: null, confirmedAt: null, note: 'remote only', seedTag: 'closeout-sample',
+      confirmedBy: null, confirmedAt: null, note: 'remote only', seedTag: 'pass-muster-sample',
       updatedAt: '2026-11-28T09:30:00.000Z',
     }]);
   });
@@ -111,7 +111,7 @@ describe('store repository: fix plan', () => {
         { id: 'p1', req_id: 'AC.L2-3.1.1', jira_key: 'CO-1', weakness: 'w', milestone: null, owner_account_id: 'u1',
           due_date: '2027-01-15', state: 'done', seed_tag: null, updated_at: new Date('2026-11-28T00:00:00Z') },
         { id: 'p2', req_id: 'AC.L2-3.1.1', jira_key: null, weakness: 'w', milestone: 'm', owner_account_id: null,
-          due_date: new Date('2027-02-01T00:00:00Z'), state: 'open', seed_tag: 'closeout-sample', updated_at: '2026-11-28 01:02:03' },
+          due_date: new Date('2027-02-01T00:00:00Z'), state: 'open', seed_tag: 'pass-muster-sample', updated_at: '2026-11-28 01:02:03' },
       ],
     }));
     const items = await repo.listPlanItems('AC.L2-3.1.1');
@@ -196,11 +196,11 @@ describe('store repository: assessments and sample removal', () => {
 
   it('[ours] deleteBySeedTag removes tagged rows in child-first order and never touches assessments', async () => {
     fakeSql.on(/^DELETE/, () => ({ rows: { affectedRows: 2 } }));
-    expect(await repo.deleteBySeedTag('closeout-sample')).toEqual({ statuses: 2, planItems: 2, evidence: 2, checks: 2 });
+    expect(await repo.deleteBySeedTag('pass-muster-sample')).toEqual({ statuses: 2, planItems: 2, evidence: 2, checks: 2 });
     expectParameterized();
     expect(fakeSql.calls.map((c) => c.query.match(/^DELETE FROM (\w+)/)?.[1])).toEqual([
       'co_evidence_check', 'co_evidence_link', 'co_plan_item', 'co_req_status',
     ]);
-    expect(fakeSql.calls.every((c) => c.params[0] === 'closeout-sample')).toBe(true);
+    expect(fakeSql.calls.every((c) => c.params[0] === 'pass-muster-sample')).toBe(true);
   });
 });

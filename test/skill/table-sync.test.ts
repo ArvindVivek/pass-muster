@@ -10,7 +10,7 @@ import { NEVER_ON_PLAN } from '../../src/engine/rules';
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 
 interface SkillRow { id: string; family: string; shortName: string; plainName: string; points: number; partialKind?: string; neverOnPlan: boolean }
-const rows = JSON.parse(readFileSync(root('skill/closeout/requirements.json'), 'utf8')) as SkillRow[];
+const rows = JSON.parse(readFileSync(root('skill/pass-muster/requirements.json'), 'utf8')) as SkillRow[];
 
 describe('the skill requirement table', () => {
   it('[ours] matches what the sync script would write (--check exits 0)', () => {
@@ -30,13 +30,13 @@ describe('the skill requirement table', () => {
   });
 
   it('[ours] SKILL.md is under 500 lines and carries the front-matter name', () => {
-    const md = readFileSync(root('skill/closeout/SKILL.md'), 'utf8');
+    const md = readFileSync(root('skill/pass-muster/SKILL.md'), 'utf8');
     expect(md.split('\n').length).toBeLessThan(500);
-    expect(md.startsWith('---\nname: closeout-800-171\n')).toBe(true);
+    expect(md.startsWith('---\nname: pass-muster-800-171\n')).toBe(true);
   });
 
   it('[170.24(c)(2)] every "ID (points)" in SKILL.md matches the engine table, and the change table has 20 rows', () => {
-    const md = readFileSync(root('skill/closeout/SKILL.md'), 'utf8');
+    const md = readFileSync(root('skill/pass-muster/SKILL.md'), 'utf8');
     const points = new Map(requirements().map((r) => [r.id, r.points]));
     const cited = [...md.matchAll(/([A-Z]{2}\.L2-3\.\d+\.\d+) \((\d)\)/g)];
     expect(cited.length).toBeGreaterThan(40);
@@ -49,8 +49,8 @@ describe('the skill requirement table', () => {
   });
 
   it('[ours] SKILL.md names the what-if tool fallback and the limits line', () => {
-    const md = readFileSync(root('skill/closeout/SKILL.md'), 'utf8');
-    expect(md).toContain('If the Closeout app is installed, call its what-if tool instead of computing by hand.');
+    const md = readFileSync(root('skill/pass-muster/SKILL.md'), 'utf8');
+    expect(md).toContain('If the Pass Muster app is installed, call its what-if tool instead of computing by hand.');
     expect(md).toContain('A working aid, not legal advice. The Affirming Official decides.');
   });
 });

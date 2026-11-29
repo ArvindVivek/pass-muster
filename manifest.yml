@@ -13,7 +13,7 @@ app:
 modules:
   jira:globalPage:
     - key: co-home
-      title: Closeout
+      title: Pass Muster
       resource: co-home
       resolver:
         function: resolver-fn
@@ -45,9 +45,9 @@ modules:
       model:
         - claude
   rovo:agent:
-    - key: closeout-agent
-      name: Closeout
-      description: Answers questions about your NIST SP 800-171 working score and fix plan, with numbers from Closeout's rule engine.
+    - key: pass-muster-agent
+      name: Pass Muster
+      description: Answers questions about your NIST SP 800-171 working score and fix plan, with numbers from Pass Muster's rule engine.
       prompt: resource:agent-prompt;agent.md
       conversationStarters:
         - Why can't we use a fix plan yet?
@@ -103,7 +103,7 @@ modules:
           description: 'One or more REQ=STATUS[:PARTIAL], separated by commas. Example: IA.L2-3.5.3=not_met:mfa_remote_privileged. STATUS is met, not_met, na or not_assessed. PARTIAL is mfa_remote_privileged (IA.L2-3.5.3 only) or encryption_not_fips (SC.L2-3.13.11 only).'
   rovo:mcp:
     - key: co-mcp
-      name: Closeout
+      name: Pass Muster
       description: NIST SP 800-171 working score, fix-plan rules and what-if checks from Jira work.
       tools:
         - get-score

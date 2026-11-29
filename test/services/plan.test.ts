@@ -79,7 +79,7 @@ describe('Recheck', () => {
     expect(st.status).toBe('not_met');
     expect(st.readyToConfirm).toBe(true);
     expect(st.partial).toBe(gap.partial);
-    expect(st.seedTag).toBe('closeout-sample');
+    expect(st.seedTag).toBe('pass-muster-sample');
     expect((await buildBoard()).score.score).toBe(84);
   });
 

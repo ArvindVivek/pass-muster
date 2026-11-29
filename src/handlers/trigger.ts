@@ -1,5 +1,5 @@
 // avi:jira:updated:issue (docs/design.md, Events and jobs): when a fix work item changes in Jira,
-// its plan item follows. Only items Closeout knows by jira_key are touched. The event can arrive
+// its plan item follows. Only items Pass Muster knows by jira_key are touched. The event can arrive
 // minutes late, which is why Recheck exists; this handler never throws, so a bad event is logged
 // and dropped instead of retried forever.
 import { applyIssueStates } from '../services/plan';

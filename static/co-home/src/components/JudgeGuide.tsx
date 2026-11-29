@@ -2,7 +2,7 @@
 import { color, space } from '../theme';
 
 const STEPS = [
-  'Install, open Closeout, and click Load sample company.',
+  'Install, open Pass Muster, and click Load sample company.',
   'Mark any requirement Not met, and watch the working score and the plan reasons.',
   'Close two linked work items (SECFIX-2 and SECFIX-3), confirm them, and see 94 with the plan still not allowed.',
   'Press Check evidence and read the weak-evidence list.',

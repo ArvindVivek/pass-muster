@@ -93,9 +93,9 @@ describe('before a project is set', () => {
     expect(fakeApi.callsTo(/mypermissions/)[0]!.path).not.toContain('projectKey');
   });
 
-  it('[design 5] the refusal says to ask an admin to set up Closeout', () => {
+  it('[design 5] the refusal says to ask an admin to set up Pass Muster', () => {
     expect(deniedMessage('getBoard', 'BROWSE_PROJECTS', null)).toBe(NEEDS_SETUP_MESSAGE);
-    expect(NEEDS_SETUP_MESSAGE).toBe('Ask a Jira admin to set up Closeout.');
+    expect(NEEDS_SETUP_MESSAGE).toBe('Ask a Jira admin to set up Pass Muster.');
   });
 });
 

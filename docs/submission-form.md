@@ -1,13 +1,13 @@
-# Closeout: Devpost submission (pre-filled)
+# Pass Muster: Devpost submission (pre-filled)
 
 Placeholders are for URLs only: `<INSTALL_LINK>`, `<VIDEO_URL>`, `<REPO_URL>`, `<SKILL_REPO_URL>` and `<APP_ID>`.
 
-Before pasting, replace every bracketed number below (for example `[eval: Closeout accuracy]`) with the real result from fresh-site test run 2 (Dec 13). These are measured results to fill in, not URLs; never paste a target as a result. Re-check all wording against [research.md](research.md) on Dec 20.
+Before pasting, replace every bracketed number below (for example `[eval: Pass Muster accuracy]`) with the real result from fresh-site test run 2 (Dec 13). These are measured results to fill in, not URLs; never paste a target as a result. Re-check all wording against [research.md](research.md) on Dec 20.
 
 ---
 
 ## Project name
-Closeout
+Pass Muster
 
 ## Tagline (under 60 characters)
 NIST 800-171 score and fix-plan rules, from your Jira work
@@ -23,7 +23,7 @@ Apps for Specialized Industries (defense manufacturers and suppliers)
 - A standalone, MIT-licensed `SKILL.md` with 12 tested worked examples is at `<SKILL_REPO_URL>`. It works with no app installed.
 
 **Best Rovo agent (an equal claim).**
-- Evidence: the `rovo:agent` module "Closeout" uses the same five actions. Every number it gives comes from an action, never from the model.
+- Evidence: the `rovo:agent` module "Pass Muster" uses the same five actions. Every number it gives comes from an action, never from the model.
 - Conversation starters include "What happens if we drop multi-factor sign-in for staff?"
 - In testing, its answers matched the board on 3 of 3 sampled questions (acceptance check 12). The video shows it at 3:50.
 
@@ -36,7 +36,7 @@ Apps for Specialized Industries (defense manufacturers and suppliers)
 ## What it does
 Defense manufacturers and suppliers whose US Department of Defense contract names "Level 2 (Self)" must score themselves on 110 security requirements from NIST SP 800-171. A senior person, the Affirming Official, signs that number. Today the score lives in a spreadsheet and the fix work lives in Jira, so the two drift apart. One supplier reported 104, and a consultant later found −142. It paid $4.6 million, and MORSE admitted those facts in its settlement.
 
-Closeout computes a **working score** from the Jira work that closes each gap. It also answers the question a high score alone does not: **may these open gaps wait on a fix plan?** (The rules call a fix plan a POA&M.) The answer is Yes or No, with each reason in plain words and its section of 32 CFR part 170 beside it. For example: "Multi-factor sign-in is worth 5 points, so it cannot wait on a plan." That is why a company at 94 of 110 can still be told No. A few outside tools apply these rules too; Closeout is the only one we found that computes this from live Jira fix work and answers an AI agent's what-if before it makes a change.
+Pass Muster computes a **working score** from the Jira work that closes each gap. It also answers the question a high score alone does not: **may these open gaps wait on a fix plan?** (The rules call a fix plan a POA&M.) The answer is Yes or No, with each reason in plain words and its section of 32 CFR part 170 beside it. For example: "Multi-factor sign-in is worth 5 points, so it cannot wait on a plan." That is why a company at 94 of 110 can still be told No. A few outside tools apply these rules too; Pass Muster is the only one we found that computes this from live Jira fix work and answers an AI agent's what-if before it makes a change.
 
 - **Board:**
   - The score, the plan answer and the shortest path to a plan that is allowed.
@@ -47,7 +47,7 @@ Closeout computes a **working score** from the Jira work that closes each gap. I
   - Rows due after the deadline are flagged, and rows due in the last 14 days are warned.
   - CSV export, a printable page with a signer line, and dated saved assessments kept apart from the working score.
 - **Weak evidence:**
-  - Closeout flags done items whose evidence is missing, still a draft, or about something else.
+  - Pass Muster flags done items whose evidence is missing, still a draft, or about something else.
   - The last flag is an optional AI check that must quote the page word for word, or its verdict is thrown out.
   - The flags are summed as "9 points rest on weak evidence".
 - **Check the math:**
@@ -57,9 +57,9 @@ Closeout computes a **working score** from the Jira work that closes each gap. I
   - `what_if` tells a coding agent, before it changes anything, what a change would do to the score and the plan.
   - The same tools serve the Rovo agent, an outside MCP client and a standalone skill.
 
-Load the sample company with one click to try it all. Closeout is a working aid: the Affirming Official decides, and nothing is sent to the government.
+Load the sample company with one click to try it all. Pass Muster is a working aid: the Affirming Official decides, and nothing is sent to the government.
 
-**Impact, and its limits.** Closeout is for defense manufacturers and suppliers that already track fix work in Jira. It runs on commercial Atlassian Cloud only, not Atlassian Government Cloud. A list of unmet requirements is sensitive security data, so the score and the fix-plan check run in code on your site and work with AI switched off; only the optional evidence check sends text to an AI model.
+**Impact, and its limits.** Pass Muster is for defense manufacturers and suppliers that already track fix work in Jira. It runs on commercial Atlassian Cloud only, not Atlassian Government Cloud. A list of unmet requirements is sensitive security data, so the score and the fix-plan check run in code on your site and work with AI switched off; only the optional evidence check sends text to an AI model.
 
 ## How we built it
 - **Forge, Node 22, TypeScript.**
@@ -98,7 +98,7 @@ Load the sample company with one click to try it all. Closeout is a working aid:
 - **The 94-but-still-No moment, from live Jira work.** The app teaches the rule that a high score alone does not decide, and the score moves only when a person confirms finished Jira fix work.
 - **The agent that stopped.** A coding agent asks `what_if` before weakening sign-in, and stops at "97 of 110 (−3), plan no longer allowed".
 - **[rule test count] rule tests,** each labeled with its section of 32 CFR part 170 and shown in the app.
-- **Measured evidence check.** On a frozen 40-pair set, Closeout called [eval: Closeout off-topic-called-on-topic] off-topic pairs on topic, against 12 for "a link exists", with accuracy of [eval: Closeout accuracy]% versus [eval: keyword accuracy]% for keyword matching.
+- **Measured evidence check.** On a frozen 40-pair set, Pass Muster called [eval: Pass Muster off-topic-called-on-topic] off-topic pairs on topic, against 12 for "a link exists", with accuracy of [eval: Pass Muster accuracy]% versus [eval: keyword accuracy]% for keyword matching.
 - **One-click sample company,** that removes only what it made, and works on sites without Confluence.
 
 ## What we learned
@@ -106,7 +106,7 @@ Load the sample company with one click to try it all. Closeout is a working aid:
 - The most useful AI here is small and checkable: a quoted verdict on one page against one requirement, never the score itself.
 - Agents need a "should I?" tool more than a "what is?" tool. `what_if` is the one we would keep if we could keep only one.
 
-## What's next for Closeout
+## What's next for Pass Muster
 - Watch Revision 3 of the class deviation and any change to part 170, and ship rule updates with the date.
 - Support more than one system scope per site.
 - Let an agent propose an evidence link that a person confirms (`propose-evidence`), if Atlassian's MCP supports confirmed writes.
@@ -117,15 +117,15 @@ Load the sample company with one click to try it all. Closeout is a working aid:
 Atlassian Forge, Jira, Confluence, Rovo agent, rovo:mcp (Atlassian MCP), Forge SQL, Forge KVS, Forge events and queues, Custom UI, React, Atlaskit, Atlassian design tokens, TypeScript, Node.js, Vite, Vitest, Anthropic Claude, Model Context Protocol
 
 ## Testing instructions for judges (judge guide)
-1. Install from `<INSTALL_LINK>`, open Jira, then **Apps**, then **Closeout**, then **Setup**, and click **Load sample company**.
+1. Install from `<INSTALL_LINK>`, open Jira, then **Apps**, then **Pass Muster**, then **Setup**, and click **Load sample company**.
 2. On **Board**, mark any requirement Not met, and watch the working score and the plan reasons. Use **Undo** to go back.
-3. In Jira, move SECFIX-2 and SECFIX-3 to Done. In Closeout, press **Recheck**, then confirm both. You will see 94, with the plan still not allowed.
+3. In Jira, move SECFIX-2 and SECFIX-3 to Done. In Pass Muster, press **Recheck**, then confirm both. You will see 94, with the plan still not allowed.
 4. Press **Check evidence** and read the weak-evidence list.
 5. Edit a good evidence page (for example "Incident response plan") to be about something else, and check again.
-6. Open Rovo, choose the Closeout agent, and ask "What happens if we drop multi-factor sign-in for staff?"
+6. Open Rovo, choose the Pass Muster agent, and ask "What happens if we drop multi-factor sign-in for staff?"
 7. Open **Check the math**.
 
-Optional: to connect an outside MCP client, a site admin first turns on outside access (Atlassian Administration, then Apps, then Sites, then your site, then Connected apps, then Closeout, then App details). Then add `https://mcp.atlassian.com/forge/<APP_ID>` to the client and sign in.
+Optional: to connect an outside MCP client, a site admin first turns on outside access (Atlassian Administration, then Apps, then Sites, then your site, then Connected apps, then Pass Muster, then App details). Then add `https://mcp.atlassian.com/forge/<APP_ID>` to the client and sign in.
 
 **What is sent to Anthropic:** only when you press Check evidence, and only with AI on, the requirement text and up to 6 KB of each linked page. Turn AI off in Setup to send nothing.
 

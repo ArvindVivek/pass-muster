@@ -1,5 +1,5 @@
 // The line every tab ends with (CLAUDE.md conventions). The kit's LimitsLine is a different line,
-// the AI usage for today, so Closeout keeps this one as its own component. The date is one
+// the AI usage for today, so Pass Muster keeps this one as its own component. The date is one
 // constant in the engine.
 import { RULES_CHECKED_ON } from '@engine';
 import { formatDate } from '@engine/dates';

@@ -35,10 +35,10 @@ beforeEach(async () => {
 
 describe('the confirm flow', () => {
   it('[design 4] a raise to Met records who and when, and clears the ready hint', async () => {
-    await fakeRepo.upsertStatus({ reqId: REQ, status: 'not_met', readyToConfirm: true, seedTag: 'closeout-sample' });
+    await fakeRepo.upsertStatus({ reqId: REQ, status: 'not_met', readyToConfirm: true, seedTag: 'pass-muster-sample' });
     await setStatus('acc-7', { reqId: REQ, status: 'met' }, NOW);
     expect(db.statuses.get(REQ)).toMatchObject({
-      status: 'met', confirmedBy: 'acc-7', confirmedAt: '2026-11-28T15:30:00.000Z', readyToConfirm: false, seedTag: 'closeout-sample',
+      status: 'met', confirmedBy: 'acc-7', confirmedAt: '2026-11-28T15:30:00.000Z', readyToConfirm: false, seedTag: 'pass-muster-sample',
     });
   });
 

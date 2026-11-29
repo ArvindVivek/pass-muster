@@ -1,9 +1,9 @@
-# Closeout: operating manual for build sessions
+# Pass Muster: operating manual for build sessions
 
 **[docs/build-plan.md](docs/build-plan.md) is the source of truth.** If this file, the design or an agent brief disagrees with the build plan, the build plan wins. Fix the other file in the same change. Read [docs/design.md](docs/design.md) for the contracts, and read [docs/research.md](docs/research.md) only when you write user-facing claims.
 
 ## What this is
-Closeout is an Atlassian Forge app for Jira, built for Codegeist 2026. It computes the NIST SP 800-171 working score (32 CFR 170.24) from Jira fix work, checks the fix-plan rules (32 CFR 170.21), flags weak evidence, and serves the same read-only tools to a Rovo agent and to outside AI clients through `rovo:mcp`. Category: Apps for Specialized Industries. Always write "defense manufacturers and suppliers".
+Pass Muster is an Atlassian Forge app for Jira, built for Codegeist 2026. It computes the NIST SP 800-171 working score (32 CFR 170.24) from Jira fix work, checks the fix-plan rules (32 CFR 170.21), flags weak evidence, and serves the same read-only tools to a Rovo agent and to outside AI clients through `rovo:mcp`. Category: Apps for Specialized Industries. Always write "defense manufacturers and suppliers".
 
 ## Stack
 - Forge, runtime `nodejs22.x`, TypeScript everywhere.
@@ -50,7 +50,7 @@ src/seed/                 the sample company and the seed job
 src/eval/                 baselines and the 40-pair eval job
 src/generated/            build output, never hand-edited
 static/co-home/           Custom UI (tabs Board, Plan, Check the math, Setup)
-skill/closeout/           standalone MIT SKILL.md, its table and worked examples
+skill/pass-muster/        standalone MIT SKILL.md, its table and worked examples
 eval/                     frozen 40-pair set, label hash, paper test
 prompts/agent.md          Rovo agent instructions
 scripts/                  rule-status, crowding, rule-test-report, sync-skill-table, hash-labels (sync-kit.mjs is vendored from the kit, never edit it)

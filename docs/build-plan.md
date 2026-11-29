@@ -1,4 +1,4 @@
-# Closeout: build plan
+# Pass Muster: build plan
 
 **This file is the source of truth.** If it disagrees with [design.md](design.md), [CLAUDE.md](../CLAUDE.md) or an agent brief, this file wins; fix the other file in the same change. Contracts are in design.md and are pasted into briefs, never paraphrased.
 
@@ -7,7 +7,7 @@
   - The deadline is **Dec 22, 12:00 pm PT**.
   - Judging runs Jan 5 to Feb 3, 2027.
 - **Criteria:** five, at 20% each. Ties break in this order: Technological implementation, Design, Potential impact, Innovation, Presentation.
-- **Portfolio slot:** Closeout is rank 3 of the must-ship three. If Day Zero slips, Closeout loses days first, and it follows the cut list in section 10.
+- **Portfolio slot:** Pass Muster is rank 3 of the must-ship three. If Day Zero slips, Pass Muster loses days first, and it follows the cut list in section 10.
 
 ---
 
@@ -46,7 +46,7 @@
    - Fail once: fix the prompt and run again.
    - Fail twice: cut Partly and run the 2-class test.
    - Fail on 2 classes: ship the code flags only, and say so in the submission.
-4. **Storyboard.** Closeout's first 40 seconds, layout and closing line differ from Day Zero's in each of the 4 rows of design.md section 13 (opener, surface, proof page, closing beat).
+4. **Storyboard.** Pass Muster's first 40 seconds, layout and closing line differ from Day Zero's in each of the 4 rows of design.md section 13 (opener, surface, proof page, closing beat).
 
 ### Spikes (Dec 1 to 4, on the demo site, in `spikes/`, never shipped)
 Q3 and C3 run on the first unlock day (Dec 1), because Q3 decides the MCP bonus and C3 decides `propose-evidence`. C1 runs on Dec 2, C2 on Dec 3 and C4 on Dec 4. All five are throwaway apps with no kit import, so none waits for the Dec 5 kit sync.
@@ -54,7 +54,7 @@ Q3 and C3 run on the first unlock day (Dec 1), because Q3 decides the MCP bonus 
 
 | # | Question | How | Pass | If no |
 | --- | --- | --- | --- | --- |
-| Q3 | Can an admin turn on outside `rovo:mcp` access unaided, and does an outside client connect? | Deploy `spikes/mcp-hello` (one GET action, one `rovo:mcp`). Turn it on in Connected apps. Connect Claude Code with `claude mcp add --transport http closeout-spike https://mcp.atlassian.com/forge/<APP_ID>`. Time each step | Connected and tool listed in under 10 minutes, with no support ticket | MCP is a recorded demo plus setup steps. The Rovo agent carries the live `what_if` |
+| Q3 | Can an admin turn on outside `rovo:mcp` access unaided, and does an outside client connect? | Deploy `spikes/mcp-hello` (one GET action, one `rovo:mcp`). Turn it on in Connected apps. Connect Claude Code with `claude mcp add --transport http pass-muster-spike https://mcp.atlassian.com/forge/<APP_ID>`. Time each step | Connected and tool listed in under 10 minutes, with no support ticket | MCP is a recorded demo plus setup steps. The Rovo agent carries the live `what_if` |
 | C1 | Does `avi:jira:updated:issue` carry the status change? | `spikes/event-probe` logs `event.changelog` and `event.issue.fields.status` on a move to Done | `changelog.items` has `field: 'status'` | The trigger fetches the issue `asApp()`. Recheck stays the demo path either way |
 | C2 | Which draft signal is real? | Create a Confluence draft, a published page titled "DRAFT ...", and a page with the label `draft`. Read each with `GET /wiki/api/v2/pages/{id}?body-format=storage` using the declared scopes | One rule for Confluence and one for Jira, written in `spikes/RESULTS.md` | The flag is "title starts with DRAFT", stated as such in the UI |
 | C3 | Does a `CREATE` action work through `rovo:mcp`? | Add one `actionVerb: CREATE` action to `mcp-hello`, then call it from the outside client and from Rovo | It runs, and the client shows a confirm step | Do not build `propose-evidence` |
@@ -111,7 +111,7 @@ SHELL RULES:
 - Create and edit files only with the Write and Edit tools. No heredoc python, no sed -i, no cat >.
 - Never git commit, forge login, forge deploy, forge install, or touch any cloud site unless this brief says the owner unlocked it.
 - Node 22 only. `nvm use` does not carry between Bash calls, so call node and npm by the absolute Node 22 path the main session pastes here (for example ~/.nvm/versions/node/v22.<x>/bin/npm).
-REPO: /Users/arvind/Documents/Hackathons/Codegeist 2026/closeout
+REPO: /Users/arvind/Documents/Hackathons/Codegeist 2026/pass-muster
 ```
 
 ---
@@ -155,7 +155,7 @@ Each package lists: **goal**, **files** (owned), **inputs and contracts**, **tie
   - **Dev dependencies:** `typescript`, `vitest`, `eslint@9`, `typescript-eslint`, `tsx`, `@types/node@22`.
   - **Dependencies:** `@forge/api`, `@forge/resolver`, `@forge/sql`, `@forge/kvs`, `@forge/events`.
   - **UI** (`static/co-home/package.json`): `react@18`, `react-dom@18`, `@forge/bridge`, `@atlaskit/tokens`, `@atlaskit/button`, `@atlaskit/dynamic-table`, `@atlaskit/select`, `@atlaskit/modal-dialog`, `@atlaskit/tabs`, `@atlaskit/lozenge`, `@atlaskit/icon`, `@atlaskit/datetime-picker`, `@atlaskit/popup`, `@atlaskit/flag`, `vite`, `@vitejs/plugin-react`.
-  - **No app sync script.** The kit owns the one sync script (`../forge-agent-kit/scripts/sync-kit.mjs`). Closeout calls it and never writes its own. It copies the kit's `src/` at tag `v0.1.0` into `src/kit/`, leaving out tests, and writes `src/kit/KIT_VERSION` (the tag, the commit and a hash of each file). `--check` fails if any vendored file differs from its recorded hash. There is no `kit.lock`: the pinned tag lives in the `sync-kit` script line and in `KIT_VERSION`.
+  - **No app sync script.** The kit owns the one sync script (`../forge-agent-kit/scripts/sync-kit.mjs`). Pass Muster calls it and never writes its own. It copies the kit's `src/` at tag `v0.1.0` into `src/kit/`, leaving out tests, and writes `src/kit/KIT_VERSION` (the tag, the commit and a hash of each file). `--check` fails if any vendored file differs from its recorded hash. There is no `kit.lock`: the pinned tag lives in the `sync-kit` script line and in `KIT_VERSION`.
   - **Versions:** pin exact versions. Write the dependency lists into `package.json` from `npm view <pkg> version`, run with the Node 22 binary.
 - **Tier:** haiku.
 - **Acceptance:** `npm install` then `npm run gate:local` (with F0's smoke test) exits 0.
@@ -166,7 +166,7 @@ Each package lists: **goal**, **files** (owned), **inputs and contracts**, **tie
 - **Files:** `scripts/rule-status.mjs`, `scripts/crowding-check.mjs`.
 - **Inputs:**
   - **`rule-status.mjs`:**
-    - Fetches the eCFR versions URL in section 1, with a generic `User-Agent: closeout-killgate`.
+    - Fetches the eCFR versions URL in section 1, with a generic `User-Agent: pass-muster-killgate`.
     - Prints the unique `amendment_date` values.
     - Exits 1 if any date is not `2024-12-16`.
   - **`crowding-check.mjs`:**
@@ -248,7 +248,7 @@ Each package lists: **goal**, **files** (owned), **inputs and contracts**, **tie
 ### S1: standalone skill (sonnet)
 - **Goal:** a `SKILL.md` that scores correctly with no app installed.
 - **Files:**
-  - `skill/closeout/SKILL.md`, `skill/closeout/requirements.json`, `skill/closeout/examples.json`, `skill/closeout/LICENSE` (MIT, copyright 2026 Arvind Vivekanandan), `skill/closeout/README.md` (install, three lines);
+  - `skill/pass-muster/SKILL.md`, `skill/pass-muster/requirements.json`, `skill/pass-muster/examples.json`, `skill/pass-muster/LICENSE` (MIT, copyright 2026 Arvind Vivekanandan), `skill/pass-muster/README.md` (install, three lines);
   - `scripts/sync-skill-table.mjs`;
   - `test/skill/examples.test.ts`, `test/skill/table-sync.test.ts`.
 - **Inputs:**
@@ -435,7 +435,7 @@ Each package lists: **goal**, **files** (owned), **inputs and contracts**, **tie
   - A3b's `checkEvidence`.
   - `BaselineRow` and `RuleTestReport` (section 5).
 - **The baselines test pins:** link-exists gives 40% accuracy and 12 off-topic-called-on-topic on the set; the keyword cut-offs are 0.5 and 0.25.
-- **`rule-test-report.mjs`:** runs `npx vitest run test/engine --reporter=json --outputFile=/private/tmp/closeout-rule-tests.json`, then writes `RuleTestReport`, where `ruleRef` is the bracket prefix of each test name.
+- **`rule-test-report.mjs`:** runs `npx vitest run test/engine --reporter=json --outputFile=/private/tmp/pass-muster-rule-tests.json`, then writes `RuleTestReport`, where `ruleRef` is the bracket prefix of each test name.
 - **Tier:** sonnet.
 - **Acceptance:** `npx vitest run test/eval` passes, and `npm run build` writes `src/generated/rule-tests.json` with `passed === total`.
 - **Depends on:** A3b, E2.
@@ -508,7 +508,7 @@ There are no end-to-end browser tests: Custom UI runs inside Jira's iframe and n
 ## 5. Eval plan
 
 - **Set:** `eval/co-evidence-40.json`, written by V1 (sonnet) on Dec 1–2, frozen by hash before A3a writes the prompt. Labels never change after that; a needed change is a new set with a new id, and the page shows both.
-- **Rows:** "A link exists, so it counts", "Keyword match" and "Closeout" (design.md section 10).
+- **Rows:** "A link exists, so it counts", "Keyword match" and "Pass Muster" (design.md section 10).
 - **Headline metric:** "Off topic called On topic". Target 0; hard limit 1. Second metric: accuracy, with a target of at least 80% and at least 20 points above keyword match. Per-class recall is in the stored result but not on the page.
 - **When it runs:**
   - Once on the dev site after W4.
@@ -530,7 +530,7 @@ Each run uses two brand-new Atlassian Cloud developer sites, each with Jira, and
 - If a fresh site has no Rovo, record "site has no Rovo" for the Rovo and MCP steps and run them on the demo site after a clean uninstall and reinstall (U8).
 
 1. Open the install link and install. Record the time from the link to the app open.
-2. Open Jira, then Apps, then Closeout. The empty state shows, with no error.
+2. Open Jira, then Apps, then Pass Muster. The empty state shows, with no error.
 3. In Setup, press **Load sample company**. The job runs, and the board shows 84 and 3 reasons. On the site without Confluence, the notice shows.
 4. Press **Load sample company** again. Count the SECFIX work items and pages: no duplicates.
 5. Run judge guide steps 2 to 7 (section 9). Record each number seen.
@@ -547,7 +547,7 @@ Every failure becomes a fix item for P or for its owner package. Repeat the fail
 
 ## 7. Judge guide outline (Setup tab, README and submission)
 
-1. Install, open Closeout, and click **Load sample company**.
+1. Install, open Pass Muster, and click **Load sample company**.
 2. Mark any requirement Not met, and watch the working score and the plan reasons.
 3. Close two linked work items (SECFIX-2 and SECFIX-3), confirm them, and see 94 with the plan still not allowed.
 4. Press **Check evidence** and read the weak-evidence list.
@@ -637,20 +637,20 @@ Fill in the Devpost fields from [submission-form.md](submission-form.md) on Dec 
 
 | # | Step | Exact command or place | Needed by |
 | --- | --- | --- | --- |
-| U0 | Lift the no-cloud rule for Closeout's dev site | Owner says so in the session (the portfolio's one shared unlock, `../codegeist-2026/docs/10-final-ideas.md` section 8) | Dec 1 |
+| U0 | Lift the no-cloud rule for Pass Muster's dev site | Owner says so in the session (the portfolio's one shared unlock, `../codegeist-2026/docs/10-final-ideas.md` section 8) | Dec 1 |
 | U1 | Install Node 22 | `nvm install 22 && nvm use 22` | Nov 29 |
 | U2 | Install the Forge CLI | `npm i -g @forge/cli` | Nov 29 (for `forge lint`) |
 | U3 | Log in | `forge login` (one login serves all four apps) | Dec 1 |
-| U4 | Register the app (writes the app id into `manifest.yml`), and register each spike app in `spikes/` | `forge register` in the repo and in each spike folder | Dec 1 (Closeout and `spikes/mcp-hello`), Dec 2 to 4 (the other spikes) |
+| U4 | Register the app (writes the app id into `manifest.yml`), and register each spike app in `spikes/` | `forge register` in the repo and in each spike folder | Dec 1 (Pass Muster and `spikes/mcp-hello`), Dec 2 to 4 (the other spikes) |
 | U5 | Provision the demo dev site and deploy | `forge site provision`. It gives an enterprise demo site with Jira, Confluence, Jira Service Management and Rovo; plain free developer sites often lack Rovo, which Q3, C3 and the Rovo agent need. Only one demo site is active per account at a time (the CLI shows the active one instead of making another), so the four apps share it. If the pool is full, retry later; a plain developer site is the fallback for everything except Rovo and MCP. Then `forge deploy -e development` | Dec 1 |
 | U6 | Install on the demo site | `forge install --demo-site --product jira -e development`, then the same with `--product confluence` (check the flags with `forge install --help` on the day; `--demo-site` cannot be combined with `--site`) | Dec 1 |
 | U7 | Claude key | In the Claude Console, create the workspace `codegeist-2026` with a spend limit ($100 for December). Put the key in `/Users/arvind/Documents/Hackathons/Codegeist 2026/.secrets.env` as `ANTHROPIC_API_KEY=...` (never committed). Then `forge variables set --encrypt ANTHROPIC_API_KEY <key> -e development`, and the same with `-e production`. Also `forge variables set LLM_DAILY_TOKENS_PER_INSTALL 220000` in both environments: the kit default of 150,000 is too small for a sample check plus the eval (design.md section 12, `src/ai/budget.ts`) | Dec 2 (paper test and site) |
 | U8 | Fresh test sites, two per run | Two brand-new developer sites per run, one with Jira only and one with Jira and Confluence. Four in all: two for run 1, two more for run 2. If a fresh site has no Rovo, the Rovo and MCP steps are recorded as "site has no Rovo" and run on the demo site after a clean uninstall and reinstall (judges' sites have Rovo) | Dec 10 (run 1), Dec 13 (run 2) |
 | U9 | Production deploy and the install link | `forge deploy -e production`, then `forge install --site <fresh-site>.atlassian.net --product jira -e production`. Make the distribution link in the developer console (Distribution, then sharing on) | Dec 10, redeployed Dec 13 |
-| U10 | Turn on outside MCP on each test site | Atlassian Administration, then Apps, then Sites, then the site, then Connected apps, then Closeout, then App details, then turn on the MCP tools | Dec 1 (Q3), Dec 10, Dec 13 |
-| U11 | Make the skill public | Create a public GitHub repo `closeout-skill` and push `skill/closeout/` | Dec 21 |
+| U10 | Turn on outside MCP on each test site | Atlassian Administration, then Apps, then Sites, then the site, then Connected apps, then Pass Muster, then App details, then turn on the MCP tools | Dec 1 (Q3), Dec 10, Dec 13 |
+| U11 | Make the skill public | Create a public GitHub repo `pass-muster-skill` and push `skill/pass-muster/` | Dec 21 |
 | U12 | Devpost | Join Codegeist 2026 on Devpost, then add the project | Dec 20 |
-| U13 | Freeze the names | Confirm "Closeout", the agent name "Closeout" and the skill name `closeout-800-171` | Dec 2–3 |
+| U13 | Freeze the names | Confirm "Pass Muster", the agent name "Pass Muster" and the skill name `pass-muster-800-171` | Dec 2–3 |
 | U14 | The video voice | Pick the voice-over (own voice or a licensed voice) | Dec 14 |
 | U15 | Commit and push | Agents never commit. The owner asks for commits per wave | Each wave |
 

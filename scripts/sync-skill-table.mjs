@@ -1,11 +1,11 @@
-// Writes skill/closeout/requirements.json from the engine table, so the skill's copy can never
+// Writes skill/pass-muster/requirements.json from the engine table, so the skill's copy can never
 // drift from src/engine/data/requirements.json. `--check` writes nothing and exits 1 if the file
 // on disk differs from what this script would write. No dependencies.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const SOURCE = fileURLToPath(new URL('../src/engine/data/requirements.json', import.meta.url));
-const TARGET = fileURLToPath(new URL('../skill/closeout/requirements.json', import.meta.url));
+const TARGET = fileURLToPath(new URL('../skill/pass-muster/requirements.json', import.meta.url));
 
 /** 32 CFR 170.21(a)(2)(iii): used only if a source row lacks its own neverOnPlan flag. */
 const NEVER_ON_PLAN = ['AC.L2-3.1.20', 'AC.L2-3.1.22', 'CA.L2-3.12.4', 'PE.L2-3.10.3', 'PE.L2-3.10.4', 'PE.L2-3.10.5'];
@@ -32,11 +32,11 @@ if (process.argv.includes('--check')) {
     actual = null;
   }
   if (actual !== expected) {
-    console.error('skill/closeout/requirements.json is out of date. Run: npm run sync-skill-table');
+    console.error('skill/pass-muster/requirements.json is out of date. Run: npm run sync-skill-table');
     process.exit(1);
   }
-  console.log('skill/closeout/requirements.json matches the engine table.');
+  console.log('skill/pass-muster/requirements.json matches the engine table.');
 } else {
   writeFileSync(TARGET, expected);
-  console.log('Wrote skill/closeout/requirements.json.');
+  console.log('Wrote skill/pass-muster/requirements.json.');
 }

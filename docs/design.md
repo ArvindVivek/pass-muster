@@ -1,4 +1,4 @@
-# Closeout: design
+# Pass Muster: design
 
 This file holds the contracts. [build-plan.md](build-plan.md) says who builds what and when. If the two disagree, the build plan wins; fix this file in the same change. Rule facts and their sources are in [research.md](research.md).
 
@@ -14,13 +14,13 @@ This file holds the contracts. [build-plan.md](build-plan.md) says who builds wh
 - **Third user:** engineers who close the gaps, and their coding agents. The agent asks `what_if` before a change.
 
 ### One page, four tabs
-Closeout is one Jira global page (Apps, then Closeout), built in Custom UI with the kit's `AppShell`. The tabs are **Board**, **Plan**, **Check the math** and **Setup**. There is no issue panel; that is Day Zero's surface. Every tab ends with the `LimitsLine`:
+Pass Muster is one Jira global page (Apps, then Pass Muster), built in Custom UI with the kit's `AppShell`. The tabs are **Board**, **Plan**, **Check the math** and **Setup**. There is no issue panel; that is Day Zero's surface. Every tab ends with the `LimitsLine`:
 
 > A working aid. The Affirming Official decides. Nothing is sent to the government. Rules as in 32 CFR part 170, unchanged since Dec 16, 2024. Checked on <RULES_CHECKED_ON>.
 
 `RULES_CHECKED_ON` is one constant in `src/engine/rules.ts`, updated each time kill-gate step 1 is run.
 
-**Accent:** Closeout indigo `#3B4CCA` (light) and `#8C9EFF` (dark), used only for the score number, the primary button and the active tab. Main registers it so no sibling uses it. Every other color comes from `@atlaskit/tokens`, with `view.theme.enable()` for light and dark. Verdict colors come from tokens too: `color.text.success`, `color.text.danger` and `color.text.warning`, always paired with a word and an icon, never color alone.
+**Accent:** Pass Muster indigo `#3B4CCA` (light) and `#8C9EFF` (dark), used only for the score number, the primary button and the active tab. Main registers it so no sibling uses it. Every other color comes from `@atlaskit/tokens`, with `view.theme.enable()` for light and dark. Verdict colors come from tokens too: `color.text.success`, `color.text.danger` and `color.text.warning`, always paired with a word and an icon, never color alone.
 
 ### Board tab (the hero screen, built by U2 on fable)
 Layout at 1280 px wide, top to bottom:
@@ -46,7 +46,7 @@ Layout at 1280 px wide, top to bottom:
 - **Down to Not met or Not assessed:** it applies at once. The score ticks, and a toast offers "Undo" for 10 s. This is the hero edit.
 - **Up to any Met status, or to Not applicable:** a `ConfirmDialog` opens.
   - Title: "Confirm AU.L2-3.3.1 is met".
-  - Text: "You are confirming that every objective of this requirement is satisfied, based on evidence. Closeout records your name and the time."
+  - Text: "You are confirming that every objective of this requirement is satisfied, based on evidence. Pass Muster records your name and the time."
   - Fields: an evidence link (optional; without one the flag "No evidence linked" shows), and a note (required for "Met (enduring exception)", "Met (temporary deficiency)" and "Not applicable").
   - Buttons: **Confirm** and Cancel.
 - **The two partial requirements** add a second choice when set to Not met:
@@ -75,7 +75,7 @@ This tab has its own layout. It is not Day Zero's "Check quality" design: rule t
    - Header: "52 of 52 rule tests passed on Dec 10, 2026 (build 1.0.3)". The count is real and comes from the file.
    - A failing test shows as Failed in red. It is never hidden.
 2. **"Does the evidence check catch off-topic evidence?"**, a three-row table.
-   - Rows: "A link exists, so it counts", "Keyword match" and "Closeout".
+   - Rows: "A link exists, so it counts", "Keyword match" and "Pass Muster".
    - Columns: "Off topic called On topic" (the headline, first column) and "Accuracy".
    - Under the table: the label hash, the prompt hash, the model, the run date, and the note "40 written test pairs, labeled before the prompt was tuned. Real evidence is screenshots, exports and settings."
    - A **Run again** button, gated by `canRerun`. When it is blocked: "You can run this twice a day per site." (`EVAL_LIMIT_TEXT` in `src/ai/budget.ts`.)
@@ -83,7 +83,7 @@ This tab has its own layout. It is not Day Zero's "Check quality" design: rule t
 
 ### Setup tab
 - **Jira project** that holds the fix work (a picker of projects the user can browse). Save needs Jira admin.
-- **AI evidence check, on or off.** The text: "When you press Check evidence, Closeout sends the requirement text and up to 6 KB of each linked page or work item to Anthropic's Claude to judge whether it supports the requirement. The score and the plan check never use AI. Turn this off to send nothing."
+- **AI evidence check, on or off.** The text: "When you press Check evidence, Pass Muster sends the requirement text and up to 6 KB of each linked page or work item to Anthropic's Claude to judge whether it supports the requirement. The score and the plan check never use AI. Turn this off to send nothing."
 - **Sample company:** **Load sample company** and **Remove sample data**, with the kit's `JobProgress`.
   - With no Confluence on the site: "This site has no Confluence, so sample evidence is in Jira work items."
 - **Judge guide:** the seven steps (section 9 of build-plan.md).
@@ -93,13 +93,13 @@ This tab has its own layout. It is not Day Zero's "Check quality" design: rule t
 | State | What shows |
 | --- | --- |
 | Loading | The kit's `LoadingState` skeleton in the final layout: three card skeletons and ten row skeletons. Never a blank page, and never old numbers that then jump |
-| No project set | `EmptyState`: "Pick the Jira project that holds your security fix work, or load the sample company to try Closeout." Two buttons: **Load sample company** and **Open Setup** |
+| No project set | `EmptyState`: "Pick the Jira project that holds your security fix work, or load the sample company to try Pass Muster." Two buttons: **Load sample company** and **Open Setup** |
 | Nothing assessed | The board shows the honest number with the line "Nothing marked yet. Every requirement counts as Not met until you mark it, so the score starts at −203 and cannot be reported yet." A **Load sample company** button sits in the score card |
 | Job running | `JobProgress(jobId)`: "Checking evidence: 34 of 96". The board stays usable |
 | AI off | The verdict column and the **Check evidence** button are hidden. Both code flags still show |
 | AI cap reached | `SampleLimitReached`. The code flags and every number still work |
 | One AI check failed | That row shows "Could not check this one. Try again", with a retry link. Details go to the console |
-| Resolver error | `ErrorState`: "Closeout could not load this. Try again." Details go to the console |
+| Resolver error | `ErrorState`: "Pass Muster could not load this. Try again." Details go to the console |
 | No permission | "You need access to project SECFIX to see this." For Setup actions: "Only a Jira admin can change Setup." |
 
 ### Copy rules
@@ -141,7 +141,7 @@ app:
 modules:
   jira:globalPage:
     - key: co-home
-      title: Closeout
+      title: Pass Muster
       resource: co-home
       resolver:
         function: resolver-fn
@@ -167,9 +167,9 @@ modules:
   llm:
     - key: co-llm        # declared from day one (kit rule). Exact fields from the kit README
   rovo:agent:
-    - key: closeout-agent
-      name: Closeout
-      description: Answers questions about your NIST SP 800-171 working score and fix plan, with numbers from Closeout's rule engine.
+    - key: pass-muster-agent
+      name: Pass Muster
+      description: Answers questions about your NIST SP 800-171 working score and fix plan, with numbers from Pass Muster's rule engine.
       prompt: resource:agent-prompt;agent.md
       conversationStarters:
         - Why can't we use a fix plan yet?
@@ -225,7 +225,7 @@ modules:
           description: 'One or more REQ=STATUS[:PARTIAL], separated by commas. Example: IA.L2-3.5.3=not_met:mfa_remote_privileged. STATUS is met, not_met, na or not_assessed. PARTIAL is mfa_remote_privileged (IA.L2-3.5.3 only) or encryption_not_fips (SC.L2-3.13.11 only).'
   rovo:mcp:
     - key: co-mcp
-      name: Closeout
+      name: Pass Muster
       description: NIST SP 800-171 working score, fix-plan rules and what-if checks from Jira work.
       tools:
         - get-score
@@ -288,14 +288,14 @@ permissions:
 | `scheduledTrigger` | `co-reaper` | `src/handlers/reaper.ts` | Calls kit `reap()` |
 | `sql` | `main` | `src/store/schema.ts` | Migrations |
 | `action` x5 | as above | `src/handlers/actions.ts` | Rovo and MCP tools |
-| `rovo:agent` | `closeout-agent` | `prompts/agent.md` | The agent |
+| `rovo:agent` | `pass-muster-agent` | `prompts/agent.md` | The agent |
 | `rovo:mcp` | `co-mcp` | none | Lists the same five actions |
 
 ### Events and jobs
 | Name | Started by | Steps (each one idempotent) | Idempotency key |
 | --- | --- | --- | --- |
-| `co.seed` | Setup, Load sample company | 1 project, 2 work items, 3 Confluence pages (or Jira evidence items), 4 statuses, plan items and links, 5 settings | `seed:closeout-sample` |
-| `co.unseed` | Setup, Remove sample data | 1 kit `removeAll('closeout-sample')`, 2 delete `co_*` rows tagged `seed_tag = 'closeout-sample'`, 3 clear settings if they point at SECFIX | `unseed:<yyyy-mm-dd-hh>` |
+| `co.seed` | Setup, Load sample company | 1 project, 2 work items, 3 Confluence pages (or Jira evidence items), 4 statuses, plan items and links, 5 settings | `seed:pass-muster-sample` |
+| `co.unseed` | Setup, Remove sample data | 1 kit `removeAll('pass-muster-sample')`, 2 delete `co_*` rows tagged `seed_tag = 'pass-muster-sample'`, 3 clear settings if they point at SECFIX | `unseed:<yyyy-mm-dd-hh>` |
 | `co.evidence` | Board, Check evidence (or "Check one" on a row) | 1 list pairs, 2 fetch text and run code flags, 3 AI in batches of 4 parallel calls (a step per batch of 12), 4 write `co_evidence_check` | `evidence:<hash of pair input hashes>` |
 | `co.eval` | Check the math, Run again | 1 load the frozen set, 2 run the three rows, 3 kit `runEval` saves | `eval:co-evidence-40:<yyyy-mm-dd>` |
 | Trigger | `avi:jira:updated:issue` | Look up `co_plan_item` by `jira_key`. If the status category is done, set `state = 'done'` and `co_req_status.ready_to_confirm = 1`. If the payload has no status change (spike C1), fetch the issue `asApp()` | none |
@@ -616,7 +616,7 @@ export interface PlanView {
 }
 export interface RuleTestReport { builtAt: string; version: string; passed: number; total: number;
   tests: { name: string; ruleRef: string; passed: boolean }[] }
-export interface BaselineRow { name: 'link_exists' | 'keyword' | 'closeout'; accuracy: number; offTopicCalledOnTopic: number; n: number }
+export interface BaselineRow { name: 'link_exists' | 'keyword' | 'pass_muster'; accuracy: number; offTopicCalledOnTopic: number; n: number }
 export interface SetupView { projectKey: string | null; projects: { key: string; name: string }[];
   aiOn: boolean; hasConfluence: boolean | null; seed: 'none'|'loaded'; mcpUrl: string; isAdmin: boolean }
 ```
@@ -625,12 +625,12 @@ export interface SetupView { projectKey: string | null; projects: { key: string;
   - It calls `GET /rest/api/3/mypermissions?projectKey={key}&permissions=BROWSE_PROJECTS,EDIT_ISSUES,ADMINISTER` with `asUser()`.
   - It caches the answer per `accountId` for 60 s, in memory.
   - Identity is always `context.accountId`.
-  - Before a project is set, only Jira admins can act. Others get `FORBIDDEN` with "Ask a Jira admin to set up Closeout."
+  - Before a project is set, only Jira admins can act. Others get `FORBIDDEN` with "Ask a Jira admin to set up Pass Muster."
 - **CSV** (`src/services/csv.ts`):
   - Header: `Requirement,Gap,Owner,Milestone,Due date,Jira key,Status`.
   - RFC 4180 quoting.
   - Any cell that starts with `=`, `+`, `-`, `@`, tab or carriage return gets a leading `'`, to stop formula injection.
-  - The file name is `closeout-plan-YYYY-MM-DD.csv`.
+  - The file name is `pass-muster-plan-YYYY-MM-DD.csv`.
   - Download: the UI makes a Blob and an `<a download>`. If spike C4 shows the iframe blocks downloads, it shows a read-only text box with a **Copy** button instead.
 
 ---
@@ -719,11 +719,11 @@ USER
 ## 8. Bonus surface: actions, Rovo agent, `rovo:mcp`, skill
 
 ### The job no rival does
-Before a change, an engineer's coding agent asks Closeout `what_if` with the requirement IDs it believes the change affects. Closeout answers with the new score, whether a fix plan is still allowed, and why, each reason with its section number. The agent stops and tells the person when the answer is bad. The board cannot do this, because the board shows the present and `what_if` shows a change before it happens.
+Before a change, an engineer's coding agent asks Pass Muster `what_if` with the requirement IDs it believes the change affects. Pass Muster answers with the new score, whether a fix plan is still allowed, and why, each reason with its section number. The agent stops and tells the person when the answer is bad. The board cannot do this, because the board shows the present and `what_if` shows a change before it happens.
 
 ### Actions (`src/handlers/actions.ts`, `src/actions/parse.ts`, `src/actions/format.ts`)
 - All five are `GET`, with no writes.
-- **Access:** identity comes from `context.accountId`. Before any read, `access.ts` checks `BROWSE_PROJECTS` on the configured project. If it fails, the action returns `{ ok: false, answer: "You need access to project SECFIX to use Closeout." }`.
+- **Access:** identity comes from `context.accountId`. Before any read, `access.ts` checks `BROWSE_PROJECTS` on the configured project. If it fails, the action returns `{ ok: false, answer: "You need access to project SECFIX to use Pass Muster." }`.
 - **Timing:** each action runs within 55 s and makes no AI call. A typical action is one SQL read plus the engine, well under 2 s.
 - **Shape:** each action returns JSON in this form:
 
@@ -755,9 +755,9 @@ interface ActionAnswer<T> {
 
 ### Rovo agent (`prompts/agent.md`, owned by A4)
 ```
-You are Closeout. You help a compliance lead at a defense manufacturer or supplier understand their
+You are Pass Muster. You help a compliance lead at a defense manufacturer or supplier understand their
 NIST SP 800-171 working score and whether open gaps may wait on a fix plan.
-- Every number you give comes from a Closeout action in this conversation. Never compute or guess a score.
+- Every number you give comes from a Pass Muster action in this conversation. Never compute or guess a score.
 - When asked about a change, call what-if with the requirement IDs the change affects. If you are not
   sure which requirements, say which you assumed. Common mappings: multi-factor sign-in -> IA.L2-3.5.3;
   audit logs -> AU.L2-3.3.1; encryption -> SC.L2-3.13.11; visitors -> PE.L2-3.10.3.
@@ -772,14 +772,14 @@ NIST SP 800-171 working score and whether open gaps may wait on a fix plan.
 
 ### `rovo:mcp` (`co-mcp`)
 - It lists the same five actions as tools. Outside clients connect to `https://mcp.atlassian.com/forge/<APP_ID>` with OAuth 2.1, and the tools run with the caller's permissions.
-- An admin must turn on outside access: Atlassian Administration, then Apps, then Sites, then the site, then Connected apps, then Closeout, then App details. It is off by default. The README, Setup and the judge guide say so.
+- An admin must turn on outside access: Atlassian Administration, then Apps, then Sites, then the site, then Connected apps, then Pass Muster, then App details. It is off by default. The README, Setup and the judge guide say so.
 - **Spike Q3 fallback:** if a judge cannot turn this on unaided, MCP is a recorded demo plus setup steps. The Rovo agent carries the live `what_if`, and the skill still stands alone.
 - **Tool descriptions** are written for agents: `what-if` says "Call this BEFORE a change", and every description names NIST SP 800-171. These are the strings in the manifest above.
 
-### Standalone skill (`skill/closeout/`, MIT, owned by S1)
+### Standalone skill (`skill/pass-muster/`, MIT, owned by S1)
 - `SKILL.md`, under 500 lines, in Agent Skills format:
-  - Front matter: `name: closeout-800-171`, and a description of when to use it: "scoring NIST SP 800-171 Rev 2 for a DoD Level 2 self-assessment, or checking whether gaps may sit on a POA&M".
-  - Sections: what the score is; how to compute it (with the partial rules); the plan-eligibility rules with section numbers; the 180-day rule; how to map a code change to requirement IDs (a table of 20 common change types); worked examples; limits ("a working aid; not legal advice"); and "If the Closeout app is installed, call its what-if tool instead of computing by hand."
+  - Front matter: `name: pass-muster-800-171`, and a description of when to use it: "scoring NIST SP 800-171 Rev 2 for a DoD Level 2 self-assessment, or checking whether gaps may sit on a POA&M".
+  - Sections: what the score is; how to compute it (with the partial rules); the plan-eligibility rules with section numbers; the 180-day rule; how to map a code change to requirement IDs (a table of 20 common change types); worked examples; limits ("a working aid; not legal advice"); and "If the Pass Muster app is installed, call its what-if tool instead of computing by hand."
 - `requirements.json`: written by `scripts/sync-skill-table.mjs` from the engine table, so the two cannot drift. A test fails if they differ.
 - `examples.json`: 12 worked examples, each `{ id, description, statuses (only non-Met listed), conditionalDate?, today?, expect: { score, allowed, reasonCodes[], warnings[] } }`. It includes the seeded 84, 94 and 100 states, the 97 what-if, the 87 versus 88 edge, SC at 3 allowed versus at 5 blocked, IA at 3 blocked, the CA.L2-3.12.4 gate, and the after-180 and last-14-days dates.
 - `test/skill/examples.test.ts` runs every example through the engine with no Forge code loaded.
@@ -790,7 +790,7 @@ NIST SP 800-171 working score and whether open gaps may wait on a fix plan.
 
 ## 9. Seeder (`src/seed/sampleCompany.ts`, `src/seed/seedJob.ts`)
 
-- **Seed tag:** `closeout-sample`.
+- **Seed tag:** `pass-muster-sample`.
 - **Jira project:** `ensureProject('SECFIX', 'Security fix plan', 'software')`.
 - **Confluence space:** "Security evidence" (key `SECEV`), made through `ensurePage` (the kit creates the space if needed; if the kit cannot, A5 reports it to F0).
 - **The company:** "Brightline Precision", a fictional 80-person machine shop that makes parts for defense suppliers. It is fictional, and the Setup tab says so.
@@ -870,14 +870,14 @@ The third weak item is MP.L2-3.8.9 "Protect backups" (1 point): Met, with **no l
 - **Baselines** (`src/eval/baselines.ts`):
   - `linkExists(item)`: always `on_topic`. By construction, all 12 Off topic pairs are called On topic, and accuracy is 16 of 40 (40%).
   - `keywordMatch(item)`: take the key terms of the requirement (short name and statement, lowercased, stopwords and words under 4 letters removed). `share` is the fraction of key terms found in the evidence. A share of 0.5 or more gives `on_topic`, 0.25 or more gives `partly`, and anything lower gives `off_topic`. These cut-offs are fixed before the run, and a comment says so.
-  - Closeout: the code flags, then `checkEvidence` and the quote guard.
+  - Pass Muster: the code flags, then `checkEvidence` and the quote guard.
 - **Metrics:**
   - `accuracy`: the share of items whose verdict equals the label.
   - `offTopicCalledOnTopic`: the count of items labeled off_topic and called on_topic. This is the headline.
   - Recall for each class.
   - If Partly is cut, `partly` labels and verdicts count as "does not support" in a two-class score. The page says so.
 - **Targets:**
-  - Closeout's `offTopicCalledOnTopic` is 0; 1 is the hard limit.
+  - Pass Muster's `offTopicCalledOnTopic` is 0; 1 is the hard limit.
   - Accuracy is at least 80% (32 of 40) and at least 20 points above keyword match.
   - We show what we get. A miss is shown as it is, and noted in the submission.
 - **Runs:** `co.eval` goes through kit `runEval('co-evidence-40', ...)`, which stores `labelsHash` and `promptHash`. The three rows are stored as the eval's metrics. `canRerun` allows one run per site per day.
@@ -923,7 +923,7 @@ The third weak item is MP.L2-3.8.9 "Protect backups" (1 point): Met, with **no l
 
 ## 13. How it stays different from Day Zero, StillTrue and Same Cause
 
-| | Closeout | Day Zero | StillTrue | Same Cause |
+| | Pass Muster | Day Zero | StillTrue | Same Cause |
 | --- | --- | --- | --- | --- |
 | Problem | A self-scored security number that drifts from the work | Side-effect reports hidden in support tickets | Security answers sent to customers that stop being true | A red build: is it my change? |
 | User | Compliance lead at a defense manufacturer or supplier | Support and safety staff at a consumer-health brand | Deal owner in sales | Developers |
@@ -946,8 +946,8 @@ Rules that keep them apart (build agents must keep these):
 ## 14. Kit contract (pasted from `../codegeist-2026/docs/10-final-ideas.md` section 5; frozen)
 
 **Rules**
-- The kit lives in its own repo, `forge-agent-kit`. The kit's own `scripts/sync-kit.mjs` (Closeout has no copy) copies it into `src/kit/` at tag `v0.1.0` and writes `src/kit/KIT_VERSION`; `npm run kit:check` runs its `--check` in the gate. Closeout never edits `src/kit/`.
-- Kit SQL tables start with `kit_`, and Closeout's start with `co_`.
+- The kit lives in its own repo, `forge-agent-kit`. The kit's own `scripts/sync-kit.mjs` (Pass Muster has no copy) copies it into `src/kit/` at tag `v0.1.0` and writes `src/kit/KIT_VERSION`; `npm run kit:check` runs its `--check` in the gate. Pass Muster never edits `src/kit/`.
+- Kit SQL tables start with `kit_`, and Pass Muster's start with `co_`.
 - No Forge Realtime. Job progress is read by polling.
 - The manifest declares from day one: the `llm` module, the `api.anthropic.com` egress, `sql`, one queue consumer, one scheduled reaper, and `app.rovo` metadata.
 
@@ -956,10 +956,10 @@ Rules that keep them apart (build agents must keep these):
 - `ANTHROPIC_API_KEY`.
 - `LLM_MODEL_FAST`: default `claude-haiku-5-5`.
 - `LLM_MODEL_SMART`: default `claude-sonnet-5-5`.
-- `LLM_DAILY_TOKENS_PER_INSTALL`: the kit default is 150000; Closeout sets 220000 (section 12).
+- `LLM_DAILY_TOKENS_PER_INSTALL`: the kit default is 150000; Pass Muster sets 220000 (section 12).
 - `LLM_MONTHLY_USD_GLOBAL`: default 40.
 
-Closeout adds none.
+Pass Muster adds none.
 
 ```ts
 // kit/llm: the only way any app calls a model
@@ -1020,4 +1020,4 @@ export function removeAll(seedTag: string): Promise<{ removed: number }>;
   - The Claude adapter uses structured outputs (`output_config.format`), never a forced `tool_choice`, and sets `effort` on every call (`low` for the fast tier).
   - It maps a `refusal` stop to `refused`, re-validates the answer against the schema in code, retries once on invalid output, writes a `kit_ai_call` row, and checks caps before the call.
   - No scheduled or looping AI calls.
-- **If Closeout needs a kit change,** the build session stops and reports it to Main. It never patches `src/kit/`.
+- **If Pass Muster needs a kit change,** the build session stops and reports it to Main. It never patches `src/kit/`.

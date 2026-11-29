@@ -9,7 +9,7 @@ import { td, th } from './RuleTestTable';
 const ROWS: { name: BaselineRow['name']; label: string }[] = [
   { name: 'link_exists', label: 'A link exists, so it counts' },
   { name: 'keyword', label: 'Keyword match' },
-  { name: 'closeout', label: 'Closeout' },
+  { name: 'pass_muster', label: 'Pass Muster' },
 ];
 
 const MODEL = 'Claude Haiku 5.5';
@@ -31,7 +31,7 @@ export function EvalTable({ baselines, lastEval }: Pick<MathView, 'baselines' | 
         <tbody>
           {ROWS.map(({ name, label }) => {
             const row = byName.get(name);
-            const ours = name === 'closeout';
+            const ours = name === 'pass_muster';
             const cell = { ...td, fontWeight: ours ? 700 : 400, background: ours ? color.sunken : undefined };
             return (
               <tr key={name}>

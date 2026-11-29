@@ -1,6 +1,6 @@
 // The plan card (design.md section 1): "Can these gaps wait on a fix plan?", answered No or Yes
 // in large type with an icon, then one line per reason. Each reason carries a gray rule chip
-// that opens the rule in plain words, and an "Our rule" chip when the rule is Closeout's own.
+// that opens the rule in plain words, and an "Our rule" chip when the rule is Pass Muster's own.
 // A new reason slides in (200 ms) and is highlighted for 2 s, so the eye goes to it.
 import { useState } from 'react';
 import CheckCircleIcon from '@atlaskit/icon/core/check-circle';
@@ -52,7 +52,7 @@ function ruleText(code: FindingCode): string {
     case 'NO_PLAN_ITEM':
       return 'Every requirement that is not met needs its own fix plan item. A plan item is not a substitute for meeting the requirement.';
     case 'PLAN_ITEM_INCOMPLETE':
-      return 'A fix plan item needs an owner and a due date before Closeout counts it.';
+      return 'A fix plan item needs an owner and a due date before Pass Muster counts it.';
     case 'DUE_AFTER_DEADLINE':
       return 'Every fix plan item must be closed within 180 days of the Conditional status date. If it is not, the Conditional status expires.';
     case 'DUE_IN_LAST_14_DAYS':
@@ -60,12 +60,12 @@ function ruleText(code: FindingCode): string {
   }
 }
 
-/** Why Closeout adds a rule of its own. Shown behind the "Our rule" chip. */
+/** Why Pass Muster adds a rule of its own. Shown behind the "Our rule" chip. */
 function oursText(code: FindingCode): string {
   if (code === 'DUE_IN_LAST_14_DAYS') {
-    return 'This warning is Closeout\'s own, not the regulation\'s. A due date in the last 14 days leaves little time to re-assess and post the score. The 14 days are our margin.';
+    return 'This warning is Pass Muster\'s own, not the regulation\'s. A due date in the last 14 days leaves little time to re-assess and post the score. The 14 days are our margin.';
   }
-  return 'This check is Closeout\'s own, not the regulation\'s. A plan item with no owner or no due date is not yet a plan, so we do not count it.';
+  return 'This check is Pass Muster\'s own, not the regulation\'s. A plan item with no owner or no due date is not yet a plan, so we do not count it.';
 }
 
 // Why 240: a reason that lists every open gap by name would push the cards far down the page.

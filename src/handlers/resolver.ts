@@ -23,8 +23,8 @@ import { listEvidence, type EvidenceLinkRow } from '../store/repo';
 import { getSettings, setConditionalDate } from '../store/settings';
 
 /** The design's resolver error (design.md "States"). */
-export const RESOLVER_ERROR = 'Closeout could not load this. Try again.';
-const NO_ACCOUNT = 'Sign in to Jira to use Closeout.';
+export const RESOLVER_ERROR = 'Pass Muster could not load this. Try again.';
+const NO_ACCOUNT = 'Sign in to Jira to use Pass Muster.';
 
 type Payload<N extends ResolverName> = ResolverCalls[N]['payload'];
 type Data<N extends ResolverName> = ResolverCalls[N]['data'];

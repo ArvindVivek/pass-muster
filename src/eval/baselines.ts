@@ -1,5 +1,5 @@
 // The two baselines and the scorer for the 40-pair evidence eval (docs/design.md section 10).
-// "Link exists" and "keyword match" are the simple checks Closeout is compared against on the
+// "Link exists" and "keyword match" are the simple checks Pass Muster is compared against on the
 // Check the math tab. Pure functions, no Forge imports.
 import type { Requirement } from '../engine/types';
 import type { Verdict } from '../ai/schema';

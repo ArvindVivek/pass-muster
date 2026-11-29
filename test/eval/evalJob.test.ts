@@ -23,7 +23,7 @@ import { evalJobSteps } from '../../src/eval/evalJob';
 const result = (ranAt: string): EvalResult => ({
   setId: 'co-evidence-40',
   n: 40,
-  metrics: { 'closeout.accuracy': 0.85 },
+  metrics: { 'pass_muster.accuracy': 0.85 },
   labelsHash: 'l',
   promptHash: 'p',
   ranAt,

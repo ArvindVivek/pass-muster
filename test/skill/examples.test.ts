@@ -1,4 +1,4 @@
-// The skill's worked examples (skill/closeout/examples.json) must agree with the engine exactly.
+// The skill's worked examples (skill/pass-muster/examples.json) must agree with the engine exactly.
 // Each example is rebuilt into an EngineState and run through computeScore and checkPlan.
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -19,7 +19,7 @@ interface Example {
 }
 
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));
-const examples = JSON.parse(readFileSync(root('skill/closeout/examples.json'), 'utf8')) as Example[];
+const examples = JSON.parse(readFileSync(root('skill/pass-muster/examples.json'), 'utf8')) as Example[];
 
 /** The default plan due date when an example has no Conditional date and no planDue (as SKILL.md says). */
 const DEFAULT_DUE = '2027-01-15';

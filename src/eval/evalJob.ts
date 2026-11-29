@@ -43,7 +43,7 @@ export const evalJobSteps: JobStep<Record<string, never>, EvalJobState>[] = [
     async run(ctx) {
       const state = ctx.state as EvalJobState;
       const m = state.result?.metrics ?? {};
-      const right = Math.round((m['closeout.accuracy'] ?? 0) * state.n);
+      const right = Math.round((m['pass_muster.accuracy'] ?? 0) * state.n);
       await ctx.progress(`Done: ${right} of ${state.n} pairs matched the label`);
       return state;
     },

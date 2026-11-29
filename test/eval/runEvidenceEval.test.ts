@@ -68,12 +68,12 @@ describe('runEvidenceEval', () => {
     let n = 0;
     mockCheck.mockImplementation((async () => ok(labels[n++]!)) as never);
     const { metrics } = await runEvidenceEval();
-    expect(metrics['closeout.accuracy']).toBe(1);
-    expect(metrics['closeout.offTopicCalledOnTopic']).toBe(0);
-    expect(metrics['closeout.n']).toBe(40);
-    expect(metrics['closeout.recall.on_topic']).toBe(1);
-    expect(metrics['closeout.recall.partly']).toBe(1);
-    expect(metrics['closeout.recall.off_topic']).toBe(1);
+    expect(metrics['pass_muster.accuracy']).toBe(1);
+    expect(metrics['pass_muster.offTopicCalledOnTopic']).toBe(0);
+    expect(metrics['pass_muster.n']).toBe(40);
+    expect(metrics['pass_muster.recall.on_topic']).toBe(1);
+    expect(metrics['pass_muster.recall.partly']).toBe(1);
+    expect(metrics['pass_muster.recall.off_topic']).toBe(1);
     expect(metrics['link_exists.accuracy']).toBe(16 / 40);
     expect(metrics['link_exists.offTopicCalledOnTopic']).toBe(12);
     expect(metrics['link_exists.n']).toBe(40);
@@ -85,8 +85,8 @@ describe('runEvidenceEval', () => {
   it('[ours] a failed check is recorded as wrong, not as a verdict', async () => {
     mockCheck.mockResolvedValue({ ok: false, reason: 'timeout' } as never);
     const { metrics } = await runEvidenceEval();
-    expect(metrics['closeout.accuracy']).toBe(0);
-    expect(metrics['closeout.offTopicCalledOnTopic']).toBe(0);
+    expect(metrics['pass_muster.accuracy']).toBe(0);
+    expect(metrics['pass_muster.offTopicCalledOnTopic']).toBe(0);
   });
 });
 
@@ -97,11 +97,11 @@ describe('baselineRows', () => {
     expect(baselineRows(result)).toEqual([
       { name: 'link_exists', accuracy: 16 / 40, offTopicCalledOnTopic: 12, n: 40 },
       { name: 'keyword', accuracy: 11 / 40, offTopicCalledOnTopic: 3, n: 40 },
-      { name: 'closeout', accuracy: 16 / 40, offTopicCalledOnTopic: 12, n: 40 },
+      { name: 'pass_muster', accuracy: 16 / 40, offTopicCalledOnTopic: 12, n: 40 },
     ]);
   });
 
-  it('[ours] with no stored result it computes the two baselines and omits the closeout row', () => {
+  it('[ours] with no stored result it computes the two baselines and omits the Pass Muster row', () => {
     expect(baselineRows(null)).toEqual([
       { name: 'link_exists', accuracy: 16 / 40, offTopicCalledOnTopic: 12, n: 40 },
       { name: 'keyword', accuracy: 11 / 40, offTopicCalledOnTopic: 3, n: 40 },

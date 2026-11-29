@@ -220,8 +220,8 @@ describe('other states', () => {
   });
 
   it('[design 8] the access answer names the project, or asks for setup', () => {
-    expect(accessAnswer('SECFIX', 'Ask a Jira admin to set up Closeout.')).toBe('You need access to project SECFIX to use Closeout.');
-    expect(accessAnswer(null, 'Ask a Jira admin to set up Closeout.')).toBe('Ask a Jira admin to set up Closeout.');
+    expect(accessAnswer('SECFIX', 'Ask a Jira admin to set up Pass Muster.')).toBe('You need access to project SECFIX to use Pass Muster.');
+    expect(accessAnswer(null, 'Ask a Jira admin to set up Pass Muster.')).toBe('Ask a Jira admin to set up Pass Muster.');
   });
 
   it('[ours] section numbers drop the "32 CFR" prefix and keep our own rules marked', () => {

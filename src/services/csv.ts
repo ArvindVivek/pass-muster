@@ -32,5 +32,5 @@ export function planCsv(view: PlanView): string {
 }
 
 export function csvFilename(today: string): string {
-  return `closeout-plan-${today.slice(0, 10)}.csv`;
+  return `pass-muster-plan-${today.slice(0, 10)}.csv`;
 }

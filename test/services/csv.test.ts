@@ -43,7 +43,7 @@ describe('the CSV export', () => {
     expect(csv.split('\r\n')[1]).toBe(`AC.L2-3.1.1,"'=cmd|""/c calc""!A0",Robin Lee,,2026-12-20,SECFIX-41,Open`);
   });
 
-  it('[design 5] the file is named closeout-plan-YYYY-MM-DD.csv', () => {
-    expect(csvFilename('2026-11-28')).toBe('closeout-plan-2026-11-28.csv');
+  it('[design 5] the file is named pass-muster-plan-YYYY-MM-DD.csv', () => {
+    expect(csvFilename('2026-11-28')).toBe('pass-muster-plan-2026-11-28.csv');
   });
 });

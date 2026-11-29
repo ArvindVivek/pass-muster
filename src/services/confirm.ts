@@ -107,7 +107,7 @@ async function resolveRef(ref: EvidenceRef): Promise<{ ref: string; title: strin
     if (!id) throw new CallError('BAD_INPUT', 'Paste a Confluence page link or page number.');
     const page = await getPageText(id, 'user').catch((e: unknown) => {
       console.error('[confirm] could not read the page', e);
-      throw new CallError('NOT_FOUND', 'Closeout could not open that page. Check the link and that you can see the page.');
+      throw new CallError('NOT_FOUND', 'Pass Muster could not open that page. Check the link and that you can see the page.');
     });
     return { ref: id, title: page.title || `Page ${id}` };
   }
@@ -116,7 +116,7 @@ async function resolveRef(ref: EvidenceRef): Promise<{ ref: string; title: strin
     if (!key) throw new CallError('BAD_INPUT', 'Paste a work item key like SECFIX-12, or its link.');
     const issue = await getIssueText(key, 'user').catch((e: unknown) => {
       console.error('[confirm] could not read the work item', e);
-      throw new CallError('NOT_FOUND', 'Closeout could not open that work item. Check the key and that you can see it.');
+      throw new CallError('NOT_FOUND', 'Pass Muster could not open that work item. Check the key and that you can see it.');
     });
     return { ref: key, title: issue.title ? `${key} ${issue.title}` : key };
   }

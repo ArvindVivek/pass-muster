@@ -5,7 +5,7 @@ import { addDays } from '../engine/dates';
 import { requirements } from '../engine/table';
 import type { EngineState, Partial, PlanItemState, ReqId, ReqState, Status } from '../engine/types';
 
-export const SEED_TAG = 'closeout-sample';
+export const SEED_TAG = 'pass-muster-sample';
 export const SAMPLE_PROJECT = { key: 'SECFIX', name: 'Security fix plan' } as const;
 export const SAMPLE_SPACE = { key: 'SECEV', name: 'Security evidence' } as const;
 

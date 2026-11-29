@@ -181,7 +181,7 @@ describe('the calls', () => {
     const r = await call<{ filename: string; csv: string }>('exportCsv');
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.data.filename).toMatch(/^closeout-plan-\d{4}-\d{2}-\d{2}\.csv$/);
+      expect(r.data.filename).toMatch(/^pass-muster-plan-\d{4}-\d{2}-\d{2}\.csv$/);
       expect(r.data.csv.startsWith('Requirement,Gap,Owner,Milestone,Due date,Jira key,Status\r\n')).toBe(true);
       expect(r.data.csv.split('\r\n')).toHaveLength(SAMPLE_GAPS.length + 2);
     }

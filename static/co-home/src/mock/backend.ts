@@ -55,7 +55,7 @@ const OFF_TOPIC: Verdict = {
 const RECHECK_BATCHES: string[][] = [['SECFIX-2', 'SECFIX-3'], ['SECFIX-1', 'SECFIX-5']];
 // Why 1200 ms per step: long enough to see the progress bar move on a screenshot run.
 const STEP_MS = 1200;
-const MCP_URL = 'https://closeout.example.atlassian-dev.net/mcp';
+const MCP_URL = 'https://pass-muster.example.atlassian-dev.net/mcp';
 
 const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
 const start = params.get('state') ?? 'seeded';
@@ -198,7 +198,7 @@ function mathView(): MathView {
     baselines: [
       { name: 'link_exists', accuracy: 0.4, offTopicCalledOnTopic: 12, n: 40 },
       { name: 'keyword', accuracy: 0.68, offTopicCalledOnTopic: 6, n: 40 },
-      { name: 'closeout', accuracy: 0.9, offTopicCalledOnTopic: 0, n: 40 },
+      { name: 'pass_muster', accuracy: 0.9, offTopicCalledOnTopic: 0, n: 40 },
     ],
     canRerun: db.evalRuns < EVAL_RUNS_PER_DAY,
   };
@@ -261,7 +261,7 @@ const handlers: { [N in ResolverName]: Handler<N> } = {
   exportCsv: () => {
     const v = planView();
     const lines = ['requirement,gap,owner,milestone,due date,jira key,status', ...v.items.map((i) => [i.reqId, i.weakness, i.owner ?? '', i.milestone ?? '', i.dueDate ?? '', i.jiraKey ?? '', i.state].join(','))];
-    return { filename: `closeout-plan-${today}.csv`, csv: `${lines.join('\n')}\n` };
+    return { filename: `pass-muster-plan-${today}.csv`, csv: `${lines.join('\n')}\n` };
   },
   saveAssessment: () => {
     const b = board();

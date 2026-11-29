@@ -6,7 +6,7 @@ import Button from '@atlaskit/button/new';
 import InformationIcon from '@atlaskit/icon/core/information';
 import { color, radius, space } from '../theme';
 
-export const GLOSSARY_KEY = 'closeout.glossary.dismissed';
+export const GLOSSARY_KEY = 'pass-muster.glossary.dismissed';
 
 function wasDismissed(): boolean {
   try {

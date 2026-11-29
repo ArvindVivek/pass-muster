@@ -14,8 +14,8 @@ import type { Status } from '@engine';
 import { color, radius, space } from '../theme';
 import { STATUS_HINT, statusLabel } from './RequirementList';
 
-export const MET_TEXT = 'You are confirming that every objective of this requirement is satisfied, based on evidence. Closeout records your name and the time.';
-export const NA_TEXT = 'You are confirming that this requirement does not apply to your systems, based on evidence. Closeout records your name and the time.';
+export const MET_TEXT = 'You are confirming that every objective of this requirement is satisfied, based on evidence. Pass Muster records your name and the time.';
+export const NA_TEXT = 'You are confirming that this requirement does not apply to your systems, based on evidence. Pass Muster records your name and the time.';
 export const NOTE_NEEDED = 'Add a note. This status needs one.';
 export const EVIDENCE_BAD = 'Enter a page address that starts with https://, or a Jira work item key like SECFIX-12.';
 

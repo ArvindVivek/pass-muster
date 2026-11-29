@@ -1,4 +1,4 @@
-// The five Closeout tables (design.md section 4). src/index.ts passes APP_MIGRATIONS to the kit's
+// The five Pass Muster tables (design.md section 4). src/index.ts passes APP_MIGRATIONS to the kit's
 // registerMigrations once; the kit's install trigger and reaper run them after the kit's own DDL
 // (contract C11). Each statement is one migration: Forge SQL's migrationRunner runs one statement
 // per name. Names are stable forever; a schema change is a new name (co_v2_...), never an edit.

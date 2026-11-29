@@ -23,7 +23,7 @@ import { MathTab } from './MathTab';
 const baselines: BaselineRow[] = [
   { name: 'link_exists', accuracy: 0.4, offTopicCalledOnTopic: 12, n: 40 },
   { name: 'keyword', accuracy: 0.68, offTopicCalledOnTopic: 6, n: 40 },
-  { name: 'closeout', accuracy: 0.9, offTopicCalledOnTopic: 0, n: 40 },
+  { name: 'pass_muster', accuracy: 0.9, offTopicCalledOnTopic: 0, n: 40 },
 ];
 
 function makeView(over: Partial<MathView> = {}): MathView {
@@ -93,7 +93,7 @@ describe('[ours] Check the math tab', () => {
     expect(rows[0]!.textContent).toContain('40%');
     expect(rows[1]!.textContent).toContain('Keyword match');
     expect(rows[1]!.textContent).toContain('6 of 40 pairs');
-    expect(rows[2]!.textContent).toContain('Closeout');
+    expect(rows[2]!.textContent).toContain('Pass Muster');
     expect(rows[2]!.textContent).toContain('0 of 40 pairs');
     expect(rows[2]!.textContent).toContain('90%');
   });

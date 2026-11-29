@@ -47,7 +47,7 @@ describe('onIssueUpdated', () => {
     expect(fakeApi.calls).toHaveLength(0);
   });
 
-  it('[design 6] a work item Closeout does not know is ignored', async () => {
+  it('[design 6] a work item Pass Muster does not know is ignored', async () => {
     db.writes = [];
     await onIssueUpdated({ issue: { key: 'OTHER-1', fields: doneFields }, changelog: { items: [{ field: 'status' }] } });
     expect(db.writes).toHaveLength(0);

@@ -1,8 +1,8 @@
 {
-  "name": "closeout",
+  "name": "pass-muster",
   "version": "0.1.0",
   "private": true,
-  "description": "Closeout: the NIST SP 800-171 working score and fix-plan rules from Jira fix work. A Forge app for Codegeist 2026.",
+  "description": "Pass Muster: the NIST SP 800-171 working score and fix-plan rules from Jira fix work. A Forge app for Codegeist 2026.",
   "license": "MIT",
   "type": "module",
   "engines": {

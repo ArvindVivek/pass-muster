@@ -16,7 +16,7 @@ import { AI_TEXT, ADMIN_ONLY, SetupTab } from './SetupTab';
 
 const base: SetupView = {
   projectKey: 'SECFIX', projects: [{ key: 'SECFIX', name: 'Security fixes' }, { key: 'OPS', name: 'Shop operations' }],
-  aiOn: true, hasConfluence: true, seed: 'loaded', mcpUrl: 'https://example.atlassian.net/mcp/closeout', isAdmin: true,
+  aiOn: true, hasConfluence: true, seed: 'loaded', mcpUrl: 'https://example.atlassian.net/mcp/pass-muster', isAdmin: true,
 };
 
 function serve(v: SetupView) {

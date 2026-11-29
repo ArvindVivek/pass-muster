@@ -242,7 +242,7 @@ describe('BoardTab', () => {
     setTransport(async () => ({ ok: true, data: { ...seeded, projectKey: null, seed: 'none' } }));
     const go = vi.fn();
     render(<BoardTab go={go} />);
-    expect(await screen.findByText('Pick the Jira project that holds your security fix work, or load the sample company to try Closeout.', undefined, WAIT)).toBeTruthy();
+    expect(await screen.findByText('Pick the Jira project that holds your security fix work, or load the sample company to try Pass Muster.', undefined, WAIT)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Load sample company' })).toBeTruthy();
     expect(screen.queryByTestId('score-number')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Open Setup' }));
@@ -287,7 +287,7 @@ describe('BoardTab', () => {
     let fail = true;
     setTransport(async (name, payload) => (fail ? { ok: false, error: { code: 'INTERNAL', message: 'db down' } } : mockTransport(name, payload)));
     render(<BoardTab go={vi.fn()} />);
-    expect(await screen.findByText('Closeout could not load this. Try again.')).toBeTruthy();
+    expect(await screen.findByText('Pass Muster could not load this. Try again.')).toBeTruthy();
     expect(screen.queryByText('db down')).toBeNull();
     expect(log).toHaveBeenCalled();
     fail = false;

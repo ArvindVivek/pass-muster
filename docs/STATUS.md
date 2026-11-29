@@ -1,6 +1,8 @@
-# Closeout build status (Nov 28, 2026)
+# Pass Muster build status (Nov 28, 2026)
 
 The offline core is built and committed. Nothing is deployed, nothing is pushed, and no remote exists.
+
+**Renamed to Pass Muster** (slug `pass-muster`, from `../codegeist-2026/docs/12-names.md`). The brand constants, manifest titles and agent key (`pass-muster-agent`), package name, UI copy, skill folder (`skill/pass-muster/`, `name: pass-muster-800-171`), seed tag (`pass-muster-sample`), CSV name, eval metric keys (`pass_muster.*`) and docs changed. Kept on purpose: `closeoutDates` and `CLOSEOUT_DAYS`, which name the regulation's plan closeout, not the product; internal `co-` and `co_` ids; the planning repo's file names. **`prompts/agent.md` still says "Closeout"** (lines 1 and 3). It is prompt text, so it was not edited; Main decides.
 
 ## How the gate was run
 `PATH=/opt/homebrew/bin:/usr/bin:/bin npm --prefix <repo> run gate:local` (Node 23.6.1), which runs kit:check, test, typecheck, lint and build. The exit code was checked each time, and test files were counted against the files on disk. Each commit below was checked out alone in a scratch worktree and passed the gate, except V1, which was measured together with S1, and A1, which was gated in the main tree with nothing else changed. A fresh worktree needs the ignored `src/generated/rule-tests.json` copied in, because the UI tests import it before the build step writes it.
@@ -50,7 +52,7 @@ The kit is vendored at `v0.1.0-rc1` (8fc8a7f) in `src/kit/`, and `kit:check` run
 4. **Migrations.** These are registered at module load (`registerMigrations` in `src/index.ts`) and run from the install trigger and the reaper. They are not run from app code.
 5. **`canRerun`** allows 2 eval runs a day, but the design said 1. The app follows the kit, and the design was fixed in afbce02.
 6. **Hashes.** The kit's `promptHash` and `labelsHash` are defined differently from the app's. The app's hashes stay for its own pins. The kit wraps the app's `cacheKey` in its own key, which is compatible.
-7. **Seed tag.** `withSeedTag` defaults to `'sample'`, so every seed call is wrapped in `withSeedTag('closeout-sample', ...)`. `ensurePage` does not create the space; call `ensureSpace` first.
+7. **Seed tag.** `withSeedTag` defaults to `'sample'`, so every seed call is wrapped in `withSeedTag('pass-muster-sample', ...)`. `ensurePage` does not create the space; call `ensureSpace` first.
 8. **Job errors.** Every step error is retried up to the attempt cap. Only a `KitUserError` keeps its message on the failed job; anything else shows the kit's generic text. User-facing job errors therefore throw `KitUserError`.
 9. **`runEval`** runs 3 items at a time. When `run` throws, the scorer gets `predicted: null`.
 10. **UI parts.**

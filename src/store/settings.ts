@@ -1,4 +1,4 @@
-// The three Closeout KVS keys (design.md section 4). Reads fill in defaults, so callers never see
+// The three Pass Muster KVS keys (design.md section 4). Reads fill in defaults, so callers never see
 // a missing key; writes merge, so one Setup field never wipes another.
 import { kvs } from '@forge/kvs';
 

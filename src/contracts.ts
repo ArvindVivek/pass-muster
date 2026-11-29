@@ -43,7 +43,7 @@ export interface PlanView {
 }
 export interface RuleTestReport { builtAt: string; version: string; passed: number; total: number;
   tests: { name: string; ruleRef: string; passed: boolean }[] }
-export interface BaselineRow { name: 'link_exists' | 'keyword' | 'closeout'; accuracy: number; offTopicCalledOnTopic: number; n: number }
+export interface BaselineRow { name: 'link_exists' | 'keyword' | 'pass_muster'; accuracy: number; offTopicCalledOnTopic: number; n: number }
 export interface SetupView { projectKey: string | null; projects: { key: string; name: string }[];
   aiOn: boolean; hasConfluence: boolean | null; seed: 'none'|'loaded'; mcpUrl: string; isAdmin: boolean }
 

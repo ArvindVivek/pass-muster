@@ -11,7 +11,7 @@ import { myPermissions } from './jira';
 export type Permission = (typeof CALL_PERMISSION)[keyof typeof CALL_PERMISSION];
 
 /** Shown when no project is set yet and the caller is not a Jira admin (design.md section 5). */
-export const NEEDS_SETUP_MESSAGE = 'Ask a Jira admin to set up Closeout.';
+export const NEEDS_SETUP_MESSAGE = 'Ask a Jira admin to set up Pass Muster.';
 
 /** A failure whose message is plain English and safe to show (the resolver passes it through). */
 export class CallError extends Error {
@@ -24,7 +24,7 @@ export class CallError extends Error {
 type Granted = Record<Exclude<Permission, 'ANY'>, boolean>;
 
 // Why 60 s (design 5): one Board visit makes several calls, so they share one mypermissions
-// answer, while a permission change in Jira still reaches Closeout within a minute.
+// answer, while a permission change in Jira still reaches Pass Muster within a minute.
 export const PERMISSION_CACHE_MS = 60_000;
 // Why 500: an upper bound on remembered answers, far above the people who use one site in a
 // minute, so the cache can never grow without limit in a long-lived runtime.

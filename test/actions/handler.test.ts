@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('../../src/services/access', () => ({
-  NEEDS_SETUP_MESSAGE: 'Ask a Jira admin to set up Closeout.',
+  NEEDS_SETUP_MESSAGE: 'Ask a Jira admin to set up Pass Muster.',
   hasPermission: vi.fn(async () => h.allow),
 }));
 vi.mock('../../src/services/board', () => ({
@@ -132,7 +132,7 @@ describe('access and identity', () => {
 
   it('[design 8] with no account in the Forge context, inputs cannot supply one', async () => {
     const a = await getScoreAction({ accountId: 'acct-attacker', context: { accountId: 'acct-attacker' } }, {});
-    expect(a).toMatchObject({ ok: false, answer: 'You need access to project SECFIX to use Closeout.' });
+    expect(a).toMatchObject({ ok: false, answer: 'You need access to project SECFIX to use Pass Muster.' });
     expect(hasPermission).not.toHaveBeenCalled();
     expect(buildBoard).not.toHaveBeenCalled();
   });
@@ -140,7 +140,7 @@ describe('access and identity', () => {
   it('[design 8] without access: the project answer, and no read', async () => {
     h.allow = false;
     const a = await getScoreAction({}, CTX);
-    expect(a).toEqual({ ok: false, answer: 'You need access to project SECFIX to use Closeout.', data: null, ruleDate: RULE_DATE, limits: LIMITS });
+    expect(a).toEqual({ ok: false, answer: 'You need access to project SECFIX to use Pass Muster.', data: null, ruleDate: RULE_DATE, limits: LIMITS });
     expect(buildBoard).not.toHaveBeenCalled();
     const w = await whatIfAction({ changes: 'IA.L2-3.5.3=met' }, CTX);
     expect(w.ok).toBe(false);
@@ -150,7 +150,7 @@ describe('access and identity', () => {
   it('[design 5] before a project is set, a denied caller is asked to get setup done', async () => {
     h.allow = false;
     h.projectKey = null;
-    expect((await getScoreAction({}, CTX)).answer).toBe('Ask a Jira admin to set up Closeout.');
+    expect((await getScoreAction({}, CTX)).answer).toBe('Ask a Jira admin to set up Pass Muster.');
   });
 });
 

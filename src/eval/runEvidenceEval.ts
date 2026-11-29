@@ -14,7 +14,7 @@ import { keywordMatch, linkExists, scoreVerdicts, type EvalItem, type VerdictSco
 export const EVAL_SET_ID = 'co-evidence-40';
 
 const ITEMS = evalSet as EvalItem[];
-const BASELINE_NAMES = ['link_exists', 'keyword', 'closeout'] as const;
+const BASELINE_NAMES = ['link_exists', 'keyword', 'pass_muster'] as const;
 
 function requirementOf(item: EvalItem) {
   const req = getRequirement(item.reqId as ReqId);
@@ -45,14 +45,14 @@ function flatten(name: (typeof BASELINE_NAMES)[number], s: VerdictScore): Record
 
 /** The scorer the kit calls with every (predicted, label) pair. Predicted is null when the check failed. */
 export function scoreEvidenceEval(pairs: { predicted: Verdict | null; label: Verdict }[]): Record<string, number> {
-  const closeout = scoreVerdicts(pairs);
+  const ours = scoreVerdicts(pairs);
   return {
     ...flatten('link_exists', linkExistsScore()),
     ...flatten('keyword', keywordScore()),
-    ...flatten('closeout', closeout),
-    'closeout.recall.on_topic': closeout.recall.on_topic,
-    'closeout.recall.partly': closeout.recall.partly,
-    'closeout.recall.off_topic': closeout.recall.off_topic,
+    ...flatten('pass_muster', ours),
+    'pass_muster.recall.on_topic': ours.recall.on_topic,
+    'pass_muster.recall.partly': ours.recall.partly,
+    'pass_muster.recall.off_topic': ours.recall.off_topic,
   };
 }
 
@@ -78,7 +78,7 @@ export async function runEvidenceEval(): Promise<EvalResult> {
 
 /**
  * The rows for the Check the math tab. With a stored result, every row is read back from its flat
- * keys. Without one, the two baselines are computed offline and there is no closeout row.
+ * keys. Without one, the two baselines are computed offline and there is no Pass Muster row.
  */
 export function baselineRows(result: EvalResult | null): BaselineRow[] {
   const offline = { link_exists: linkExistsScore(), keyword: keywordScore() };
@@ -92,7 +92,7 @@ export function baselineRows(result: EvalResult | null): BaselineRow[] {
         offTopicCalledOnTopic: m[`${name}.offTopicCalledOnTopic`] ?? 0,
         n: m[`${name}.n`] ?? result.n,
       });
-    } else if (name !== 'closeout') {
+    } else if (name !== 'pass_muster') {
       const s = offline[name];
       rows.push({ name, accuracy: s.accuracy, offTopicCalledOnTopic: s.offTopicCalledOnTopic, n: s.n });
     }

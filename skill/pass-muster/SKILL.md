@@ -1,9 +1,9 @@
 ---
-name: closeout-800-171
+name: pass-muster-800-171
 description: Use when scoring NIST SP 800-171 Rev 2 for a DoD Level 2 self-assessment, or when checking whether open gaps may sit on a POA&M (a fix plan).
 ---
 
-# Closeout: the NIST SP 800-171 score and the fix-plan rules
+# Pass Muster: the NIST SP 800-171 score and the fix-plan rules
 
 This skill lets you score a company's NIST SP 800-171 Rev 2 self-assessment and check whether its
 open gaps may wait on a fix plan, by hand, with no app installed. The rules come from 32 CFR part
@@ -11,7 +11,7 @@ open gaps may wait on a fix plan, by hand, with no app installed. The rules come
 program, which checks that defense manufacturers and suppliers protect controlled data). Part 170
 has been in force, unchanged, since Dec 16, 2024 (last checked Nov 28, 2026).
 
-If the Closeout app is installed, call its what-if tool instead of computing by hand.
+If the Pass Muster app is installed, call its what-if tool instead of computing by hand.
 
 Files in this folder:
 - `requirements.json`: the 110 requirements. Each row has `id`, `family`, `shortName`,
@@ -147,7 +147,7 @@ that it must be fixed before any fix plan.
 `examples.json` holds 12 examples. Each one is
 `{ id, description, statuses, conditionalDate?, today?, planDue?, unplanned?, expect }`, where
 `expect` is `{ score, reportable, allowed, reasonCodes, warnings }`. Every `expect` was computed by
-the Closeout engine and then frozen, and a test checks them against the engine on every build.
+the Pass Muster engine and then frozen, and a test checks them against the engine on every build.
 
 How to read an example:
 - `statuses` lists only the rows that are not `met`, as `{ "<id>": { status, partial? } }`.

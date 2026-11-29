@@ -138,7 +138,7 @@ export async function searchIssueStates(keys: readonly string[], as: Caller): Pr
   return out;
 }
 
-// Why 100: one page of projects covers the small companies Closeout is for; Setup lists them by name.
+// Why 100: one page of projects covers the small companies Pass Muster is for; Setup lists them by name.
 const PROJECT_PAGE_SIZE = 100;
 
 /** The projects the caller can see, for the Setup picker. */

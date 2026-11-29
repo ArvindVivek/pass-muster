@@ -1,6 +1,6 @@
 // Every rule constant the engine uses, each with its section of 32 CFR part 170
 // (the CMMC program rule, 89 FR 83092, in force since Dec 16, 2024). Rules marked "ours" are
-// Closeout's own conservative choices, and every finding they produce says so.
+// Pass Muster's own conservative choices, and every finding they produce says so.
 import type { FindingCode, ReqId, Status } from './types';
 
 /** The date kill-gate step 1 last confirmed part 170 unchanged. Update it with `npm run rules:status`. */

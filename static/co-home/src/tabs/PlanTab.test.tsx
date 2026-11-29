@@ -121,7 +121,7 @@ describe('PlanTab', () => {
     console.error = () => {};
     try {
       render(<PlanTab go={() => {}} />);
-      expect(await screen.findByText('Closeout could not load this. Try again.')).toBeTruthy();
+      expect(await screen.findByText('Pass Muster could not load this. Try again.')).toBeTruthy();
       expect(screen.queryByText('boom')).toBeNull();
     } finally {
       console.error = spy;

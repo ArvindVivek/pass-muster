@@ -1,4 +1,4 @@
-# Closeout: research
+# Pass Muster: research
 
 Checked on 2026-11-28 unless a line says otherwise. Every claim has one of these labels:
 - **VERIFIED:** we read the primary page on the date given.
@@ -32,7 +32,7 @@ Source documents in the planning repo: `../codegeist-2026/docs/entries/closeout.
 
   The plan must be closed "within 180-days of the Conditional CMMC Status Date", or the status expires (170.21(b)). The closeout self-assessment and its posting must both fall inside that window (170.16(a)(1)(ii)(B)). VERIFIED (review).
 - **Evidence must be final.** "All evidence must be in final form and not draft. Unacceptable forms of evidence include but are not limited to working papers, drafts, and unofficial or unapproved policies" (170.24, VERIFIED (review)). This is why "Evidence is a draft" is a code flag.
-- **Met is per objective.** A requirement is Met when "All applicable objectives for the security requirement are satisfied based on evidence" (170.24(b)(1), VERIFIED (review)). Closeout tracks status per requirement, so a Met tick is a person's claim that every objective is satisfied. The board says so.
+- **Met is per objective.** A requirement is Met when "All applicable objectives for the security requirement are satisfied based on evidence" (170.24(b)(1), VERIFIED (review)). Pass Muster tracks status per requirement, so a Met tick is a person's claim that every objective is satisfied. The board says so.
 - **A senior person signs.** An Affirming Official affirms "after every assessment, including POA&M closeout, and annually thereafter" ([32 CFR 170.22](https://www.ecfr.gov/current/title-32/section-170.22), VERIFIED (review)).
 
 ### Where it goes wrong
@@ -126,7 +126,7 @@ The fix work lives in Jira (for the teams we target: INFERRED; no public case of
 **Category neighbors** in regulated manufacturing (read from descriptions, VERIFIED): ChangeGate (ECO and CAPA audit), HardwareGuard NPI (PCBA and BOM audit), TrialGuard GxP and RegPulse (FDA rules), MedTrace IQ, TraceGate, ChangeProof MCP (AS9100D change control), Redline (drawing changes). They crowd the category, but none covers the defense self-score lane.
 
 ### Pattern rivals in the contest (READMEs re-read Nov 28, VERIFIED)
-| Repo | What it does | Gap against Closeout |
+| Repo | What it does | Gap against Pass Muster |
 | --- | --- | --- |
 | [ControlProof](https://github.com/SarahDoma/controlproof) | A readiness score (its own formula: Covered 1, Partial 0.5, Stale 0.25), freshness rules, evidence from Jira and Confluence, a Rovo agent with `get-readiness`, `list-gaps`, `find-evidence`. ISO 27001, SOC 2, Nigeria NDPA | Its own scoring formula, not a regulator's method. No plan rules, no deadline, no MCP |
 | [ComplianceMesh](https://github.com/rahulkarthik-999/compliancemesh-forge) | SOC 2, HIPAA, ISO 27001, PCI. Issue panel scan, PII guard, hash-chained evidence ledger, Confluence macro, Rovo agent, `rovo:mcp` "pre-merge compliance checks", Teamwork Graph | The closest MCP idea. It audits one Jira issue against controls; it does not simulate a government score or plan eligibility. No regulator's point method |
@@ -136,7 +136,7 @@ The fix work lives in Jira (for the teams we target: INFERRED; no public case of
 | [ReAttest](https://github.com/Revaaa28/reattest) | SOC 2 and ISO 27001 evidence re-verified across the audit window, deterministic verdicts, a hash-chained ledger verifiable offline | Evidence integrity, not a score or a plan |
 
 ### Outside rivals (product pages read Nov 28 unless marked)
-| Product | What its public page says | Gap against Closeout |
+| Product | What its public page says | Gap against Pass Muster |
 | --- | --- | --- |
 | [Exostar Certification Assistant](https://exostar.com/products/certification-assistant) | "calculates your SPRS score in real time"; generates the security plan and the fix plan | Its page states no plan-eligibility rules, no 180-day logic, no Jira link and no AI. Price only through sales. VERIFIED |
 | [Vanta CMMC](https://vanta.com/products/cmmc) | "Monitor your SPRS Score, identify gaps that impact it", "built-in POA&M templates". Vanta can open Jira tickets for failing tests, by hand or automatically ([help](https://help.vanta.com/en/articles/14441707-jira-integration-guide), SEARCH SUMMARY). Its hosted MCP server lets an agent "list your failing compliance tests, and ask it to generate a remediation plan" ([docs](https://developer.vanta.com/docs/quickstart/remediate-with-mcp), VERIFIED) | No plan rules stated. The MCP docs never mention a score, a what-if or CMMC. Jira is where tickets go, not where the score comes from (INFERRED from the help pages) |
@@ -151,7 +151,7 @@ The fix work lives in Jira (for the teams we target: INFERRED; no public case of
 ### Feature table
 Legend: **Yes**. **No**. **Not stated**: not on the public pages we read, which is not proof the feature is missing.
 
-| Capability | Closeout | Exostar | Vanta | Hyperproof | Secureframe | Drata | Petronella | Bastion | DefectDojo Pro | poam-forge | ControlProof | ComplianceMesh | EvidenceDesk | NexusGRC |
+| Capability | Pass Muster | Exostar | Vanta | Hyperproof | Secureframe | Drata | Petronella | Bastion | DefectDojo Pro | poam-forge | ControlProof | ComplianceMesh | EvidenceDesk | NexusGRC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 800-171 score with 5/3/1 weights | Yes | Yes | Yes | Yes | Yes | Not stated | Yes | Yes | Yes (Beta) | Yes ("working approximation") | No | No | No | No |
 | Partial credit (3.5.3, 3.13.11) | Yes | Not stated | Not stated | Yes | Not stated | Not stated | **No (says none)** | No (Partially Met scored as Not Met; 3.13.11 only as a plan case) | 3.13.11 yes; 3.5.3 not stated | Yes (both) | No | No | No | No |
@@ -174,17 +174,17 @@ Legend: **Yes**. **No**. **Not stated**: not on the public pages we read, which 
 | Many frameworks | No (one, on purpose) | No | Yes | Yes | Yes | Yes | No | No (one) | Not stated on that page | No (one) | 3 | 4 | Generic | 4 |
 
 ### Why ours wins (each one can be shown on screen)
-1. **"94, and the answer is still No."** Closeout applies the plan-eligibility rules: the 88 threshold, the 1-point cap, the encryption exception and the six never-on-plan requirements. Bastion and DefectDojo Pro apply them too, and the rules are in many vendor blogs, so the rules alone are not new. Closeout is the only one we found that computes this from live Jira fix work and answers an AI agent's what-if before it makes a change. It also gives every reason in plain words beside its section number, which neither of those two pages states. No contest rival uses a regulator's method at all. Demo: close two real work items, watch the score reach 94, and read "Multi-factor sign-in is worth 5 points, so it cannot wait on a plan."
+1. **"94, and the answer is still No."** Pass Muster applies the plan-eligibility rules: the 88 threshold, the 1-point cap, the encryption exception and the six never-on-plan requirements. Bastion and DefectDojo Pro apply them too, and the rules are in many vendor blogs, so the rules alone are not new. Pass Muster is the only one we found that computes this from live Jira fix work and answers an AI agent's what-if before it makes a change. It also gives every reason in plain words beside its section number, which neither of those two pages states. No contest rival uses a regulator's method at all. Demo: close two real work items, watch the score reach 94, and read "Multi-factor sign-in is worth 5 points, so it cannot wait on a plan."
 2. **The score comes from the work, and a person confirms it.** When a linked Jira work item is done, the requirement shows "Ready to confirm". A person confirms it, and the number ticks up. Vanta sends failing tests to Jira as tickets, but the score lives in Vanta. Exostar, Hyperproof and Petronella have no Jira link. Demo: the judge marks any requirement Not met and watches the score and the reasons change.
 3. **An agent can ask before it acts.** `what_if` returns the new score, whether a plan is still allowed, and why. Vanta's MCP lists failing tests and drafts fixes after the fact. ComplianceMesh's MCP audits one issue against controls. Neither simulates the government score or the plan. Demo: the agent is about to turn off multi-factor sign-in for staff. It sees "97 (−3). A plan is no longer allowed." It stops.
 4. **The rules are exact where others slip.** Partial credit for 3.5.3 and 3.13.11, and the fact that only 3.13.11 at 3 may sit on a plan, are tested beside their section numbers, along with the −203 floor and the 87 versus 88 edge. One vendor's free calculator gets partial credit wrong. Demo: the "Check the math" page.
 5. **Weak evidence is found and proven.** Code flags catch "No evidence linked" and "Evidence is a draft", based on the rule's "final form" language. When a person asks, an AI verdict quotes the evidence exactly, or the code throws the verdict out. A frozen 40-pair set is scored against two baselines ("a link exists" and keyword match), and its label hash is shown. No rival publishes an evidence eval.
-6. **The skill works alone.** `skill/closeout/SKILL.md` (MIT) teaches any agent the 110-row table, the scoring and the plan rules, with worked examples. A test checks every example against the engine. Evidence Pack ships a skill for its own actions; ours works with no app installed.
+6. **The skill works alone.** `skill/pass-muster/SKILL.md` (MIT) teaches any agent the 110-row table, the scoring and the plan rules, with worked examples. A test checks every example against the engine. Evidence Pack ships a skill for its own actions; ours works with no app installed.
 
 ### Where a rival beats us, and what we do about it
 | Rival strength | What we do |
 | --- | --- |
-| Vanta, Drata and Secureframe test cloud infrastructure automatically, cover many frameworks and write security plans | Stay narrow on purpose. Closeout is for teams that already fix gaps in Jira. We say plainly that it does not replace a compliance platform, and we cut the SSP writer |
+| Vanta, Drata and Secureframe test cloud infrastructure automatically, cover many frameworks and write security plans | Stay narrow on purpose. Pass Muster is for teams that already fix gaps in Jira. We say plainly that it does not replace a compliance platform, and we cut the SSP writer |
 | Exostar is built for this program and writes the security plan and fix plan | We do not compete on documents. Our edge is the plan rules, Jira as the source and the agent check. Never claim Exostar lacks a feature its page does not mention; write "not stated" |
 | Hyperproof already gets partial credit right | Partial credit is not our headline. The plan rules and `what_if` are |
 | Bastion and DefectDojo Pro already apply the plan rules and the 180-day clock, and Bastion shows a projected score that "updates instantly" | Never say we are the only tool with the plan rules. Lead with what they do not state: the score comes from live Jira fix work, a person confirms, every reason carries its section number, and an agent can call `what_if` before a change. Bastion's projection is for a person at a screen; ours is a tool an agent calls |
@@ -192,7 +192,7 @@ Legend: **Yes**. **No**. **Not stated**: not on the public pages we read, which 
 | ComplianceMesh's MCP does "pre-merge compliance checks", close to `what_if` in spirit | Show the difference in one line: theirs audits a ticket against controls; ours simulates the government score and the plan decision with rule references. The video spends 50 seconds on it |
 | ReAttest's hash-chained ledger proves evidence did not change | We do not watch evidence for changes (that is also StillTrue's ground). "Save as assessment" freezes a dated snapshot, and that is enough for this scope |
 | ControlProof's freshness rules and Evidence Pack's GitHub connector are broader evidence sources | Breadth is not our game. One rule set, made exact and checkable by the judge |
-| An assessor works per objective (320 objectives), and Closeout works per requirement (110) | The board says that a Met tick is a person's claim that all objectives are satisfied (170.24(b)(1)). Objectives are on the cut list |
+| An assessor works per objective (320 objectives), and Pass Muster works per requirement (110) | The board says that a Met tick is a person's claim that all objectives are satisfied (170.24(b)(1)). Objectives are on the cut list |
 | The MCP bonus is the most crowded prize (276 repos mention `rovo:mcp`) | `what_if` is a job no rival lists. The skill is standalone and tested. The Rovo agent is an equal claim |
 
 ---
@@ -205,8 +205,8 @@ Legend: **Yes**. **No**. **Not stated**: not on the public pages we read, which 
 | The skill teaches the same rules | Every worked example in `SKILL.md` runs through the engine in a test | All pass | Check 3, skill README |
 | A high score alone is not the rule | The seeded path: 84 (No, 3 reasons), then 94 (still No, 2 reasons), then 100 (Yes) | Exact numbers and reasons | Check 7, video beat 3 |
 | The board and the agent agree | Score, plan and `what_if` answers from Rovo and from an outside MCP client, compared to the board | 3 of 3 sampled questions match; `what_if` returns 97 and not allowed for the seeded case | Checks 12 and 13 |
-| The evidence check catches off-topic evidence that a spreadsheet would count | Frozen 40-pair set (16 On topic, 12 Partly, 12 Off topic, of which 8 share keywords with the requirement on purpose). Three rows: "a link exists" (calls every pair On topic, so 12 of 12 Off topic pairs are called On topic by construction), keyword match, and Closeout | Closeout: 0 Off topic pairs called On topic (at most 1 is acceptable), accuracy at least 80% (32 of 40), and at least 20 points above keyword match | "Check the math", check 11 |
+| The evidence check catches off-topic evidence that a spreadsheet would count | Frozen 40-pair set (16 On topic, 12 Partly, 12 Off topic, of which 8 share keywords with the requirement on purpose). Three rows: "a link exists" (calls every pair On topic, so 12 of 12 Off topic pairs are called On topic by construction), keyword match, and Pass Muster | Pass Muster: 0 Off topic pairs called On topic (at most 1 is acceptable), accuracy at least 80% (32 of 40), and at least 20 points above keyword match | "Check the math", check 11 |
 | Every AI quote is real | The quote guard is checked on every eval item and on the seeded run | 100% of shown quotes appear in their source | Check 8 |
 | Weak evidence is visible as points at risk | The seeded company | "9 points rest on weak evidence", 3 items | Check 8 |
 | It costs little and works without AI | Kit cost line after a seeded "Check evidence"; AI-off run | Under 100 AI calls and under 90,000 tokens for the first full check on the sample; 0 calls with AI off | Check 10 |
-| It is faster than a spreadsheet for "may we use a plan, and if not, why?" | One timed walkthrough on the seeded company: by hand from a 110-row spreadsheet versus in Closeout. One person, labeled as such, not a study | Report the two times as measured. No claim if not run | Optional line in the submission |
+| It is faster than a spreadsheet for "may we use a plan, and if not, why?" | One timed walkthrough on the seeded company: by hand from a 110-row spreadsheet versus in Pass Muster. One person, labeled as such, not a study | Report the two times as measured. No claim if not run | Optional line in the submission |

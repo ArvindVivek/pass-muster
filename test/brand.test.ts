@@ -16,7 +16,7 @@ const manifest = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8
 describe('brand and manifest', () => {
   it('[ours] the manifest page title, agent name and MCP name equal BRAND.displayName', () => {
     expect(manifest).toMatch(new RegExp(`key: co-home\\n\\s+title: ${BRAND.displayName}\\n`));
-    expect(manifest).toMatch(new RegExp(`key: closeout-agent\\n\\s+name: ${BRAND.displayName}\\n`));
+    expect(manifest).toMatch(new RegExp(`key: pass-muster-agent\\n\\s+name: ${BRAND.displayName}\\n`));
     expect(manifest).toMatch(new RegExp(`key: co-mcp\\n\\s+name: ${BRAND.displayName}\\n`));
   });
 
