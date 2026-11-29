@@ -1,6 +1,11 @@
-// Seam (main session). Names every kit job Closeout runs. The job bodies land with their
-// packages (A5 seed and unseed, A3b evidence, A6 eval) and are registered here with the
-// kit's defineJob() after the Dec 5 kit sync.
+// Seam (main session). Names every kit job Closeout runs and registers its steps with the kit's
+// defineJob(). src/index.ts calls registerJobs() once at module load, because the kit's job
+// consumer looks job types up in a registry that is filled at load (design.md section 2).
+import { evalJobSteps } from '../eval/evalJob';
+import { defineJob } from '../kit';
+import { seedJobSteps, unseedJobSteps } from '../seed/seedJob';
+import { NOT_YET_FETCHERS } from '../services/evidenceText';
+import { evidenceJobSteps } from './evidenceJob';
 
 export const JOB = {
   seed: 'co.seed',
@@ -19,7 +24,14 @@ export const idemKey = {
   eval: (todayIso: string): string => `eval:co-evidence-40:${todayIso.slice(0, 10)}`,
 };
 
-/** Registers every job. Waiting on the kit: until then nothing is registered. */
+/**
+ * Registers every job with the kit. The evidence job reads page and work item text through
+ * NOT_YET_FETCHERS until A2 builds the Jira and Confluence readers; swap them in here.
+ */
 export function registerJobs(): readonly JobType[] {
+  defineJob(JOB.seed, seedJobSteps);
+  defineJob(JOB.unseed, unseedJobSteps);
+  defineJob(JOB.evidence, evidenceJobSteps(NOT_YET_FETCHERS));
+  defineJob(JOB.eval, evalJobSteps);
   return Object.values(JOB);
 }
