@@ -12,7 +12,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import type { ApiResult, BoardView } from '@contracts';
 import { MET_TEXT, NOTE_NEEDED } from '../components/ConfirmDialog';
 import { FIX_PLAN_TEXT } from '../components/PlanVerdict';
-import { UNASSESSED_LINE } from '../components/ScoreHero';
+import { gapBreakdown, UNASSESSED_LINE } from '../components/ScoreHero';
 import { setTransport } from '../lib/api';
 import { mockTransport, resetMock } from '../mock/backend';
 import { BoardTab } from './BoardTab';
@@ -41,6 +41,13 @@ const scoreNumber = () => screen.getByTestId('score-number').textContent;
 async function boardAt(score: string): Promise<void> {
   await waitFor(() => expect(scoreNumber()).toBe(score), WAIT);
 }
+
+/** The board opens on its gaps. A test that needs a Met row asks for every row first. */
+function showAll(): void {
+  fireEvent.click(screen.getByRole('button', { name: 'All 110' }));
+}
+
+const rowIds = () => Array.from(document.querySelectorAll<HTMLElement>('.co-row')).map((el) => el.dataset.req);
 
 async function pickStatus(reqId: string, choice: RegExp): Promise<void> {
   fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Status of ${reqId.replace(/\./g, '\\.')} `) }));
@@ -77,6 +84,47 @@ describe('BoardTab', () => {
     expect(screen.getByRole('button', { name: 'Weak evidence 3' })).toBeTruthy();
   });
 
+  it('[ours] the board opens on its 12 gaps, with all 110 one click away at the top and under the list', async () => {
+    const seeded = await seededBoard();
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    expect(screen.getByRole('button', { name: 'Gaps 12' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'All 110' }).getAttribute('aria-pressed')).toBe('false');
+    expect(rowIds().sort()).toEqual(seeded.score.gaps.map((g) => g.reqId).sort());
+    expect(screen.getByText('3 of 22 shown')).toBeTruthy();
+    const foot = document.querySelector('.co-list-foot') as HTMLElement;
+    expect(foot.textContent).toBe('Showing 12 of 110 requirements. Show all 110');
+
+    fireEvent.click(within(foot).getByRole('button', { name: 'Show all 110' }));
+    expect(screen.getByRole('button', { name: 'All 110' }).getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('.co-list-foot')).toBeNull();
+    // In the All view the families with gaps are open and the others are closed.
+    const heads = Array.from(document.querySelectorAll('.co-group-head'));
+    expect(heads).toHaveLength(14);
+    expect(heads.filter((h) => h.getAttribute('aria-expanded') === 'true')).toHaveLength(8);
+    expect(rowIds()).toContain('AC.L2-3.1.1');
+    expect(screen.getByText('22 requirements')).toBeTruthy();
+  });
+
+  it('[ours] a refresh keeps the filter the reader picked', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    showAll();
+    fireEvent.click(screen.getByRole('button', { name: 'Recheck Jira' }));
+    expect(await screen.findByText('2 ready to confirm', undefined, WAIT)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'All 110' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('[ours] the score card says where the 26 points went, in the engine\'s own numbers', async () => {
+    const seeded = await seededBoard();
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    expect(screen.getByText('12 open gaps cost 26 points.')).toBeTruthy();
+    const lines = within(screen.getByRole('list', { name: 'Where the points went' })).getAllByRole('listitem').map((li) => li.textContent);
+    expect(lines).toEqual(['3 gaps worth 5 points each−15', '1 gap worth 3 points−3', '8 gaps worth 1 point each−8']);
+    expect(gapBreakdown(seeded.score.gaps).reduce((sum, g) => sum + g.lost, 0)).toBe(seeded.score.lost);
+  });
+
   it('[170.21(a)(2)(ii)] every reason carries its section chip, and the chip opens the rule in plain words', async () => {
     render(<BoardTab go={vi.fn()} />);
     await boardAt('84');
@@ -89,6 +137,7 @@ describe('BoardTab', () => {
     render(<BoardTab go={vi.fn()} />);
     await boardAt('84');
 
+    showAll();
     await pickStatus('AC.L2-3.1.1', /^Not met/);
     await boardAt('79');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -225,6 +274,8 @@ describe('BoardTab', () => {
     expect(screen.queryByRole('button', { name: 'Check evidence' })).toBeNull();
     expect(screen.getByText(/The AI check is off/)).toBeTruthy();
     expect(screen.queryByText('Off topic')).toBeNull();
+    showAll();
+    expect(screen.queryByText('Off topic')).toBeNull();
     expect(screen.getAllByText('No evidence linked').length).toBeGreaterThan(0);
   });
 
@@ -292,6 +343,51 @@ describe('BoardTab', () => {
     expect(screen.getByRole('button', { name: 'Load sample company' })).toBeTruthy();
   });
 
+  it('[ours] a board with nothing marked opens on all 110, as a list of families with only the first one open', async () => {
+    const seeded = await seededBoard();
+    setTransport(async () => ({
+      ok: true,
+      data: { ...seeded, score: { ...seeded.score, score: -203, reportable: false }, rows: seeded.rows.map((r) => ({ ...r, status: 'not_assessed', partial: 'none', flags: [] })) },
+    }));
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('−203');
+    expect(screen.getByRole('button', { name: 'All 110' }).getAttribute('aria-pressed')).toBe('true');
+    const heads = Array.from(document.querySelectorAll('.co-group-head'));
+    expect(heads).toHaveLength(14);
+    expect(heads.map((h) => h.getAttribute('aria-expanded') === 'true')).toEqual([true, ...Array.from({ length: 13 }, () => false)]);
+    expect(rowIds()).toHaveLength(22);
+    expect(document.querySelector('.co-list-foot')).toBeNull();
+  });
+
+  it('[ours] when the sample company finishes loading, the list starts over on its 12 gaps', async () => {
+    const seeded = await seededBoard();
+    const blank: BoardView = {
+      ...seeded,
+      score: { ...seeded.score, score: -203, reportable: false },
+      rows: seeded.rows.map((r) => ({ ...r, status: 'not_assessed', partial: 'none', flags: [] })),
+    };
+    let boards = 0;
+    // The first board is blank; after the sample job the mock answers with the sample company.
+    setTransport(async (name, payload) => (name === 'getBoard' && boards++ === 0 ? { ok: true, data: blank } : mockTransport(name, payload)));
+    // Only the clock is faked, so the mock's seed job can be finished at once; the timers stay real.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      render(<BoardTab go={vi.fn()} />);
+      await boardAt('−203');
+      expect(screen.getByRole('button', { name: 'All 110' }).getAttribute('aria-pressed')).toBe('true');
+      fireEvent.click(screen.getByRole('button', { name: 'Load sample company' }));
+      // The job card shows once the job exists; only then may the clock jump past the job's end.
+      await waitFor(() => expect(document.querySelector('.co-job')).not.toBeNull(), WAIT);
+      vi.setSystemTime(Date.now() + 600_000);
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Gaps 12' }).getAttribute('aria-pressed')).toBe('true'), { timeout: 12_000 });
+      expect(rowIds()).toHaveLength(12);
+      fireEvent.click(screen.getByRole('button', { name: 'All 110' }));
+      expect(Array.from(document.querySelectorAll('.co-group-head')).filter((h) => h.getAttribute('aria-expanded') === 'true')).toHaveLength(8);
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 20_000);
+
   it('[ours] a next step with no Jira work item shows its name first, with the requirement ID under it', async () => {
     const seeded = await seededBoard();
     const first = seeded.path.suggested[0]!;
@@ -351,6 +447,7 @@ describe('BoardTab', () => {
       : mockTransport(name, payload)));
     render(<BoardTab go={vi.fn()} />);
     await boardAt('84');
+    showAll();
     await pickStatus('AC.L2-3.1.1', /^Not met/);
     expect(await screen.findByText('You need access to project SECFIX to see this.', undefined, WAIT)).toBeTruthy();
     expect(scoreNumber()).toBe('84');

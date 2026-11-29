@@ -1,5 +1,7 @@
 // The requirement list of the Board tab (design.md section 1): filter chips, "Recheck Jira",
-// and the 110 rows grouped by family. A family with gaps starts open; the others start closed.
+// and the 110 rows grouped by family. The Board opens it on the Gaps filter (startFilter), so the
+// work to do leads and the page is short; "All 110" is one click away, at the top and under the
+// list. In the All view a family with gaps starts open and the others start closed (firstOpen).
 // This file also holds the small parts every Board card shares: Chip, PopupChip and BridgeLink.
 import {
   memo, useMemo, useRef, useState,
@@ -444,6 +446,27 @@ const FILTERS: { key: ListFilter; label: string; test: (r: ReqRow) => boolean; e
   { key: 'weak', label: 'Weak evidence', test: (r) => r.flags.length > 0, empty: 'No requirement rests on weak evidence.' },
 ];
 
+/**
+ * The filter a board opens on: its gaps, so a reader sees the work to do before the 110-row list.
+ * A board with no gaps, or with nothing marked yet (every row is a gap), opens on all rows.
+ */
+export function startFilter(rows: readonly Pick<ReqRow, 'status'>[]): ListFilter {
+  const gaps = rows.filter(isGap).length;
+  return gaps > 0 && gaps < rows.length ? 'gaps' : 'all';
+}
+
+/**
+ * Which families start open in the All view: the ones with gaps. When that tells nothing apart
+ * (every family has gaps, as on a board with nothing marked yet), only the first one opens, so
+ * the page starts as a list of families and not as 110 open rows.
+ */
+export function firstOpen(groups: readonly { family: Family; rows: readonly Pick<ReqRow, 'status'>[] }[]): Partial<Record<Family, boolean>> {
+  const open: Partial<Record<Family, boolean>> = {};
+  const everyFamilyHasGaps = groups.length > 1 && groups.every((g) => g.rows.some(isGap));
+  groups.forEach((g, i) => { open[g.family] = everyFamilyHasGaps ? i === 0 : g.rows.some(isGap); });
+  return open;
+}
+
 let familyNames: Map<Family, string> | null = null;
 function familyName(family: Family): string {
   familyNames ??= new Map(requirements().map((r) => [r.family, r.familyName]));
@@ -488,11 +511,7 @@ export function RequirementList(props: RequirementListProps) {
 
   // Open or closed is decided once, from the first rows: a family must not fold shut under the
   // reader the moment its last gap is confirmed.
-  const [openAll, setOpenAll] = useState<Partial<Record<Family, boolean>>>(() => {
-    const first: Partial<Record<Family, boolean>> = {};
-    for (const g of groups) first[g.family] = g.rows.some(isGap);
-    return first;
-  });
+  const [openAll, setOpenAll] = useState<Partial<Record<Family, boolean>>>(() => firstOpen(groups));
   // With a filter on, every family that still has rows shows them, unless the reader folds it.
   const [closedFiltered, setClosedFiltered] = useState<Partial<Record<Family, boolean>>>({});
 
@@ -502,6 +521,7 @@ export function RequirementList(props: RequirementListProps) {
     // A row with a live Undo stays on screen even if the change took it out of the filter.
     .map((g) => ({ ...g, shown: g.rows.filter((r) => active.test(r) || r.id === noticeId) }))
     .filter((g) => g.shown.length > 0);
+  const shownCount = visible.reduce((sum, g) => sum + g.shown.length, 0);
 
   const isOpen = (family: Family) => (filter === 'all' ? openAll[family] === true : closedFiltered[family] !== true);
   const toggle = (family: Family) => {
@@ -606,6 +626,13 @@ export function RequirementList(props: RequirementListProps) {
               </div>
             );
           })}
+          {filter !== 'all' ? (
+            // A filtered list says so where it ends, with the way back to everything.
+            <p className="co-list-foot" style={{ margin: 0, padding: `10px ${space.s150}`, borderTop: `1px solid ${color.border}`, fontSize: 13, lineHeight: '20px', color: color.subtle }}>
+              Showing {shownCount} of {rows.length} requirements.{' '}
+              <button type="button" style={linkButton} onClick={() => onFilter('all')}>Show all {rows.length}</button>
+            </p>
+          ) : null}
         </div>
       )}
     </section>

@@ -12,7 +12,7 @@ import { Glossary } from '../components/Glossary';
 import { JobCard } from '../components/JobCard';
 import { freshReasons, PlanVerdict, type FreshReasons } from '../components/PlanVerdict';
 import {
-  needsConfirm, RequirementList, rowStatusLabel, statusLabel, type ListFilter, type RowNotice,
+  needsConfirm, RequirementList, rowStatusLabel, startFilter, statusLabel, type ListFilter, type RowNotice,
 } from '../components/RequirementList';
 import { SCORE_ROW_CSS, ScoreHero, signed, type ScoreDelta } from '../components/ScoreHero';
 import { ShortestPath } from '../components/ShortestPath';
@@ -45,7 +45,9 @@ export function BoardTab({ go }: TabProps) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [delta, setDelta] = useState<ScoreDelta | null>(null);
   const [fresh, setFresh] = useState<FreshReasons | null>(null);
+  // The list opens on the gaps (startFilter). `listRound` restarts the list when its data is replaced.
   const [filter, setFilter] = useState<ListFilter>('all');
+  const [listRound, setListRound] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<UndoNotice | null>(null);
   const [pending, setPending] = useState<PendingConfirm | null>(null);
@@ -75,11 +77,20 @@ export function BoardTab({ go }: TabProps) {
     if (f.codes.length > 0) setFresh({ ...f, id: ++seq.current });
   }, []);
 
-  const load = useCallback(async (announce: boolean) => {
+  /** `restart` is for a board whose data was replaced (the sample just loaded): the list starts over. */
+  const load = useCallback(async (announce: boolean, restart = false) => {
     setLoadFailed(false);
     const res = await invoke('getBoard', {});
     if (!alive.current) return;
-    if (res.ok) { show(res.data, announce); return; }
+    if (res.ok) {
+      // A first board opens on its gaps, and so does a restarted one. A refresh keeps the reader's filter.
+      if (current.current === null || restart) {
+        setFilter(startFilter(res.data.rows));
+        setListRound((n) => n + 1);
+      }
+      show(res.data, announce);
+      return;
+    }
     console.error('[board] getBoard failed', res.error);
     // A failed refresh keeps the board that is already on screen; only a failed first load shows the error page.
     if (current.current === null) setLoadFailed(true);
@@ -219,7 +230,7 @@ export function BoardTab({ go }: TabProps) {
     },
     sampleDone: (job: FinishedJob) => {
       setSeed({ jobId: null, starting: false, error: job.status === 'failed' ? 'The sample company did not finish loading. Try again from Setup.' : null });
-      void load(false);
+      void load(false, true);
     },
   };
   const h = useRef(handlers);
@@ -296,6 +307,7 @@ export function BoardTab({ go }: TabProps) {
       <div style={{ marginTop: space.s100 }}>
         <Glossary />
         <RequirementList
+          key={listRound}
           rows={board.rows}
           filter={filter}
           onFilter={setFilter}
