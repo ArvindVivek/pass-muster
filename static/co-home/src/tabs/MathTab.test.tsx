@@ -18,7 +18,8 @@ vi.mock('@forge/bridge', () => ({
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { BaselineRow, MathView } from '@contracts';
 import { setTransport } from '../lib/api';
-import { MathTab } from './MathTab';
+import { MISS_TEXT } from '../components/EvalTable';
+import { AI_INTRO, MathTab, RULES_INTRO } from './MathTab';
 
 const baselines: BaselineRow[] = [
   { name: 'link_exists', accuracy: 0.4, offTopicCalledOnTopic: 12, n: 40 },
@@ -162,5 +163,59 @@ describe('[ours] Check the math tab', () => {
     await waitFor(() => expect(screen.getByText(/51 of 52 rule tests passed/)).toBeTruthy());
     expect(n).toBe(2);
     spy.mockRestore();
+  });
+
+  it('[ours] shows the plain name of a rule test and keeps its code words off the page', async () => {
+    const tests = [
+      { name: '[ours] an unknown status or a missing "=" is BAD_STATUS', ruleRef: 'Our rule', passed: true },
+      { name: '[170.24(c)(2)] all not met gives the floor of -203', ruleRef: '32 CFR 170.24(c)(2)', passed: true },
+    ];
+    setTransport(async () => ok(makeView({ ruleTests: { builtAt: '2026-12-10T09:00:00.000Z', version: '1.0.3', passed: 2, total: 2, tests } })));
+    render(<MathTab go={() => undefined} />);
+    expect(await screen.findByText('An unknown status, or a missing "=", is refused')).toBeTruthy();
+    expect(screen.queryByText(/BAD_STATUS/)).toBeNull();
+    expect(screen.getByText('All not met gives the lowest score, −203')).toBeTruthy();
+    expect(screen.queryByText(/floor of -203/)).toBeNull();
+  });
+
+  it('[170.21] names the section without repeating "32 CFR" on every row', async () => {
+    const tests = [
+      { name: '[170.21(b)] the deadline is 180 days after the Conditional date', ruleRef: '32 CFR 170.21(b)', passed: true },
+      { name: '[ours] a done plan item is never late', ruleRef: 'Our rule', passed: true },
+    ];
+    setTransport(async () => ok(makeView({ ruleTests: { builtAt: '2026-12-10T09:00:00.000Z', version: '1.0.3', passed: 2, total: 2, tests } })));
+    render(<MathTab go={() => undefined} />);
+    expect(await screen.findByText('170.21(b)')).toBeTruthy();
+    expect(screen.getByText('Our rule')).toBeTruthy();
+    expect(screen.queryByText('32 CFR 170.21(b)')).toBeNull();
+    // The line above the table says which rule the sections belong to.
+    expect(screen.getByText(RULES_INTRO).textContent).toContain('32 CFR part 170');
+  });
+
+  it('[ours] says in plain words what each section proves and what the middle column counts', async () => {
+    setTransport(async () => ok(makeView()));
+    render(<MathTab go={() => undefined} />);
+    expect(await screen.findByText(RULES_INTRO)).toBeTruthy();
+    expect(screen.getByText(AI_INTRO)).toBeTruthy();
+    expect(screen.getByText(MISS_TEXT)).toBeTruthy();
+    expect(MISS_TEXT).toMatch(/Lower is better\.$/);
+  });
+
+  it('[ours] before the first run the Pass Muster row says "Not run yet", not a blank or a zero', async () => {
+    setTransport(async () => ok(makeView({ lastEval: null, baselines: baselines.filter((b) => b.name !== 'pass_muster') })));
+    render(<MathTab go={() => undefined} />);
+    await screen.findByText('Not run yet on this site.');
+    const row = screen.getByRole('rowheader', { name: /Pass Muster/ }).closest('tr')!;
+    expect(within(row).getAllByRole('cell').map((c) => c.textContent)).toEqual(['Not run yet', 'Not run yet']);
+    expect(row.textContent).not.toMatch(/0 of|0%/);
+  });
+
+  it('[ours] a running check sits in the job card, which marks a bar with no finished step as waiting', async () => {
+    setTransport(async (name) => (name === 'startEval' ? ok({ jobId: 'j3' }) : ok(makeView())));
+    const { container } = render(<MathTab go={() => undefined} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Run again' }));
+    await screen.findByText('Running the 40 test pairs: 3 of 40');
+    expect(container.querySelector('.co-job [data-testid="kit-job-progress"]')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Run again' })).toBeNull();
   });
 });
