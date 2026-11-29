@@ -11,7 +11,7 @@ Closeout is an Atlassian Forge app for Jira, built for Codegeist 2026. It comput
 - UI: one Custom UI page (`static/co-home/`): React 18, Vite, `@forge/bridge`, Atlaskit components and `@atlaskit/tokens` for light and dark.
 - Tests: Vitest. Lint: ESLint 9 (flat config) with typescript-eslint. Typecheck: `tsc --noEmit` for the backend and the UI.
 - AI: the kit's `getLlm().generateJSON` only. Direct Claude through the owner's key (`LLM_PROVIDER=claude`), fast tier. Never call a model from app code in any other way.
-- Node: **22.23 or later**. This Mac has Node 23, which Forge does not support; run `nvm use 22` (the `.nvmrc` says 22) before any npm or forge command.
+- Node: **22.23 or later** for Forge. This Mac's default is Node 23.6.1, which Forge does not support; run `nvm use 22` (the `.nvmrc` says 22) before any forge command. The local gate (`gate:local`) runs on the default Node 23.6.1; see the happy-dom gotcha below.
 
 ## Commands
 | Command | What it does |
@@ -87,6 +87,8 @@ The kit API (`getLlm`, `checkAndReserve`, `record`, `defineJob`, `enqueue`, `get
 - **Forge SQL is not supported in Atlassian Government Cloud.** Never claim or hint at Government Cloud support.
 - **Legal wording.** Never cite DFARS 252.204-7019 or 7020 as live (both were removed on Feb 1, 2026). MORSE "admitted, acknowledged and accepted responsibility" for the facts in its settlement. ILC Dover, Georgia Tech and LOGZONE are allegations only, with no finding of liability. Never imply ILC reported an inflated score.
 - **Never put "CMMC" in the app's name.**
+- **UI tests run in happy-dom, not jsdom.** jsdom's bundled undici crashes on this Mac's default Node 23.6.1, so the UI test files never started while the summary still looked green and `npm test` exited 1. Run the local gate with `PATH=/opt/homebrew/bin:/usr/bin:/bin` (Node 23.6.1), check the exit code, and count test files against the files on disk.
+- **Vite 8 and Atlaskit icons.** `@atlaskit/icon/core/*` glyphs are CommonJS with `exports.default`. Vite 8 follows Node rules in a `"type": "module"` package, so a default import gave the whole exports object and the page went blank ("Element type is invalid"). `static/co-home/vite.config.ts` sets `legacy.inconsistentCjsInterop: true`. Unit tests do not catch this; screenshot the mock page (`npm --prefix static/co-home run dev:mock`) after a dependency change.
 
 ## Shell rules (paste into every agent brief)
 - Never `rm` a variable or glob path. Use a literal absolute path, or `"${D:?}"/...`.
@@ -96,4 +98,4 @@ The kit API (`getLlm`, `checkAndReserve`, `record`, `defineJob`, `enqueue`, `get
 - No `git commit` unless the owner asks. Never run `forge login`, `forge deploy`, `forge install` or site work until the owner lifts the no-cloud rule.
 
 ## Status
-Planning is done (Nov 28), and the advisor review is applied (see the last section of the build plan). No code yet. The owner unlock is the portfolio's shared date, Dec 1. The next step is wave 0 in [docs/build-plan.md](docs/build-plan.md). Keep this section true after every wave.
+Planning is done (Nov 28), and the advisor review is applied (see the last section of the build plan). The offline core is built and committed locally on Nov 28. It covers A0, F0, KG, E1, E2, A3a, V1, S1, U1, U2 and U3 on mock data, plus KG3, where the paper test passed on run 2. Gate: 21/21 test files, 207/207 tests, typecheck, lint and build green, and 124/124 rule tests. `forge lint` is skipped until the owner answers the CLI's one-time analytics prompt. Nothing is deployed or pushed. The UI uses `static/co-home/src/kitui.tsx` stand-ins until the kit sync (no `v0.1.0` tag yet). The next package is A1 (store), offline against a mocked `@forge/sql`. The owner unlock is Dec 1. Details, waiting items and open contract problems are in [docs/STATUS.md](docs/STATUS.md). Keep this section true after every wave.
