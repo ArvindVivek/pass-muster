@@ -13,6 +13,11 @@ export default defineConfig(({ mode }) => ({
   },
   resolve: { alias: aliases },
   server: { fs: { allow: [repoRoot] } },
+  // Atlaskit's icon glyphs (@atlaskit/icon/core/*) ship as CommonJS only, with `exports.default`.
+  // Vite 8 follows Node rules in a "type": "module" package, so `import Icon from` gave the
+  // whole exports object and React threw "Element type is invalid" (a blank page). This restores
+  // the pre-Vite 8 interop, which unwraps `default`.
+  legacy: { inconsistentCjsInterop: true },
   build: {
     outDir: 'build',
     emptyOutDir: true,

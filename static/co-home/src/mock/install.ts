@@ -1,7 +1,15 @@
-// Seam (main session). Mock mode: replaces the Forge bridge with in-memory sample data.
-// F0 stub; the sample backend lands with the UI packages.
+// Seam (main session). Mock mode: replaces the Forge bridge with the in-memory sample backend,
+// and loads the Atlaskit theme from ?theme=dark or ?theme=light (default: the OS setting),
+// since no Jira wraps the page to do it.
+import { setGlobalTheme } from '@atlaskit/tokens/set-global-theme';
 import { setTransport } from '../lib/api';
+import { applyAccent } from '../theme';
+import { mockTransport } from './backend';
 
-export function installMock(): void {
-  setTransport(async (name) => ({ ok: false, error: { code: 'NOT_FOUND', message: `Mock has no ${name} yet.` } }));
+export async function installMock(): Promise<void> {
+  setTransport(mockTransport);
+  const asked = new URLSearchParams(location.search).get('theme');
+  const mode = asked === 'dark' || asked === 'light' ? asked : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  await setGlobalTheme({ colorMode: mode, light: 'light', dark: 'dark', spacing: 'spacing', typography: 'typography' });
+  applyAccent(document.documentElement, mode);
 }

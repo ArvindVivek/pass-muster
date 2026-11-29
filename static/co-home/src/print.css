@@ -1,0 +1,14 @@
+/* Print layout for the Plan tab (design.md section 1). Letter paper, portrait. */
+@page { size: Letter portrait; margin: 0.5in; }
+
+/* Print-only lines (the header and the signer line) stay off the screen. */
+.co-print-only { display: none; }
+
+@media print {
+  .co-tabs, .co-no-print, button { display: none !important; }
+  .co-print-only { display: block !important; }
+  body { font-size: 10pt; }
+  .co-plan-table { font-size: 9pt; width: 100%; }
+  .co-plan-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .co-plan-table thead { display: table-header-group; }
+}

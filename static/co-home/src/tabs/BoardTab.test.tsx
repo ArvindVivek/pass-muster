@@ -1,0 +1,310 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Atlaskit tokens call matchMedia when they load; make sure the test DOM has one. Imports are hoisted, so this runs first.
+vi.hoisted(() => {
+  window.matchMedia ??= ((query: string) => ({
+    matches: false, media: query, onchange: null,
+    addEventListener: () => undefined, removeEventListener: () => undefined,
+    addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+});
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { ApiResult, BoardView } from '@contracts';
+import { MET_TEXT, NOTE_NEEDED } from '../components/ConfirmDialog';
+import { UNASSESSED_LINE } from '../components/ScoreHero';
+import { setTransport } from '../lib/api';
+import { mockTransport, resetMock } from '../mock/backend';
+import { BoardTab } from './BoardTab';
+
+// The mock answers after 250 ms and the score counts for 600 ms, so the waits are generous.
+const WAIT = { timeout: 4000 };
+
+let calls: { name: string; payload: unknown }[] = [];
+
+/** The sample backend, with every call written down. */
+function useMock(): void {
+  setTransport(async (name, payload) => {
+    calls.push({ name, payload });
+    return mockTransport(name, payload);
+  });
+}
+
+async function seededBoard(): Promise<BoardView> {
+  const res = (await mockTransport('getBoard', {})) as ApiResult<BoardView>;
+  if (!res.ok) throw new Error('the mock board did not load');
+  return res.data;
+}
+
+const scoreNumber = () => screen.getByTestId('score-number').textContent;
+
+async function boardAt(score: string): Promise<void> {
+  await waitFor(() => expect(scoreNumber()).toBe(score), WAIT);
+}
+
+async function pickStatus(reqId: string, choice: RegExp): Promise<void> {
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Status of ${reqId.replace(/\./g, '\\.')} `) }));
+  fireEvent.click(await screen.findByRole('menuitemradio', { name: choice }));
+}
+
+describe('BoardTab', () => {
+  beforeEach(() => {
+    calls = [];
+    resetMock();
+    window.localStorage.clear();
+    useMock();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('[ours] shows the loading skeleton first, then 84 of 110 with the answer No', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy();
+    expect(screen.queryByTestId('score-number')).toBeNull();
+
+    await boardAt('84');
+    expect(screen.getByText('of 110')).toBeTruthy();
+    expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull();
+    expect(screen.getByText('Working score')).toBeTruthy();
+    expect(screen.getByText('Can these gaps wait on a fix plan?')).toBeTruthy();
+    expect(screen.getByTestId('plan-answer').textContent).toBe('No');
+    expect(screen.getByText(/^Last saved assessment:/).textContent).toBe('Last saved assessment: none yet');
+    expect(screen.getByRole('button', { name: 'All 110' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Gaps 12' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ready to confirm 0' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Weak evidence 3' })).toBeTruthy();
+  });
+
+  it('[170.21(a)(2)(ii)] every reason carries its section chip, and the chip opens the rule in plain words', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    fireEvent.click(screen.getByRole('button', { name: '170.21(a)(2)(ii)' }));
+    expect(await screen.findByText('32 CFR 170.21(a)(2)(ii), in plain words')).toBeTruthy();
+    expect(screen.getByText(/No gap on a fix plan may be worth more than 1 point/)).toBeTruthy();
+  });
+
+  it('[ours] a down-change applies at once, counts the score to 79, slides in a new reason and offers Undo', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+
+    await pickStatus('AC.L2-3.1.1', /^Not met/);
+    await boardAt('79');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(calls.filter((c) => c.name === 'setStatus').map((c) => c.payload)).toEqual([{ reqId: 'AC.L2-3.1.1', status: 'not_met', partial: 'none' }]);
+    expect(screen.getByText('−5')).toBeTruthy();
+    expect(screen.getByText('Set to Not met. Score is now 79 of 110.')).toBeTruthy();
+    const fresh = document.querySelector('[data-fresh="new"]');
+    expect(fresh?.getAttribute('data-code')).toBe('NO_PLAN_ITEM');
+    expect(within(fresh as HTMLElement).getByText('New')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await boardAt('84');
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(calls.filter((c) => c.name === 'setStatus')[1]?.payload).toMatchObject({ reqId: 'AC.L2-3.1.1', status: 'met', partial: 'none' });
+  });
+
+  it('[ours] an up-change opens the dialog with the exact title and text, and changes nothing until Confirm', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+
+    await pickStatus('AU.L2-3.3.1', /^Met$/);
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm AU.L2-3.3.1 is met' });
+    expect(within(dialog).getByText(MET_TEXT)).toBeTruthy();
+    expect(within(dialog).getByLabelText('Evidence link (optional)')).toBeTruthy();
+    expect(within(dialog).getByLabelText('Note (optional)')).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(calls.some((c) => c.name === 'setStatus')).toBe(false);
+    expect(scoreNumber()).toBe('84');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+    await boardAt('89');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(calls.find((c) => c.name === 'setStatus')?.payload).toEqual({ reqId: 'AU.L2-3.3.1', status: 'met', partial: 'none' });
+  });
+
+  it.each([
+    ['Met (enduring exception)', /^Met \(enduring exception\)/, 'met_enduring_exception', 'Confirm AU.L2-3.3.1 is met'],
+    ['Met (temporary deficiency)', /^Met \(temporary deficiency\)/, 'met_temporary_deficiency', 'Confirm AU.L2-3.3.1 is met'],
+    ['Not applicable', /^Not applicable$/, 'na', 'Confirm AU.L2-3.3.1 is not applicable'],
+  ])('[ours] the note is required for %s', async (_label, choice, status, title) => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+
+    await pickStatus('AU.L2-3.3.1', choice);
+    const dialog = await screen.findByRole('dialog', { name: title });
+    expect(within(dialog).getByLabelText('Note (required)')).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+    expect(within(dialog).getByText(NOTE_NEEDED)).toBeTruthy();
+    expect(calls.some((c) => c.name === 'setStatus')).toBe(false);
+
+    fireEvent.change(within(dialog).getByLabelText('Note (required)'), { target: { value: 'Written up in the security plan, section 4.' } });
+    fireEvent.change(within(dialog).getByLabelText('Evidence link (optional)'), { target: { value: 'secfix-2' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), WAIT);
+    expect(calls.find((c) => c.name === 'setStatus')?.payload).toEqual({
+      reqId: 'AU.L2-3.3.1', status, partial: 'none',
+      note: 'Written up in the security plan, section 4.', evidence: { kind: 'jira_issue', ref: 'SECFIX-2' },
+    });
+  });
+
+  it('[ours] a bad evidence link is refused in plain words, and Cancel changes nothing', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    await pickStatus('AU.L2-3.3.1', /^Met$/);
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm AU.L2-3.3.1 is met' });
+    fireEvent.change(within(dialog).getByLabelText('Evidence link (optional)'), { target: { value: 'the shared drive' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+    expect(within(dialog).getByText(/Enter a page address that starts with https:\/\//)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(calls.some((c) => c.name === 'setStatus')).toBe(false);
+    expect(scoreNumber()).toBe('84');
+  });
+
+  it('[170.24(c)(2)(i)(B)(4)] the two partial requirements offer a second Not met choice', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+
+    fireEvent.click(screen.getByRole('button', { name: /^Status of IA\.L2-3\.5\.3 / }));
+    expect(await screen.findByRole('menuitemradio', { name: 'No multi-factor sign-in (5 pts)' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Only for remote and admin access (3 pts)' }));
+    await boardAt('86');
+    expect(calls.find((c) => c.name === 'setStatus')?.payload).toEqual({ reqId: 'IA.L2-3.5.3', status: 'not_met', partial: 'mfa_remote_privileged' });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Status of SC\.L2-3\.13\.11 / }));
+    expect(await screen.findByRole('menuitemradio', { name: 'No encryption (5 pts)' })).toBeTruthy();
+    expect(screen.getByRole('menuitemradio', { name: 'Encryption, not FIPS-validated (3 pts)' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('[ours] Recheck Jira, then Confirm: 84 to 94 and still No, then 100 and Yes', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+
+    const confirmRow = async (reqId: string) => {
+      fireEvent.click(await screen.findByRole('button', { name: `Confirm ${reqId}` }));
+      const dialog = await screen.findByRole('dialog', { name: `Confirm ${reqId} is met` });
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), WAIT);
+    };
+
+    fireEvent.click(screen.getByRole('button', { name: 'Recheck Jira' }));
+    expect(await screen.findByText('2 ready to confirm', undefined, WAIT)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show them' }));
+    expect(screen.getByRole('button', { name: 'Ready to confirm 2' }).getAttribute('aria-pressed')).toBe('true');
+    await confirmRow('AU.L2-3.3.1');
+    await confirmRow('IR.L2-3.6.1');
+    await boardAt('94');
+    expect(screen.getByTestId('plan-answer').textContent).toBe('No');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Recheck Jira' }));
+    await screen.findByRole('button', { name: 'Confirm IA.L2-3.5.3' }, WAIT);
+    await confirmRow('IA.L2-3.5.3');
+    await confirmRow('PE.L2-3.10.3');
+    await boardAt('100');
+    expect(screen.getByTestId('plan-answer').textContent).toBe('Yes');
+    expect(calls.filter((c) => c.name === 'confirmReady')).toHaveLength(4);
+  }, 20_000);
+
+  it('[ours] with the AI check on, 9 points rest on weak evidence and Check evidence shows', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    expect(screen.getByText('9 points rest on weak evidence')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Check evidence' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    expect(screen.getByText('Off topic', { selector: 'li span' })).toBeTruthy();
+  });
+
+  it('[ours] with the AI check off, Check evidence is hidden and only the code flags count', async () => {
+    await mockTransport('saveSettings', { projectKey: 'SECFIX', aiOn: false });
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    expect(screen.getByText('6 points rest on weak evidence')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Check evidence' })).toBeNull();
+    expect(screen.getByText(/The AI check is off/)).toBeTruthy();
+    expect(screen.queryByText('Off topic')).toBeNull();
+    expect(screen.getAllByText('No evidence linked').length).toBeGreaterThan(0);
+  });
+
+  it('[ours] Check evidence shows the job inline and the board stays usable', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    fireEvent.click(screen.getByRole('button', { name: 'Check evidence' }));
+    expect(await screen.findByText(/^(Starting|Checking evidence: \d+ of 96)$/, undefined, WAIT)).toBeTruthy();
+    expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull();
+    expect(scoreNumber()).toBe('84');
+    expect(screen.getByRole('button', { name: 'Recheck Jira' })).toBeTruthy();
+  });
+
+  it('[ours] with no project, the empty state offers Load sample company and Open Setup', async () => {
+    const seeded = await seededBoard();
+    setTransport(async () => ({ ok: true, data: { ...seeded, projectKey: null, seed: 'none' } }));
+    const go = vi.fn();
+    render(<BoardTab go={go} />);
+    expect(await screen.findByText('Pick the Jira project that holds your security fix work, or load the sample company to try Closeout.', undefined, WAIT)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Load sample company' })).toBeTruthy();
+    expect(screen.queryByTestId('score-number')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Setup' }));
+    expect(go).toHaveBeenCalledWith('setup');
+  });
+
+  it('[ours] with nothing assessed, the board shows the honest −203 and says why', async () => {
+    const seeded = await seededBoard();
+    const board: BoardView = {
+      ...seeded,
+      score: { ...seeded.score, score: -203, reportable: false },
+      rows: seeded.rows.map((r) => ({ ...r, status: 'not_assessed', partial: 'none', flags: [] })),
+    };
+    setTransport(async () => ({ ok: true, data: board }));
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('−203');
+    expect(screen.getByText(UNASSESSED_LINE)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Load sample company' })).toBeTruthy();
+  });
+
+  it('[ours] the security plan banner sits in the score card when the score cannot be reported', async () => {
+    const seeded = await seededBoard();
+    const text = 'Score cannot be reported until the system security plan is in place.';
+    setTransport(async () => ({ ok: true, data: { ...seeded, score: { ...seeded.score, reportable: false, reportBlock: text } } }));
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    const banner = screen.getByText(text).closest('[role="note"]');
+    expect(banner).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Working score' }).contains(banner)).toBe(true);
+  });
+
+  it('[ours] a saved assessment shows as its own labeled line', async () => {
+    const seeded = await seededBoard();
+    setTransport(async () => ({ ok: true, data: { ...seeded, lastAssessment: { score: 91, allowed: false, savedAt: '2026-12-09T16:00:00.000Z' } } }));
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    expect(screen.getByText(/^Last saved assessment:/).textContent).toBe('Last saved assessment: 91 on Dec 9, 2026');
+  });
+
+  it('[ours] a failed load shows the themed error with a retry, and the detail goes to the console', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let fail = true;
+    setTransport(async (name, payload) => (fail ? { ok: false, error: { code: 'INTERNAL', message: 'db down' } } : mockTransport(name, payload)));
+    render(<BoardTab go={vi.fn()} />);
+    expect(await screen.findByText('Closeout could not load this. Try again.')).toBeTruthy();
+    expect(screen.queryByText('db down')).toBeNull();
+    expect(log).toHaveBeenCalled();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await boardAt('84');
+  });
+
+  it('[ours] a failed change shows the plain message in the row and keeps the score', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    setTransport(async (name, payload) => (name === 'setStatus'
+      ? { ok: false, error: { code: 'FORBIDDEN', message: 'You need access to project SECFIX to see this.' } }
+      : mockTransport(name, payload)));
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    await pickStatus('AC.L2-3.1.1', /^Not met/);
+    expect(await screen.findByText('You need access to project SECFIX to see this.', undefined, WAIT)).toBeTruthy();
+    expect(scoreNumber()).toBe('84');
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+});
