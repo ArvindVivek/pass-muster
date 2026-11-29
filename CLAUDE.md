@@ -1,0 +1,99 @@
+# Closeout: operating manual for build sessions
+
+**[docs/build-plan.md](docs/build-plan.md) is the source of truth.** If this file, the design or an agent brief disagrees with the build plan, the build plan wins. Fix the other file in the same change. Read [docs/design.md](docs/design.md) for the contracts, and read [docs/research.md](docs/research.md) only when you write user-facing claims.
+
+## What this is
+Closeout is an Atlassian Forge app for Jira, built for Codegeist 2026. It computes the NIST SP 800-171 working score (32 CFR 170.24) from Jira fix work, checks the fix-plan rules (32 CFR 170.21), flags weak evidence, and serves the same read-only tools to a Rovo agent and to outside AI clients through `rovo:mcp`. Category: Apps for Specialized Industries. Always write "defense manufacturers and suppliers".
+
+## Stack
+- Forge, runtime `nodejs22.x`, TypeScript everywhere.
+- Backend packages: `@forge/api`, `@forge/resolver`, `@forge/sql`, `@forge/kvs`, `@forge/events`. Async jobs, the LLM adapter, seeding, evals and UI states come from the kit in `src/kit/`.
+- UI: one Custom UI page (`static/co-home/`): React 18, Vite, `@forge/bridge`, Atlaskit components and `@atlaskit/tokens` for light and dark.
+- Tests: Vitest. Lint: ESLint 9 (flat config) with typescript-eslint. Typecheck: `tsc --noEmit` for the backend and the UI.
+- AI: the kit's `getLlm().generateJSON` only. Direct Claude through the owner's key (`LLM_PROVIDER=claude`), fast tier. Never call a model from app code in any other way.
+- Node: **22.23 or later**. This Mac has Node 23, which Forge does not support; run `nvm use 22` (the `.nvmrc` says 22) before any npm or forge command.
+
+## Commands
+| Command | What it does |
+| --- | --- |
+| `npm run test` | Vitest, all of `test/` |
+| `npm run typecheck` | `tsc --noEmit -p tsconfig.json` and `-p static/co-home/tsconfig.json` |
+| `npm run lint` | ESLint on `src`, `static/co-home/src`, `test`, `scripts` (it skips `src/kit`) |
+| `npm run build` | Vite build of `static/co-home`, then `scripts/rule-test-report.mjs`, which writes `src/generated/rule-tests.json` |
+| `npm run forge:lint` | `forge lint` (needs the Forge CLI, `npm i -g @forge/cli`) |
+| `npm run gate:local` | test, typecheck, lint, build |
+| `npm run gate` | `gate:local` plus `forge:lint`. **This is the full gate** |
+| `npm run sync-kit` | Calls the kit's own script, `node ../forge-agent-kit/scripts/sync-kit.mjs --from ../forge-agent-kit --tag v0.1.0`, which copies the kit into `src/kit/` and writes `src/kit/KIT_VERSION`. Closeout has no sync script of its own |
+| `npm run kit:check` | The kit script's `--check`: fails if any file in `src/kit/` differs from its hash in `KIT_VERSION`. Part of `gate:local` from the Dec 5 sync on |
+| `npm run eval:hash` | Prints the SHA-256 of `eval/co-evidence-40.json` labels and checks `eval/labels.sha256` |
+| `npm run rules:status` | Kill-gate step 1: reads the eCFR versions API for part 170 and prints every amendment date |
+| `npm run crowding` | Kill-gate step 2: the GitHub search counts (sleeps 8 s between calls to stay under the rate limit) |
+
+**The full gate:** unit tests + typecheck + lint + build + `forge lint`, plus the fresh-site checks in the build plan once a site exists. Report real numbers ("212/212 tests"), never "tests pass". Until the owner lifts the no-cloud rule, `forge lint` may be the only Forge command run, and it is skipped if the CLI is not installed. Say that it was skipped.
+
+## File layout
+```
+manifest.yml              seam, owned by the main session
+src/index.ts              handler exports (seam)
+src/contracts.ts          resolver request and response types (frozen contract)
+src/kit/                  copied from forge-agent-kit, NEVER edit
+src/engine/               pure functions, no Forge imports (score, plan, shortest path, dates, what-if)
+src/engine/types.ts       frozen contract
+src/engine/data/requirements.json   the 110 rows
+src/store/                Forge SQL schema and repository, KVS settings, state loader
+src/services/             board, confirm, Jira, Confluence, assessment, CSV, evidence text, access checks
+src/ai/                   evidence check prompt, schema, quote guard
+src/actions/              Rovo and MCP input parsing and answer formatting
+src/handlers/             resolver, trigger, actions, reaper
+src/jobs/register.ts      registers every kit job (seam)
+src/seed/                 the sample company and the seed job
+src/eval/                 baselines and the 40-pair eval job
+src/generated/            build output, never hand-edited
+static/co-home/           Custom UI (tabs Board, Plan, Check the math, Setup)
+skill/closeout/           standalone MIT SKILL.md, its table and worked examples
+eval/                     frozen 40-pair set, label hash, paper test
+prompts/agent.md          Rovo agent instructions
+scripts/                  rule-status, crowding, rule-test-report, sync-skill-table, hash-labels (sync-kit is the kit's script, not ours)
+test/                     mirrors src/ (engine, skill, store, services, ai, actions, seed, eval)
+spikes/                   throwaway spike apps, never shipped
+```
+
+## Frozen kit contract
+The kit API (`getLlm`, `checkAndReserve`, `record`, `defineJob`, `enqueue`, `getJob`, `reap`, `runEval`, `lastEval`, `canRerun`, `ensureProject`, `ensureIssue`, `ensurePage`, `ensureRequest`, `removeAll`, and the UI parts `AppShell`, `LoadingState`, `EmptyState`, `ErrorState`, `SampleLimitReached`, `LimitsLine`, `JobProgress`) is frozen in section 5 of `../codegeist-2026/docs/10-final-ideas.md`. It is pasted into [docs/design.md](docs/design.md), section "Kit contract". Build against it. Never edit `src/kit/`. If you need a kit change, stop and report it to the main session.
+
+## Conventions
+- **The score and the plan check never use AI.** They live in `src/engine/` as pure functions, and every rule has its section number in `src/engine/rules.ts`.
+- **AI never writes** `co_req_status`, `co_plan_item` or `co_assessment`. Nothing flips to Met by itself: a person confirms.
+- **Identity comes from the Forge context** (`context.accountId`), never from action inputs or request bodies.
+- Every Jira and Confluence read uses `asUser()`, so people only see what they can already open.
+- User-facing text is plain US English. Never say "CMMC" or "POA&M" before you explain it in plain words. Say "fix plan" and "multi-factor sign-in". No emojis. Use Atlaskit icons.
+- Every tab shows the `LimitsLine`: "A working aid. The Affirming Official decides. Nothing is sent to the government. Rules as in 32 CFR part 170, unchanged since Dec 16, 2024. Checked on <RULES_CHECKED_ON>." The date is one constant in `src/engine/rules.ts`.
+- Errors go to the console. Users see the kit's themed `ErrorState`, never a raw error.
+- No stale-then-swap renders: show `LoadingState` in the final layout until data is ready. The score number ticks from the old value to the new one, and it never jumps.
+- Constants that encode a rule or a cap get a comment that says why (for example `MAX_PAIRS_PER_RUN`).
+- New behavior gets a test. If a copy change breaks a test, fix the test's anchor; never weaken the assertion.
+
+## Known gotchas (with causes)
+- **Node 23 breaks the Forge CLI.** Forge supports Node 22 and 24 only. Use `nvm use 22`.
+- **Rovo action inputs are only string, integer, number or boolean.** So `what-if` takes `changes` as one string (grammar in design.md). Do not try an array input.
+- **The `llm` manifest module must exist from day one.** Adding it later forces a major version that admins must re-approve.
+- **`app.rovo` metadata is required from Jan 5, 2027,** which falls inside judging. It is in the manifest from the first deploy.
+- **Outside MCP access is off by default.** An admin turns it on per site, in Connected apps. The judge guide says so.
+- **Forge product events can arrive minutes late.** That is why the "Recheck" button exists. Never make the demo depend on event timing.
+- **UI resolvers time out at 25 s.** Evidence checks, seeding and evals run as kit jobs on the queue consumer (up to 900 s).
+- **The eCFR spells two IDs with a hyphen** (`IA-L2-3.5.1`, `IA-L2-3.5.2`). Normalize them to `IA.L2-3.5.1` and `IA.L2-3.5.2` on import. The table test pins this.
+- **Partial credit exists only for IA.L2-3.5.3 and SC.L2-3.13.11** (3 points instead of 5). Some vendor calculators say there is no partial credit. They are wrong under 170.24.
+- **Only SC.L2-3.13.11 at 3 points may sit on a plan above 1 point.** IA.L2-3.5.3 at 3 may not. This is the demo's `what_if` case.
+- **Forge SQL is not supported in Atlassian Government Cloud.** Never claim or hint at Government Cloud support.
+- **Legal wording.** Never cite DFARS 252.204-7019 or 7020 as live (both were removed on Feb 1, 2026). MORSE "admitted, acknowledged and accepted responsibility" for the facts in its settlement. ILC Dover, Georgia Tech and LOGZONE are allegations only, with no finding of liability. Never imply ILC reported an inflated score.
+- **Never put "CMMC" in the app's name.**
+
+## Shell rules (paste into every agent brief)
+- Never `rm` a variable or glob path. Use a literal absolute path, or `"${D:?}"/...`.
+- No `$VAR`, `$(...)` or unquoted globs in the target of `rm`, `mv`, `cp` or a `>` redirect. Spell out the absolute path.
+- No `cd "<dir>" && ...` chains. Use absolute paths, `git -C`, `npm --prefix`. One simple command per Bash call.
+- Create and edit files only with the Write and Edit tools. No heredoc python, no `sed -i`, no `cat >`.
+- No `git commit` unless the owner asks. Never run `forge login`, `forge deploy`, `forge install` or site work until the owner lifts the no-cloud rule.
+
+## Status
+Planning is done (Nov 28), and the advisor review is applied (see the last section of the build plan). No code yet. The owner unlock is the portfolio's shared date, Dec 1. The next step is wave 0 in [docs/build-plan.md](docs/build-plan.md). Keep this section true after every wave.
