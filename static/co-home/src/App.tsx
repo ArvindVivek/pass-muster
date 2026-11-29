@@ -1,4 +1,5 @@
-// Seam (main session). The page frame: the kit's AppShell, four tabs, and at the end of every tab
+// Seam (main session). The page frame: the kit's AppShell (its title is made compact in app.css,
+// because Jira already titles the page), four tabs, and at the end of every tab
 // the rules line plus the kit's LimitsLine (today's AI use; it shows nothing when AI is off).
 // Each tab loads its own data through lib/api.ts. The active tab is the accent's third and last
 // use (design.md section 1).
@@ -52,10 +53,10 @@ export function App() {
         {TABS.map((t) => {
           const active = t.key === tab;
           return (
-            <button key={t.key} id={`tab-${t.key}`} role="tab" type="button" aria-selected={active} aria-controls={`panel-${t.key}`}
+            <button key={t.key} id={`tab-${t.key}`} role="tab" type="button" className="co-tab" aria-selected={active} aria-controls={`panel-${t.key}`}
               tabIndex={active ? 0 : -1} onClick={() => setTab(t.key)}
               style={{
-                background: 'none', border: 'none', cursor: 'pointer', padding: `${space.s100} 0`, marginBottom: -2,
+                background: 'none', border: 'none', cursor: 'pointer', padding: `${space.s100} 0`, marginBottom: -2, whiteSpace: 'nowrap',
                 font: 'inherit', fontWeight: active ? 653 : 500, fontSize: 14,
                 color: active ? ACCENT : color.subtle,
                 borderBottom: `2px solid ${active ? ACCENT : 'transparent'}`,

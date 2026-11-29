@@ -174,7 +174,8 @@ function planView(): PlanView {
       else if (daysBetween(dates.warnFrom, p.dueDate) >= 0) severity = 'warn';
     }
     return {
-      reqId: p.reqId, plainName: req?.plainName ?? p.reqId, weakness: req?.shortName ?? p.reqId,
+      // The gap text the real sample company writes (src/seed/seedJob.ts).
+      reqId: p.reqId, plainName: req?.plainName ?? p.reqId, weakness: `Not in place yet: ${req?.plainName ?? p.reqId}`,
       owner: p.ownerAccountId ? SAMPLE_OWNER : null, milestone: p.dueDate ? 'Fix and re-check' : null,
       dueDate: p.dueDate, jiraKey: p.jiraKey, state: p.state, severity,
     };
@@ -213,11 +214,14 @@ function newJob(kind: Job['kind'], total: number): { jobId: string } {
   return { jobId };
 }
 
+// Before the first step is done the mock says what the real job says then, never "0 of 96": the
+// evidence and eval jobs report their first line as they start (src/jobs/evidenceJob.ts,
+// src/eval/evalJob.ts), and the seed and remove jobs have said nothing yet (the kit's empty message).
 const JOB_TEXT: Record<Job['kind'], (s: number, t: number) => string> = {
-  evidence: (s, t) => `Checking evidence: ${s} of ${t}`,
-  seed: (s, t) => `Loading the sample company: step ${s} of ${t}`,
-  remove: (s, t) => `Removing sample data: step ${s} of ${t}`,
-  eval: (s, t) => `Running the 40 test pairs: ${s} of ${t}`,
+  evidence: (s, t) => (s === 0 ? 'Finding the evidence to check' : `Checking evidence: ${s} of ${t}`),
+  seed: (s, t) => (s === 0 ? '' : `Loading the sample company: step ${s} of ${t}`),
+  remove: (s, t) => (s === 0 ? '' : `Removing sample data: step ${s} of ${t}`),
+  eval: (s, t) => (s === 0 ? 'Checking the 40 pairs against their requirements' : `Running the 40 test pairs: ${s} of ${t}`),
 };
 
 function finishJob(job: Job): void {

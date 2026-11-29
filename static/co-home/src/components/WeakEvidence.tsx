@@ -7,9 +7,9 @@ import CheckCircleIcon from '@atlaskit/icon/core/check-circle';
 import WarningIcon from '@atlaskit/icon/core/warning';
 import { token } from '@atlaskit/tokens';
 import type { BoardView, ReqRow } from '@contracts';
-import { JobProgress } from '@kit/ui';
 import type { FinishedJob } from '../lib/api';
 import { color, space } from '../theme';
+import { JobCard } from './JobCard';
 import { MONO, pointsText } from './RequirementList';
 
 export function weakSentence(points: number): string {
@@ -63,7 +63,7 @@ export function WeakEvidence({ weak, rows, aiOn, jobId, starting, error, onCheck
           {!aiOn ? (
             <span>The AI check is off, so this counts missing and draft evidence only.</span>
           ) : jobId ? (
-            <div style={{ width: 280 }}><JobProgress jobId={jobId} onDone={onJobDone} /></div>
+            <div style={{ width: 280, maxWidth: '100%' }}><JobCard inline jobId={jobId} onDone={onJobDone} /></div>
           ) : (
             <Button isLoading={starting} onClick={onCheck}>Check evidence</Button>
           )}
