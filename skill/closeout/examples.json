@@ -1,0 +1,486 @@
+[
+  {
+    "id": "seeded-84",
+    "description": "The sample company: 12 open gaps worth 26 points. Blocked by the score, three 5-point gaps and escorting visitors.",
+    "statuses": {
+      "IA.L2-3.5.3": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.1": {
+        "status": "not_met"
+      },
+      "IR.L2-3.6.1": {
+        "status": "not_met"
+      },
+      "SC.L2-3.13.11": {
+        "status": "not_met",
+        "partial": "encryption_not_fips"
+      },
+      "PE.L2-3.10.3": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.8": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.9": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.10": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.4": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.9": {
+        "status": "not_met"
+      },
+      "IA.L2-3.5.6": {
+        "status": "not_met"
+      },
+      "MP.L2-3.8.4": {
+        "status": "not_met"
+      },
+      "MA.L2-3.7.6": {
+        "status": "met_enduring_exception"
+      },
+      "AC.L2-3.1.16": {
+        "status": "na"
+      }
+    },
+    "expect": {
+      "score": 84,
+      "reportable": true,
+      "allowed": false,
+      "reasonCodes": [
+        "SCORE_BELOW_88",
+        "GAP_OVER_1_POINT",
+        "NEVER_ON_PLAN"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "seeded-94",
+    "description": "The sample company after audit records and incident handling are met. Still blocked by multi-factor sign-in (5) and escorting visitors.",
+    "statuses": {
+      "IA.L2-3.5.3": {
+        "status": "not_met"
+      },
+      "SC.L2-3.13.11": {
+        "status": "not_met",
+        "partial": "encryption_not_fips"
+      },
+      "PE.L2-3.10.3": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.8": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.9": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.10": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.4": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.9": {
+        "status": "not_met"
+      },
+      "IA.L2-3.5.6": {
+        "status": "not_met"
+      },
+      "MP.L2-3.8.4": {
+        "status": "not_met"
+      },
+      "MA.L2-3.7.6": {
+        "status": "met_enduring_exception"
+      },
+      "AC.L2-3.1.16": {
+        "status": "na"
+      }
+    },
+    "expect": {
+      "score": 94,
+      "reportable": true,
+      "allowed": false,
+      "reasonCodes": [
+        "GAP_OVER_1_POINT",
+        "NEVER_ON_PLAN"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "seeded-100",
+    "description": "The sample company after multi-factor sign-in and escorting visitors are met too. The fix plan is allowed.",
+    "statuses": {
+      "SC.L2-3.13.11": {
+        "status": "not_met",
+        "partial": "encryption_not_fips"
+      },
+      "AC.L2-3.1.8": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.9": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.10": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.4": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.9": {
+        "status": "not_met"
+      },
+      "IA.L2-3.5.6": {
+        "status": "not_met"
+      },
+      "MP.L2-3.8.4": {
+        "status": "not_met"
+      },
+      "MA.L2-3.7.6": {
+        "status": "met_enduring_exception"
+      },
+      "AC.L2-3.1.16": {
+        "status": "na"
+      }
+    },
+    "expect": {
+      "score": 100,
+      "reportable": true,
+      "allowed": true,
+      "reasonCodes": [],
+      "warnings": []
+    }
+  },
+  {
+    "id": "what-if-97",
+    "description": "From 100, multi-factor sign-in is used only for remote and privileged access (partial credit, 3 points). The score drops to 97 and the plan is blocked.",
+    "statuses": {
+      "SC.L2-3.13.11": {
+        "status": "not_met",
+        "partial": "encryption_not_fips"
+      },
+      "AC.L2-3.1.8": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.9": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.10": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.4": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.9": {
+        "status": "not_met"
+      },
+      "IA.L2-3.5.6": {
+        "status": "not_met"
+      },
+      "MP.L2-3.8.4": {
+        "status": "not_met"
+      },
+      "MA.L2-3.7.6": {
+        "status": "met_enduring_exception"
+      },
+      "AC.L2-3.1.16": {
+        "status": "na"
+      },
+      "IA.L2-3.5.3": {
+        "status": "not_met",
+        "partial": "mfa_remote_privileged"
+      }
+    },
+    "expect": {
+      "score": 97,
+      "reportable": true,
+      "allowed": false,
+      "reasonCodes": [
+        "GAP_OVER_1_POINT"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "score-87",
+    "description": "23 one-point gaps (the last one not assessed, which counts as not met). 87 is below 88, so the plan is blocked.",
+    "statuses": {
+      "AC.L2-3.1.3": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.4": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.6": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.7": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.8": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.9": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.10": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.11": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.14": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.15": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.21": {
+        "status": "not_met"
+      },
+      "AT.L2-3.2.3": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.3": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.4": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.6": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.7": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.8": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.9": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.3": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.4": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.9": {
+        "status": "not_met"
+      },
+      "IA.L2-3.5.4": {
+        "status": "not_met"
+      },
+      "IA.L2-3.5.5": {
+        "status": "not_assessed"
+      }
+    },
+    "expect": {
+      "score": 87,
+      "reportable": true,
+      "allowed": false,
+      "reasonCodes": [
+        "SCORE_BELOW_88"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "score-88",
+    "description": "22 one-point gaps. 88 is the lowest score that allows a fix plan.",
+    "statuses": {
+      "AC.L2-3.1.3": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.4": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.6": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.7": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.8": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.9": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.10": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.11": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.14": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.15": {
+        "status": "not_met"
+      },
+      "AC.L2-3.1.21": {
+        "status": "not_met"
+      },
+      "AT.L2-3.2.3": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.3": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.4": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.6": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.7": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.8": {
+        "status": "not_met"
+      },
+      "AU.L2-3.3.9": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.3": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.4": {
+        "status": "not_met"
+      },
+      "CM.L2-3.4.9": {
+        "status": "not_met"
+      },
+      "IA.L2-3.5.4": {
+        "status": "not_met"
+      }
+    },
+    "expect": {
+      "score": 88,
+      "reportable": true,
+      "allowed": true,
+      "reasonCodes": [],
+      "warnings": []
+    }
+  },
+  {
+    "id": "sc-at-3-allowed",
+    "description": "Encryption in place but not FIPS-validated (3 points). The one gap over 1 point that may sit on a plan.",
+    "statuses": {
+      "SC.L2-3.13.11": {
+        "status": "not_met",
+        "partial": "encryption_not_fips"
+      }
+    },
+    "expect": {
+      "score": 107,
+      "reportable": true,
+      "allowed": true,
+      "reasonCodes": [],
+      "warnings": []
+    }
+  },
+  {
+    "id": "sc-at-5-blocked",
+    "description": "No encryption at all where FIPS-validated encryption is required (5 points). Blocked.",
+    "statuses": {
+      "SC.L2-3.13.11": {
+        "status": "not_met"
+      }
+    },
+    "expect": {
+      "score": 105,
+      "reportable": true,
+      "allowed": false,
+      "reasonCodes": [
+        "GAP_OVER_1_POINT"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "ia-at-3-blocked",
+    "description": "Multi-factor sign-in for remote and privileged access only (3 points). Unlike encryption, it may not sit on a plan.",
+    "statuses": {
+      "IA.L2-3.5.3": {
+        "status": "not_met",
+        "partial": "mfa_remote_privileged"
+      }
+    },
+    "expect": {
+      "score": 107,
+      "reportable": true,
+      "allowed": false,
+      "reasonCodes": [
+        "GAP_OVER_1_POINT"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "ssp-gate",
+    "description": "No system security plan. It costs 0 points, but the score cannot be reported and it can never be on a plan.",
+    "statuses": {
+      "CA.L2-3.12.4": {
+        "status": "not_met"
+      }
+    },
+    "expect": {
+      "score": 110,
+      "reportable": false,
+      "allowed": false,
+      "reasonCodes": [
+        "NEVER_ON_PLAN"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "due-after-180-days",
+    "description": "Conditional status on Dec 1, 2026, so the deadline is May 30, 2027. A plan item due June 15, 2027 is too late.",
+    "statuses": {
+      "AU.L2-3.3.4": {
+        "status": "not_met"
+      }
+    },
+    "conditionalDate": "2026-12-01",
+    "today": "2026-12-01",
+    "planDue": "2027-06-15",
+    "expect": {
+      "score": 109,
+      "reportable": true,
+      "allowed": false,
+      "reasonCodes": [
+        "DUE_AFTER_DEADLINE"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "due-in-last-14-days",
+    "description": "Same deadline. A plan item due May 25, 2027 is allowed but warns: little time is left to re-assess.",
+    "statuses": {
+      "AU.L2-3.3.4": {
+        "status": "not_met"
+      }
+    },
+    "conditionalDate": "2026-12-01",
+    "today": "2026-12-01",
+    "planDue": "2027-05-25",
+    "expect": {
+      "score": 109,
+      "reportable": true,
+      "allowed": true,
+      "reasonCodes": [],
+      "warnings": [
+        "DUE_IN_LAST_14_DAYS"
+      ]
+    }
+  }
+]

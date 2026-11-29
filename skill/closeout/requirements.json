@@ -1,0 +1,884 @@
+[
+  {
+    "id": "AC.L2-3.1.1",
+    "family": "AC",
+    "shortName": "Authorized Access Control",
+    "plainName": "Limit system access to authorized users",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.2",
+    "family": "AC",
+    "shortName": "Transaction & Function Control",
+    "plainName": "Limit what each user can do",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.3",
+    "family": "AC",
+    "shortName": "Control CUI Flow",
+    "plainName": "Control where controlled data flows",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.4",
+    "family": "AC",
+    "shortName": "Separation of Duties",
+    "plainName": "Separate duties",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.5",
+    "family": "AC",
+    "shortName": "Least Privilege",
+    "plainName": "Least privilege",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.6",
+    "family": "AC",
+    "shortName": "Non-Privileged Account Use",
+    "plainName": "Use everyday accounts for everyday work",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.7",
+    "family": "AC",
+    "shortName": "Privileged Functions",
+    "plainName": "Restrict admin functions",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.8",
+    "family": "AC",
+    "shortName": "Unsuccessful Logon Attempts",
+    "plainName": "Limit failed sign-in attempts",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.9",
+    "family": "AC",
+    "shortName": "Privacy & Security Notices",
+    "plainName": "Privacy and security notices",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.10",
+    "family": "AC",
+    "shortName": "Session Lock",
+    "plainName": "Session lock",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.11",
+    "family": "AC",
+    "shortName": "Session Termination",
+    "plainName": "End idle sessions",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.12",
+    "family": "AC",
+    "shortName": "Control Remote Access",
+    "plainName": "Monitor remote access",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.13",
+    "family": "AC",
+    "shortName": "Remote Access Confidentiality",
+    "plainName": "Encrypt remote access",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.14",
+    "family": "AC",
+    "shortName": "Remote Access Routing",
+    "plainName": "Route remote access through managed points",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.15",
+    "family": "AC",
+    "shortName": "Privileged Remote Access",
+    "plainName": "Approve remote admin access",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.16",
+    "family": "AC",
+    "shortName": "Wireless Access Authorization",
+    "plainName": "Approve wireless access",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.17",
+    "family": "AC",
+    "shortName": "Wireless Access Protection",
+    "plainName": "Protect wireless access",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.18",
+    "family": "AC",
+    "shortName": "Mobile Device Connection",
+    "plainName": "Control mobile device connections",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.19",
+    "family": "AC",
+    "shortName": "Encrypt CUI on Mobile",
+    "plainName": "Encrypt data on mobile devices",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.20",
+    "family": "AC",
+    "shortName": "External Connections",
+    "plainName": "Control outside system connections",
+    "points": 1,
+    "neverOnPlan": true
+  },
+  {
+    "id": "AC.L2-3.1.21",
+    "family": "AC",
+    "shortName": "Portable Storage Use",
+    "plainName": "Limit portable storage on outside systems",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AC.L2-3.1.22",
+    "family": "AC",
+    "shortName": "Control Public Information",
+    "plainName": "Control data on public systems",
+    "points": 1,
+    "neverOnPlan": true
+  },
+  {
+    "id": "AT.L2-3.2.1",
+    "family": "AT",
+    "shortName": "Role-Based Risk Awareness",
+    "plainName": "Security awareness for all staff",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AT.L2-3.2.2",
+    "family": "AT",
+    "shortName": "Role-Based Training",
+    "plainName": "Role-based security training",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AT.L2-3.2.3",
+    "family": "AT",
+    "shortName": "Insider Threat Awareness",
+    "plainName": "Insider threat awareness",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.1",
+    "family": "AU",
+    "shortName": "System Auditing",
+    "plainName": "Audit records",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.2",
+    "family": "AU",
+    "shortName": "User Accountability",
+    "plainName": "Trace actions to each user",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.3",
+    "family": "AU",
+    "shortName": "Event Review",
+    "plainName": "Review logged events",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.4",
+    "family": "AU",
+    "shortName": "Audit Failure Alerting",
+    "plainName": "Alert on audit logging failure",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.5",
+    "family": "AU",
+    "shortName": "Audit Correlation",
+    "plainName": "Connect audit reviews across systems",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.6",
+    "family": "AU",
+    "shortName": "Reduction & Reporting",
+    "plainName": "Audit summaries and reports",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.7",
+    "family": "AU",
+    "shortName": "Authoritative Time Source",
+    "plainName": "Sync clocks to a trusted time source",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.8",
+    "family": "AU",
+    "shortName": "Audit Protection",
+    "plainName": "Protect audit logs",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "AU.L2-3.3.9",
+    "family": "AU",
+    "shortName": "Audit Management",
+    "plainName": "Limit who manages audit logging",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.1",
+    "family": "CM",
+    "shortName": "System Baselining",
+    "plainName": "Baseline settings and inventory",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.2",
+    "family": "CM",
+    "shortName": "Security Configuration Enforcement",
+    "plainName": "Enforce security settings",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.3",
+    "family": "CM",
+    "shortName": "System Change Management",
+    "plainName": "Track system changes",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.4",
+    "family": "CM",
+    "shortName": "Security Impact Analysis",
+    "plainName": "Check changes for security impact",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.5",
+    "family": "CM",
+    "shortName": "Access Restrictions for Change",
+    "plainName": "Limit who can make changes",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.6",
+    "family": "CM",
+    "shortName": "Least Functionality",
+    "plainName": "Least functionality",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.7",
+    "family": "CM",
+    "shortName": "Nonessential Functionality",
+    "plainName": "Turn off unneeded programs and ports",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.8",
+    "family": "CM",
+    "shortName": "Application Execution Policy",
+    "plainName": "Block unapproved software",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CM.L2-3.4.9",
+    "family": "CM",
+    "shortName": "User-Installed Software",
+    "plainName": "User-installed software",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.1",
+    "family": "IA",
+    "shortName": "Identification",
+    "plainName": "Identify users and devices",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.2",
+    "family": "IA",
+    "shortName": "Authentication",
+    "plainName": "Verify users and devices at sign-in",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.3",
+    "family": "IA",
+    "shortName": "Multifactor Authentication",
+    "plainName": "Multi-factor sign-in",
+    "points": 5,
+    "partialKind": "mfa_remote_privileged",
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.4",
+    "family": "IA",
+    "shortName": "Replay-Resistant Authentication",
+    "plainName": "Replay-resistant sign-in",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.5",
+    "family": "IA",
+    "shortName": "Identifier Reuse",
+    "plainName": "Do not reuse user names",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.6",
+    "family": "IA",
+    "shortName": "Identifier Handling",
+    "plainName": "Disable inactive accounts",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.7",
+    "family": "IA",
+    "shortName": "Password Complexity",
+    "plainName": "Password strength",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.8",
+    "family": "IA",
+    "shortName": "Password Reuse",
+    "plainName": "No password reuse",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.9",
+    "family": "IA",
+    "shortName": "Temporary Passwords",
+    "plainName": "Change temporary passwords at first use",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.10",
+    "family": "IA",
+    "shortName": "Cryptographically-Protected Passwords",
+    "plainName": "Store and send passwords encrypted",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IA.L2-3.5.11",
+    "family": "IA",
+    "shortName": "Obscure Feedback",
+    "plainName": "Hide passwords as they are typed",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IR.L2-3.6.1",
+    "family": "IR",
+    "shortName": "Incident Handling",
+    "plainName": "Incident handling",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IR.L2-3.6.2",
+    "family": "IR",
+    "shortName": "Incident Reporting",
+    "plainName": "Track and report incidents",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "IR.L2-3.6.3",
+    "family": "IR",
+    "shortName": "Incident Response Testing",
+    "plainName": "Test incident response",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MA.L2-3.7.1",
+    "family": "MA",
+    "shortName": "Perform Maintenance",
+    "plainName": "Perform maintenance",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MA.L2-3.7.2",
+    "family": "MA",
+    "shortName": "System Maintenance Control",
+    "plainName": "Control maintenance tools and staff",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MA.L2-3.7.3",
+    "family": "MA",
+    "shortName": "Equipment Sanitization",
+    "plainName": "Wipe equipment sent out for repair",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MA.L2-3.7.4",
+    "family": "MA",
+    "shortName": "Media Inspection",
+    "plainName": "Scan maintenance media for malware",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MA.L2-3.7.5",
+    "family": "MA",
+    "shortName": "Nonlocal Maintenance",
+    "plainName": "Multi-factor sign-in for remote maintenance",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MA.L2-3.7.6",
+    "family": "MA",
+    "shortName": "Maintenance Personnel",
+    "plainName": "Supervise maintenance staff",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.1",
+    "family": "MP",
+    "shortName": "Media Protection",
+    "plainName": "Protect and store media",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.2",
+    "family": "MP",
+    "shortName": "Media Access",
+    "plainName": "Limit who can access media",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.3",
+    "family": "MP",
+    "shortName": "Media Disposal",
+    "plainName": "Wipe or destroy media before disposal",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.4",
+    "family": "MP",
+    "shortName": "Media Markings",
+    "plainName": "Mark media",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.5",
+    "family": "MP",
+    "shortName": "Media Accountability",
+    "plainName": "Track media in transit",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.6",
+    "family": "MP",
+    "shortName": "Portable Storage Encryption",
+    "plainName": "Encrypt media in transit",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.7",
+    "family": "MP",
+    "shortName": "Removable Media",
+    "plainName": "Control removable media",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.8",
+    "family": "MP",
+    "shortName": "Shared Media",
+    "plainName": "Ban portable storage with no owner",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "MP.L2-3.8.9",
+    "family": "MP",
+    "shortName": "Protect Backups",
+    "plainName": "Protect backups",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "PS.L2-3.9.1",
+    "family": "PS",
+    "shortName": "Screen Individuals",
+    "plainName": "Screen people before access",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "PS.L2-3.9.2",
+    "family": "PS",
+    "shortName": "Personnel Actions",
+    "plainName": "Remove access when people leave",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "PE.L2-3.10.1",
+    "family": "PE",
+    "shortName": "Limit Physical Access",
+    "plainName": "Limit physical access",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "PE.L2-3.10.2",
+    "family": "PE",
+    "shortName": "Monitor Facility",
+    "plainName": "Protect and monitor the facility",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "PE.L2-3.10.3",
+    "family": "PE",
+    "shortName": "Escort Visitors",
+    "plainName": "Escort visitors",
+    "points": 1,
+    "neverOnPlan": true
+  },
+  {
+    "id": "PE.L2-3.10.4",
+    "family": "PE",
+    "shortName": "Physical Access Logs",
+    "plainName": "Physical access logs",
+    "points": 1,
+    "neverOnPlan": true
+  },
+  {
+    "id": "PE.L2-3.10.5",
+    "family": "PE",
+    "shortName": "Manage Physical Access",
+    "plainName": "Manage keys and badges",
+    "points": 1,
+    "neverOnPlan": true
+  },
+  {
+    "id": "PE.L2-3.10.6",
+    "family": "PE",
+    "shortName": "Alternative Work Sites",
+    "plainName": "Safeguard data at alternate work sites",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "RA.L2-3.11.1",
+    "family": "RA",
+    "shortName": "Risk Assessments",
+    "plainName": "Risk assessments",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "RA.L2-3.11.2",
+    "family": "RA",
+    "shortName": "Vulnerability Scan",
+    "plainName": "Scan for vulnerabilities",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "RA.L2-3.11.3",
+    "family": "RA",
+    "shortName": "Vulnerability Remediation",
+    "plainName": "Fix vulnerabilities",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CA.L2-3.12.1",
+    "family": "CA",
+    "shortName": "Security Control Assessment",
+    "plainName": "Assess security controls",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CA.L2-3.12.2",
+    "family": "CA",
+    "shortName": "Operational Plan of Action",
+    "plainName": "Plans to fix gaps",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CA.L2-3.12.3",
+    "family": "CA",
+    "shortName": "Security Control Monitoring",
+    "plainName": "Monitor security controls",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "CA.L2-3.12.4",
+    "family": "CA",
+    "shortName": "System Security Plan",
+    "plainName": "System security plan",
+    "points": 0,
+    "neverOnPlan": true
+  },
+  {
+    "id": "SC.L2-3.13.1",
+    "family": "SC",
+    "shortName": "Boundary Protection",
+    "plainName": "Protect network boundaries",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.2",
+    "family": "SC",
+    "shortName": "Security Engineering",
+    "plainName": "Secure system design",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.3",
+    "family": "SC",
+    "shortName": "Role Separation",
+    "plainName": "Separate user and admin functions",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.4",
+    "family": "SC",
+    "shortName": "Shared Resource Control",
+    "plainName": "Prevent leaks through shared resources",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.5",
+    "family": "SC",
+    "shortName": "Public-Access System Separation",
+    "plainName": "Separate public-facing systems",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.6",
+    "family": "SC",
+    "shortName": "Network Communication by Exception",
+    "plainName": "Deny network traffic by default",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.7",
+    "family": "SC",
+    "shortName": "Split Tunneling",
+    "plainName": "Block split tunneling",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.8",
+    "family": "SC",
+    "shortName": "Data in Transit",
+    "plainName": "Encrypt data in transit",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.9",
+    "family": "SC",
+    "shortName": "Connections Termination",
+    "plainName": "End network connections after sessions",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.10",
+    "family": "SC",
+    "shortName": "Key Management",
+    "plainName": "Manage encryption keys",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.11",
+    "family": "SC",
+    "shortName": "CUI Encryption",
+    "plainName": "FIPS-validated encryption",
+    "points": 5,
+    "partialKind": "encryption_not_fips",
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.12",
+    "family": "SC",
+    "shortName": "Collaborative Device Control",
+    "plainName": "Control cameras and microphones",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.13",
+    "family": "SC",
+    "shortName": "Mobile Code",
+    "plainName": "Control mobile code",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.14",
+    "family": "SC",
+    "shortName": "Voice over Internet Protocol",
+    "plainName": "Control internet phone calls",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.15",
+    "family": "SC",
+    "shortName": "Communications Authenticity",
+    "plainName": "Protect session authenticity",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SC.L2-3.13.16",
+    "family": "SC",
+    "shortName": "Data at Rest",
+    "plainName": "Protect stored data",
+    "points": 1,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SI.L2-3.14.1",
+    "family": "SI",
+    "shortName": "Flaw Remediation",
+    "plainName": "Fix system flaws",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SI.L2-3.14.2",
+    "family": "SI",
+    "shortName": "Malicious Code Protection",
+    "plainName": "Malware protection",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SI.L2-3.14.3",
+    "family": "SI",
+    "shortName": "Security Alerts & Advisories",
+    "plainName": "Act on security alerts",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SI.L2-3.14.4",
+    "family": "SI",
+    "shortName": "Update Malicious Code Protection",
+    "plainName": "Update malware protection",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SI.L2-3.14.5",
+    "family": "SI",
+    "shortName": "System & File Scanning",
+    "plainName": "Scan systems and files",
+    "points": 3,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SI.L2-3.14.6",
+    "family": "SI",
+    "shortName": "Monitor Communications for Attacks",
+    "plainName": "Monitor for attacks",
+    "points": 5,
+    "neverOnPlan": false
+  },
+  {
+    "id": "SI.L2-3.14.7",
+    "family": "SI",
+    "shortName": "Identify Unauthorized Use",
+    "plainName": "Spot unauthorized use",
+    "points": 3,
+    "neverOnPlan": false
+  }
+]
