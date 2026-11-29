@@ -22,9 +22,10 @@ export const idemKey = {
   unseed: (nowIso: string): string => `unseed:${nowIso.slice(0, 13).replace('T', '-')}`,
   evidence: (pairHashDigest: string): string => `evidence:${pairHashDigest}`,
   /**
-   * One key per eval run: the kit allows two runs a day (EVAL_RUNS_PER_DAY in src/ai/budget.ts),
-   * so a single key per day would hand the second press the first run's finished job. After a
-   * run today, the key names that run's time, so a double click on one run still gives one job.
+   * One key per eval run. The kit allows one run a day (EVAL_RUNS_PER_DAY in src/ai/budget.ts),
+   * but an owner can raise that with init({ evalRerunsPerDay }), and then a single key per day
+   * would hand the second press the first run's finished job. After a run today, the key names
+   * that run's time, so a double click on one run still gives one job.
    */
   eval: (todayIso: string, lastRanAt: string | null): string => {
     const day = todayIso.slice(0, 10);

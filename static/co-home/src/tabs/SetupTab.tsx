@@ -8,7 +8,7 @@ import Select from '@atlaskit/select';
 import type { SetupView } from '@contracts';
 import { JudgeGuide } from '../components/JudgeGuide';
 import { ErrorState, JobProgress, LoadingState } from '@kit/ui';
-import { invoke, LOAD_FAILED } from '../lib/api';
+import { invoke, LOAD_FAILED, type FinishedJob } from '../lib/api';
 import { color, radius, space } from '../theme';
 import type { TabProps } from './types';
 
@@ -80,9 +80,9 @@ export function SetupTab(_props: TabProps) {
     else { console.error(`[setup] ${kind} failed`, res.error); setNotice({ tone: 'bad', text: res.error.message }); }
   };
 
-  const onJobDone = (status: 'done' | 'failed') => {
+  const onJobDone = (job: FinishedJob) => {
     setJobId(null);
-    if (status === 'failed') setNotice({ tone: 'bad', text: 'That did not finish. Try again.' });
+    if (job.status === 'failed') setNotice({ tone: 'bad', text: 'That did not finish. Try again.' });
     void invoke('getSetup', {}).then((res) => {
       if (res.ok) adopt(res.data);
       else console.error('[setup] reload failed', res.error);

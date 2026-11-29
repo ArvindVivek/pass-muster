@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { KIT_UI_DEDUPE } from '../../src/kit/ui/vite-preset.ts';
 
 // The UI shares the pure engine, the brand constants and the resolver contract with the backend,
 // and imports the vendored kit UI (contract C14). The same aliases are in tsconfig.json "paths".
@@ -16,17 +17,8 @@ export const mockBridgeAlias = {
 
 // The kit UI files live outside this package (in ../../src/kit/ui), so Node resolution would look
 // for their imports in the repo root, which has no React or Atlaskit. Dedupe resolves these from
-// this package instead, which also keeps one React copy.
-export const dedupe = [
-  'react',
-  'react-dom',
-  '@atlaskit/button',
-  '@atlaskit/icon',
-  '@atlaskit/primitives',
-  '@atlaskit/progress-bar',
-  '@atlaskit/skeleton',
-  '@atlaskit/tokens',
-  '@forge/bridge',
-];
+// this package instead, which also keeps one React copy. The kit's list (kit v0.1.0) leaves out
+// `@forge/bridge`, which three kit UI files import, so the real build adds it here.
+export const dedupe = [...KIT_UI_DEDUPE, '@forge/bridge'];
 
 export const repoRoot = fileURLToPath(new URL('../..', import.meta.url));

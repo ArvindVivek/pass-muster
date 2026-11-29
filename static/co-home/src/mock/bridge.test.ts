@@ -19,13 +19,13 @@ describe('[ours] mock bridge', () => {
   it('[ours] kit.limits gives LimitsInfo with a reset at the next UTC midnight', async () => {
     const limits = (await invoke('kit.limits')) as { aiOn: boolean; usedTokens: number; dailyLimit: number; resetsAt: string };
     expect(limits.aiOn).toBe(true);
-    // The cap the owner sets in LLM_DAILY_TOKENS_PER_INSTALL (src/ai/budget.ts, design.md section 12).
+    // The cap src/index.ts gives the kit with init({ dailyTokens }) (src/ai/budget.ts, design.md section 12).
     expect(limits.dailyLimit).toBe(220_000);
     expect(limits.usedTokens).toBeLessThanOrEqual(limits.dailyLimit);
     expect(limits.resetsAt).toMatch(/T00:00:00\.000Z$/);
   });
 
-  it('[ours] the eval runs twice a day, then says why it cannot run again', async () => {
+  it('[ours] the eval runs once a day, then says why it cannot run again', async () => {
     resetMock();
     // Only the clock is faked: the mock's 250 ms latency still runs on real timers.
     vi.useFakeTimers({ toFake: ['Date'] });

@@ -42,14 +42,14 @@ export function evidenceDigest(links: readonly Pick<EvidenceLinkRow, 'reqId' | '
   return createHash('sha256').update(`${now.toISOString().slice(0, 13)}\n${lines.join('\n')}`).digest('hex').slice(0, 32);
 }
 
-async function startEvidenceCheck(reqId: unknown): Promise<{ jobId: string }> {
+async function startEvidenceCheck(reqId: unknown, owner: string): Promise<{ jobId: string }> {
   if (reqId !== undefined && reqId !== null && (typeof reqId !== 'string' || !getRequirement(reqId))) {
     throw new CallError('NOT_FOUND', 'That requirement is not in the table.');
   }
   const only = typeof reqId === 'string' ? reqId : null;
   const links = (await listEvidence(only ?? undefined)).filter((l) => l.state === 'confirmed' && l.kind !== 'url');
   const digest = evidenceDigest(links, new Date());
-  return enqueue(JOB.evidence, only ? { reqIds: [only] } : {}, idemKey.evidence(digest));
+  return enqueue(JOB.evidence, only ? { reqIds: [only] } : {}, idemKey.evidence(digest), { owner });
 }
 
 async function mathView(): Promise<MathView> {
@@ -91,22 +91,42 @@ export const handlers: { [N in ResolverName]: Handler<N> } = {
     return { filename: csvFilename(today), csv: planCsv(await buildPlanView(today)) };
   },
   saveAssessment: (_p, accountId) => saveAssessment(accountId),
-  startEvidenceCheck: (p) => startEvidenceCheck(p.reqId),
+  startEvidenceCheck: (p, accountId) => startEvidenceCheck(p.reqId, accountId),
   getJob: async (p) => {
     if (typeof p.jobId !== 'string' || p.jobId === '') throw new CallError('BAD_INPUT', 'That job is not running.');
     return getJob(p.jobId);
   },
   getMath: () => mathView(),
-  startEval: async () => {
+  startEval: async (_p, accountId) => {
     if (!(await canRerun(EVAL_SET_ID))) throw new CallError('CONFLICT', EVAL_LIMIT_TEXT);
     const last = await lastEval(EVAL_SET_ID);
-    return enqueue(JOB.eval, {}, idemKey.eval(todayUtc(), last?.ranAt ?? null));
+    return enqueue(JOB.eval, {}, idemKey.eval(todayUtc(), last?.ranAt ?? null), { owner: accountId });
   },
   getSetup: (_p, accountId) => getSetupView(accountId),
   saveSettings: (p, accountId) => saveSettings(accountId, { projectKey: p.projectKey, aiOn: p.aiOn }),
-  seedSample: (_p, accountId) => enqueue(JOB.seed, { ownerAccountId: accountId }, idemKey.seed()),
-  removeSample: () => enqueue(JOB.unseed, {}, idemKey.unseed(new Date().toISOString())),
+  seedSample: (_p, accountId) => enqueue(JOB.seed, { ownerAccountId: accountId }, idemKey.seed(), { owner: accountId }),
+  removeSample: (_p, accountId) => enqueue(JOB.unseed, {}, idemKey.unseed(new Date().toISOString()), { owner: accountId }),
 };
+
+/**
+ * Who may see a job someone else started (kit.getJob shows others progress only). The idempotency
+ * keys hand a second presser the first presser's job, so each job type is shown to anyone with
+ * the permission of the call that starts it: admins for the sample and the eval, readers for the
+ * evidence check. An unknown type or any error means no.
+ */
+const JOB_VIEW_PERMISSION: Record<string, (typeof CALL_PERMISSION)[ResolverName]> = {
+  [JOB.seed]: CALL_PERMISSION.seedSample,
+  [JOB.unseed]: CALL_PERMISSION.removeSample,
+  [JOB.eval]: CALL_PERMISSION.startEval,
+  [JOB.evidence]: CALL_PERMISSION.startEvidenceCheck,
+};
+
+export async function canViewJob(req: { context?: unknown }, job: { type: string }): Promise<boolean> {
+  const accountId = (req.context as { accountId?: unknown } | undefined)?.accountId;
+  const need = JOB_VIEW_PERMISSION[job.type];
+  if (typeof accountId !== 'string' || accountId === '' || !need) return false;
+  return hasPermission(accountId, need);
+}
 
 function fail(code: ErrorCode, message: string): { ok: false; error: { code: ErrorCode; message: string } } {
   return { ok: false, error: { code, message } };
@@ -137,6 +157,6 @@ const resolver = new Resolver();
 for (const name of Object.keys(handlers) as ResolverName[]) {
   resolver.define(name, (req: Req) => runCall(name, req));
 }
-registerKitResolvers(resolver);
+registerKitResolvers(resolver, { canViewJob });
 
 export const handler = resolver.getDefinitions();

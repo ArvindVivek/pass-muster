@@ -68,9 +68,9 @@ export function MathTab(_props: TabProps) {
             <div style={{ minWidth: 280 }}>
               <JobProgress
                 jobId={jobId}
-                onDone={(status) => {
+                onDone={(job) => {
                   setJobId(null);
-                  if (status === 'failed') setRunError('The check did not finish. Try again later.');
+                  if (job.status === 'failed') setRunError('The check did not finish. Try again later.');
                   void load();
                 }}
               />

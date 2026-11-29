@@ -118,7 +118,7 @@ describe('[ours] Check the math tab', () => {
   it('[ours] disables Run again and explains why when canRerun is false', async () => {
     setTransport(async () => ok(makeView({ canRerun: false })));
     render(<MathTab go={() => undefined} />);
-    expect(await screen.findByText('You can run this twice a day per site.')).toBeTruthy();
+    expect(await screen.findByText('You can run this once a day per site.')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Run again' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -135,6 +135,19 @@ describe('[ours] Check the math tab', () => {
     fireEvent.click(button);
     expect(await screen.findByText('Running the 40 test pairs: 3 of 40')).toBeTruthy();
     expect(calls).toContain('startEval');
+  });
+
+  it('[ours] a failed eval job says so: onDone gets the whole job, so the tab reads job.status', async () => {
+    const running = bridge.job;
+    bridge.job = { status: 'failed', step: 3, total: 40, message: 'The check stopped.' };
+    try {
+      setTransport(async (name) => (name === 'startEval' ? ok({ jobId: 'j2' }) : ok(makeView())));
+      render(<MathTab go={() => undefined} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Run again' }));
+      expect(await screen.findByText('The check did not finish. Try again later.')).toBeTruthy();
+    } finally {
+      bridge.job = running;
+    }
   });
 
   it('[ours] shows the error state when getMath fails, and retry calls again', async () => {

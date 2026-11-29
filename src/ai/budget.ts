@@ -34,11 +34,15 @@ export const SAMPLE_CHECK_TOKENS = 112_500;
 /** Why 42,700: the 40 eval pairs sum to 42,635 tokens by the rule above, rounded up. */
 export const EVAL_RUN_TOKENS = 42_700;
 
-/** Why 2: the kit's canRerun allows two eval runs per site per day (Kit rc1 finding 5). */
-export const EVAL_RUNS_PER_DAY = 2;
+/**
+ * Why 1: the kit's canRerun allows one eval run per set, per site, per day by default (kit
+ * v0.1.0), which is what the design asks for: a judge can re-check the numbers once, and a
+ * looping button cannot run up the bill.
+ */
+export const EVAL_RUNS_PER_DAY = 1;
 
 /** What Check the math says when the eval cannot run again today. Kept beside the number it states. */
-export const EVAL_LIMIT_TEXT = 'You can run this twice a day per site.';
+export const EVAL_LIMIT_TEXT = 'You can run this once a day per site.';
 
 /** Why 4: the evidence job runs 4 calls at once (PARALLEL_CALLS in src/jobs/evidenceJob.ts). */
 export const CALLS_IN_FLIGHT = 4;
@@ -50,12 +54,12 @@ export const CALLS_IN_FLIGHT = 4;
 export const HELD_BACK_PER_CALL = 1_250;
 
 /**
- * Why 220,000: one full sample check (112,500), two eval runs (85,400) and the room held back
- * for 4 running calls (5,000) come to 202,900. That leaves 17,100 tokens, enough to re-check
- * about 14 edited pages, in one day. The old 150,000 came from a 770-token guess per pair; at
- * the real rate it would stop the first eval run partway after a full sample check.
- * The kit reads the cap from the Forge variable LLM_DAILY_TOKENS_PER_INSTALL (default 150,000),
- * so the owner sets that variable to this value before the first deploy.
+ * Why 220,000: one full sample check (112,500), one eval run (42,700) and the room held back
+ * for 4 running calls (5,000) come to 160,200. That leaves 59,800 tokens, enough to re-check
+ * about 51 edited pages (or load the sample a second time partway) in one day. The kit's
+ * default of 150,000 would stop the eval run partway after a full sample check.
+ * src/index.ts passes this to the kit with init({ dailyTokens }). The Forge variable
+ * LLM_DAILY_TOKENS_PER_INSTALL still wins when set, so no owner step is needed before deploy.
  */
 export const DAILY_TOKEN_CAP = 220_000;
 

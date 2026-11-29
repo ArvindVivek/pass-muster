@@ -3,7 +3,6 @@
 // loading twice creates nothing new. The kit ensure* functions are keyed by external key, and the
 // co_ rows are matched by natural key (requirement, Jira key, requirement plus title) before they
 // are written. Every kit call runs inside withSeedTag(SEED_TAG), so removeAll deletes only our objects.
-import { asApp, route } from '@forge/api';
 import { evidenceInputHash } from '../ai/prompts/evidence';
 import { addDays, todayUtc } from '../engine/dates';
 import { getRequirement, requirements } from '../engine/table';
@@ -36,22 +35,6 @@ export interface UnseedState {
   kitRemoved: number;
   rows: repo.SeedDeleteCounts | null;
   settingsCleared: boolean;
-}
-
-const JIRA_KEY = /^[A-Z][A-Z0-9_]+-\d+$/;
-
-/**
- * The kit's ensureIssue returns the Jira issue id (for example '10042'). Plan items and the
- * Recheck search need the real key, so turn an id into its key. A value that already is a key
- * (the common case in tests) is returned as is.
- */
-async function resolveIssueKey(idOrKey: string): Promise<string> {
-  if (JIRA_KEY.test(idOrKey)) return idOrKey;
-  const r = await asApp().requestJira(route`/rest/api/3/issue/${idOrKey}?fields=summary`, { headers: { Accept: 'application/json' } });
-  if (r.status !== 200) throw new Error(`seed: could not read issue ${idOrKey} (status ${r.status})`);
-  const body = (await r.json()) as { key?: unknown };
-  if (typeof body.key !== 'string') throw new Error(`seed: issue ${idOrKey} has no key`);
-  return body.key;
 }
 
 function need<S>(state: S | undefined, step: string): S {
@@ -102,7 +85,8 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
             duedate: addDays(state.seedDay, gap.dueInDays),
           },
         }));
-        issueKeys[gap.reqId] = await resolveIssueKey(created);
+        // ensureIssue gives { id, key }; plan items and the Recheck search need the key.
+        issueKeys[gap.reqId] = created.key;
         await ctx.progress(`Created ${Object.keys(issueKeys).length} of ${SAMPLE_GAPS.length} work items.`);
       }
       return { ...state, issueKeys };
@@ -119,13 +103,13 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
       for (const page of EVIDENCE_PAGES) {
         evidenceRefs[page.id] = state.useConfluence
           ? await withSeedTag(SEED_TAG, () => ensurePage(`page:${page.id}`, SAMPLE_SPACE.key, page.title, toStorageFormat(page.text)))
-          : await resolveIssueKey(await withSeedTag(SEED_TAG, () => ensureIssue(`evidence:${page.id}`, {
+          : (await withSeedTag(SEED_TAG, () => ensureIssue(`evidence:${page.id}`, {
             projectKey: SAMPLE_PROJECT.key,
             issueType: 'Task',
             summary: page.title,
             description: page.text,
             labels: ['evidence'],
-          })));
+          }))).key;
         await ctx.progress(`Created ${Object.keys(evidenceRefs).length} of ${EVIDENCE_PAGES.length} evidence ${state.useConfluence ? 'pages' : 'work items'}.`);
       }
       return { ...state, evidenceRefs };

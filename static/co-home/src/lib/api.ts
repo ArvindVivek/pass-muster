@@ -20,8 +20,14 @@ async function bridgeTransport(name: string, payload: unknown): Promise<unknown>
 /** Shown when the call itself fails (network, timeout, a thrown resolver). */
 export const CALL_FAILED = 'Something went wrong. Try again in a moment.';
 
-/** The kit ErrorState title when a tab cannot load. The kit's own default does not name the app. */
+/**
+ * The kit ErrorState title when a tab cannot load. The kit's `appName` default ("<app> hit a
+ * problem") is vaguer, so the tabs pass this title instead.
+ */
 export const LOAD_FAILED = `${BRAND.displayName} could not load this. Try again.`;
+
+/** What the kit's JobProgress hands `onDone` (kit v0.1.0 passes the whole final job; its type is not exported). */
+export interface FinishedJob { status: string; message: string }
 
 function isEnvelope(value: unknown): value is ApiResult<unknown> {
   return typeof value === 'object' && value !== null && 'ok' in value && typeof (value as { ok: unknown }).ok === 'boolean';

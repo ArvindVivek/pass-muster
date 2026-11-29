@@ -17,7 +17,7 @@ import { ScoreHero, signed, type ScoreDelta } from '../components/ScoreHero';
 import { ShortestPath } from '../components/ShortestPath';
 import { WeakEvidence } from '../components/WeakEvidence';
 import { EmptyState, ErrorState, JobProgress, LoadingState } from '@kit/ui';
-import { invoke, LOAD_FAILED } from '../lib/api';
+import { invoke, LOAD_FAILED, type FinishedJob } from '../lib/api';
 import { color, space } from '../theme';
 import type { TabProps } from './types';
 
@@ -199,8 +199,8 @@ export function BoardTab({ go }: TabProps) {
       }
       setCheck({ jobId: res.data.jobId, starting: false, error: null });
     },
-    checkDone: (status: 'done' | 'failed') => {
-      setCheck({ jobId: null, starting: false, error: status === 'failed' ? 'The evidence check did not finish. Try again.' : null });
+    checkDone: (job: FinishedJob) => {
+      setCheck({ jobId: null, starting: false, error: job.status === 'failed' ? 'The evidence check did not finish. Try again.' : null });
       void load(true);
     },
     loadSample: async () => {
@@ -215,8 +215,8 @@ export function BoardTab({ go }: TabProps) {
       }
       setSeed({ jobId: res.data.jobId, starting: false, error: null });
     },
-    sampleDone: (status: 'done' | 'failed') => {
-      setSeed({ jobId: null, starting: false, error: status === 'failed' ? 'The sample company did not finish loading. Try again from Setup.' : null });
+    sampleDone: (job: FinishedJob) => {
+      setSeed({ jobId: null, starting: false, error: job.status === 'failed' ? 'The sample company did not finish loading. Try again from Setup.' : null });
       void load(false);
     },
   };

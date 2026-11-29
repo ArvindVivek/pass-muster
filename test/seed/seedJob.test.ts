@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = await vi.hoisted(async () => {
-  const { FakeTable } = await import('../kit-fakes/sql');
+  const { FakeTable } = await import('../../src/kit/testing/sql');
   type R = Record<string, unknown>;
   const settings = { projectKey: null as string | null, aiOn: true, confluenceSpaceKey: null as string | null, hasConfluence: null as boolean | null };
   return {
@@ -18,13 +18,12 @@ const h = await vi.hoisted(async () => {
     conditionalCalls: [] as unknown[],
     kit: {
       tag: null as string | null,
-      issues: new Map<string, { key: string; fields: Record<string, unknown> }>(),
+      issues: new Map<string, { id: string; key: string; fields: Record<string, unknown> }>(),
       pages: new Map<string, { id: string; title: string; body: string }>(),
       spaces: new Map<string, string>(),
       projects: new Map<string, string>(),
       counter: 40,
       untagged: 0,
-      numericIds: false,
     },
   };
 });
@@ -37,16 +36,18 @@ vi.mock('../../src/kit', () => {
       kit.tag = tag;
       try { return await fn(); } finally { kit.tag = null; }
     },
-    ensureProject: async (key: string) => { wrapped(); kit.projects.set(key, `p-${key}`); return `p-${key}`; },
+    ensureProject: async (key: string) => { wrapped(); kit.projects.set(key, `p-${key}`); return { id: `p-${key}`, key }; },
     ensureSpace: async (key: string) => { wrapped(); kit.spaces.set(key, `s-${key}`); return `s-${key}`; },
-    // Keys start at 41, so a job that assumed 'SECFIX-1' would be caught.
+    // Like the real kit, ensureIssue gives { id, key }. Keys start at 41, so a job that assumed
+    // 'SECFIX-1' would be caught; ids start at 10041, so a job that stored the id would be too.
     ensureIssue: async (externalKey: string, fields: Record<string, unknown>) => {
       wrapped();
       const found = kit.issues.get(externalKey);
-      if (found) return kit.numericIds ? found.key.slice('SECFIX-'.length) : found.key;
-      const key = `SECFIX-${++kit.counter}`;
-      kit.issues.set(externalKey, { key, fields });
-      return kit.numericIds ? key.slice('SECFIX-'.length) : key;
+      if (found) return { id: found.id, key: found.key };
+      const n = ++kit.counter;
+      const issue = { id: String(10_000 + n), key: `SECFIX-${n}`, fields };
+      kit.issues.set(externalKey, issue);
+      return { id: issue.id, key: issue.key };
     },
     ensurePage: async (externalKey: string, _space: string, title: string, body: string) => {
       wrapped();
@@ -64,18 +65,6 @@ vi.mock('../../src/kit', () => {
     },
   };
 });
-
-// The real kit returns the issue id ('10042'), not the key; the job reads the key back from Jira.
-vi.mock('@forge/api', () => ({
-  asApp: () => ({
-    requestJira: async (path: string) => {
-      const id = /issue\/(\d+)/.exec(path)?.[1];
-      const hit = [...h.kit.issues.values()].find((i) => i.key.endsWith(`-${id}`));
-      return { status: hit ? 200 : 404, json: async () => ({ key: hit?.key }) };
-    },
-  }),
-  route: (s: TemplateStringsArray, ...v: unknown[]) => s.reduce((a, p, i) => a + p + String(v[i] ?? ''), ''),
-}));
 
 vi.mock('../../src/store/settings', () => ({
   getSettings: async () => ({ ...h.settings }),
@@ -162,7 +151,6 @@ beforeEach(() => {
   h.kit.issues.clear(); h.kit.pages.clear(); h.kit.spaces.clear(); h.kit.projects.clear();
   h.kit.counter = 40;
   h.kit.untagged = 0;
-  h.kit.numericIds = false;
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-01T10:00:00Z'));
 });
@@ -194,12 +182,13 @@ describe('the seed job', () => {
     expect(h.kit.untagged).toBe(0);
   });
 
-  it('[ours] when the kit returns issue ids, the plan items still get the real Jira keys', async () => {
-    h.kit.numericIds = true;
+  it('[ours] the plan items get the real Jira keys from ensureIssue, never the issue ids', async () => {
     await seed();
     for (const g of SAMPLE_GAPS) {
       const row = h.tables.plan.rows.find((r) => r.reqId === g.reqId)!;
-      expect(row.jiraKey).toBe(h.kit.issues.get(`gap:${g.reqId}`)!.key);
+      const issue = h.kit.issues.get(`gap:${g.reqId}`)!;
+      expect(row.jiraKey).toBe(issue.key);
+      expect(row.jiraKey).not.toBe(issue.id);
       expect(row.jiraKey).toMatch(/^SECFIX-\d+$/);
     }
   });

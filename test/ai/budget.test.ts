@@ -1,6 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('@forge/llm', async () => (await import('../kit-fakes/llm')).llmModule());
+import { describe, expect, it } from 'vitest';
 
 import evalSet from '../../eval/co-evidence-40.json';
 import paperSet from '../../eval/paper-test-10.json';
@@ -13,7 +11,8 @@ import { buildEvidenceUser, EVIDENCE_MAX_OUTPUT_TOKENS, EVIDENCE_SYSTEM, type Ev
 import { getRequirement } from '../../src/engine/table';
 import type { ReqId } from '../../src/engine/types';
 import { PARALLEL_CALLS } from '../../src/jobs/evidenceJob';
-import { CHARS_PER_TOKEN_ESTIMATE, ENV_DEFAULTS } from '../../src/kit/config';
+import { KIT_CONFIG_DEFAULTS } from '../../src/kit/app-config';
+import { CHARS_PER_TOKEN_ESTIMATE } from '../../src/kit/config';
 import { EVIDENCE_PAGES } from '../../src/seed/evidenceTexts';
 
 interface SetItem { id: string; reqId: string; evidenceTitle: string; evidenceKind: string; evidenceText: string }
@@ -72,16 +71,17 @@ describe('[design 12] the daily AI token budget', () => {
     }
   });
 
-  it('[design 12] a sample check, two eval runs and the held-back room fit under the cap', () => {
+  it('[design 12] a sample check, the day\'s one eval run and the held-back room fit under the cap', () => {
+    expect(EVAL_RUNS_PER_DAY).toBe(KIT_CONFIG_DEFAULTS.evalRerunsPerDay);
     expect(PLANNED_DAY_TOKENS).toBe(SAMPLE_CHECK_TOKENS + EVAL_RUNS_PER_DAY * EVAL_RUN_TOKENS + 4 * HELD_BACK_PER_CALL);
-    expect(PLANNED_DAY_TOKENS).toBe(202_900);
+    expect(PLANNED_DAY_TOKENS).toBe(160_200);
     expect(PLANNED_DAY_TOKENS).toBeLessThanOrEqual(DAILY_TOKEN_CAP);
-    expect(SPARE_RECHECK_PAIRS).toBe(14);
+    expect(SPARE_RECHECK_PAIRS).toBe(51);
   });
 
-  it('[design 12] the kit default of 150,000 would stop the first eval run after a sample check', () => {
-    expect(ENV_DEFAULTS.dailyTokensPerInstall).toBe(150_000);
-    expect(ENV_DEFAULTS.dailyTokensPerInstall - SAMPLE_CHECK_TOKENS).toBeLessThan(EVAL_RUN_TOKENS);
+  it('[design 12] the kit default of 150,000 would stop the eval run after a sample check', () => {
+    expect(KIT_CONFIG_DEFAULTS.dailyTokens).toBe(150_000);
+    expect(KIT_CONFIG_DEFAULTS.dailyTokens - SAMPLE_CHECK_TOKENS).toBeLessThan(EVAL_RUN_TOKENS);
   });
 
   it('[design 12] no sample or eval pair holds back more than the budget allows per call', () => {

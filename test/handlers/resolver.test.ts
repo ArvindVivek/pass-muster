@@ -2,20 +2,23 @@
 // the platform's principal only, permissions per call, ApiResult envelopes, plain errors.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@forge/llm', async () => (await import('../kit-fakes/llm')).llmModule());
-vi.mock('@forge/kvs', async () => (await import('../kit-fakes/kvs')).kvsModule());
-vi.mock('@forge/api', async () => (await import('../kit-fakes/api')).apiModule());
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
+// The kit's fake app context has no appAri (kit v0.1.0), and Setup builds the MCP link from it.
+vi.mock('@forge/api', async () => {
+  const api = await (await import('../../src/kit/testing/api')).apiModule();
+  return { ...api, getAppContext: () => ({ ...api.getAppContext(), appAri: { appId: 'fake-app-id' } }) };
+});
 vi.mock('../../src/store/repo', async () => (await import('../services/fakeRepo')).repoModule());
 
 const kit = vi.hoisted(() => ({
-  enqueued: [] as { type: string; payload: unknown; key: string }[],
+  enqueued: [] as { type: string; payload: unknown; key: string; owner: unknown }[],
   rerun: true,
   lastRanAt: null as string | null,
 }));
 vi.mock('../../src/kit', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  enqueue: async (type: string, payload: unknown, key: string) => {
-    kit.enqueued.push({ type, payload, key });
+  enqueue: async (type: string, payload: unknown, key: string, options?: { owner?: unknown }) => {
+    kit.enqueued.push({ type, payload, key, owner: options?.owner });
     return { jobId: `job-${kit.enqueued.length}` };
   },
   getJob: async (jobId: string) => ({ jobId, status: 'running', progress: 'Working', result: null, error: null }),
@@ -25,10 +28,10 @@ vi.mock('../../src/kit', async (importOriginal) => ({
   canRerun: async () => kit.rerun,
 }));
 
-import { fakeApi } from '../kit-fakes/api';
-import { fakeKvs } from '../kit-fakes/kvs';
+import { fakeApi } from '../../src/kit/testing/api';
+import { fakeKvs } from '../../src/kit/testing/kvs';
 import { db, fakeRepo, seedLikeTheJob } from '../services/fakeRepo';
-import { evidenceDigest, handler, handlers, RESOLVER_ERROR } from '../../src/handlers/resolver';
+import { canViewJob, evidenceDigest, handler, handlers, RESOLVER_ERROR } from '../../src/handlers/resolver';
 import { CALL_PERMISSION, type ApiResult } from '../../src/contracts';
 import { clearPermissionCache, NEEDS_SETUP_MESSAGE } from '../../src/services/access';
 import { EVAL_LIMIT_TEXT } from '../../src/ai/budget';
@@ -42,10 +45,10 @@ const EDITOR: Grant = { BROWSE_PROJECTS: true, EDIT_ISSUES: true, ADMINISTER: fa
 const ADMIN: Grant = { BROWSE_PROJECTS: true, EDIT_ISSUES: true, ADMINISTER: true };
 
 function jiraSays(g: Grant): void {
-  fakeApi.on('GET', /^\/rest\/api\/3\/mypermissions\?/, {
+  fakeApi.on('GET', /^\/rest\/api\/3\/mypermissions\?/, () => ({
     status: 200,
     body: { permissions: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, { havePermission: v }])) },
-  });
+  }));
 }
 
 /** One call the way Forge makes it: the principal is the only identity the resolver sees. */
@@ -63,8 +66,8 @@ beforeEach(async () => {
   kit.rerun = true;
   await seedLikeTheJob('acc-owner', '2026-11-28');
   await updateSettings({ projectKey: 'SECFIX', aiOn: false });
-  fakeApi.on('GET', /^\/rest\/api\/3\/project\/search\?/, { status: 200, body: { values: [{ key: 'SECFIX', name: 'Security fix plan' }] } });
-  fakeApi.on('GET', '/wiki/api/v2/spaces?limit=1', { status: 404 });
+  fakeApi.on('GET', /^\/rest\/api\/3\/project\/search\?/, () => ({ status: 200, body: { values: [{ key: 'SECFIX', name: 'Security fix plan' }] } }));
+  fakeApi.on('GET', /^\/wiki\/api\/v2\/spaces\?limit=1$/, () => ({ status: 404 }));
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -119,7 +122,7 @@ describe('identity and permissions', () => {
     const r = await call('getBoard', {}, null);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.code).toBe('FORBIDDEN');
-    expect(fakeApi.callsTo(/mypermissions/)).toHaveLength(0);
+    expect(fakeApi.find('GET', /mypermissions/)).toHaveLength(0);
   });
 
   it('[design 5] Setup is for Jira admins only', async () => {
@@ -170,14 +173,14 @@ describe('the calls', () => {
 
   it('[design 2] recheck returns the count newly ready and the board', async () => {
     const key = (await fakeRepo.listPlanItems(SAMPLE_GAPS[0]!.reqId))[0]!.jiraKey!;
-    fakeApi.on('POST', '/rest/api/3/search/jql', { status: 200, body: { issues: [{ key, fields: { status: { statusCategory: { key: 'done' } } } }] } });
+    fakeApi.on('POST', '/rest/api/3/search/jql', () => ({ status: 200, body: { issues: [{ key, fields: { status: { statusCategory: { key: 'done' } } } }] } }));
     const r = await call<{ ready: number; board: { score: { score: number } } }>('recheck');
     expect(r.ok && r.data.ready).toBe(1);
     expect(r.ok && r.data.board.score.score).toBe(84);
   });
 
   it('[design 5] exportCsv names the file by today and guards the cells', async () => {
-    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, { status: 200, body: { values: [] } });
+    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, () => ({ status: 200, body: { values: [] } }));
     const r = await call<{ filename: string; csv: string }>('exportCsv');
     expect(r.ok).toBe(true);
     if (r.ok) {
@@ -243,6 +246,28 @@ describe('the calls', () => {
     expect(kit.enqueued.at(-1)!.type).toBe(JOB.unseed);
   });
 
+  it('[ours] every job records the caller as its owner, so kit.getJob shows them its messages', async () => {
+    await call('startEvidenceCheck', {}, 'acc-e');
+    await call('startEval', {}, 'acc-v');
+    await call('seedSample', {}, 'acc-s');
+    await call('removeSample', {}, 'acc-r');
+    expect(kit.enqueued.map((e) => [e.type, e.owner])).toEqual([
+      [JOB.evidence, 'acc-e'], [JOB.eval, 'acc-v'], [JOB.seed, 'acc-s'], [JOB.unseed, 'acc-r'],
+    ]);
+  });
+
+  it('[ours] another person sees a job they could have started: admins the admin jobs, readers the evidence check', async () => {
+    const as = (accountId: string | undefined) => ({ context: { accountId } });
+    jiraSays(VIEWER);
+    expect(await canViewJob(as('acc-viewer'), { type: JOB.evidence })).toBe(true);
+    for (const type of [JOB.seed, JOB.unseed, JOB.eval]) expect(await canViewJob(as('acc-viewer'), { type })).toBe(false);
+    clearPermissionCache();
+    jiraSays(ADMIN);
+    for (const type of [JOB.seed, JOB.unseed, JOB.eval, JOB.evidence]) expect(await canViewJob(as('acc-admin'), { type })).toBe(true);
+    expect(await canViewJob(as('acc-admin'), { type: 'other.job' })).toBe(false);
+    expect(await canViewJob(as(undefined), { type: JOB.evidence })).toBe(false);
+  });
+
   it('[design 5] getJob passes through to the kit; getMath reports the rule tests', async () => {
     const j = await call<{ jobId: string }>('getJob', { jobId: 'job-9' });
     expect(j.ok && j.data.jobId).toBe('job-9');
@@ -252,7 +277,7 @@ describe('the calls', () => {
   });
 
   it('[design 5] setConditionalDate returns the plan view with a deadline', async () => {
-    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, { status: 200, body: { values: [] } });
+    fakeApi.on('GET', /^\/rest\/api\/3\/user\/bulk\?/, () => ({ status: 200, body: { values: [] } }));
     const r = await call<{ deadline: string }>('setConditionalDate', { date: '2026-11-01' });
     expect(r.ok && r.data.deadline).toBe('2027-04-30');
   });

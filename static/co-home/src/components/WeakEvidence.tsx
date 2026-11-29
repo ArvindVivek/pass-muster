@@ -8,6 +8,7 @@ import WarningIcon from '@atlaskit/icon/core/warning';
 import { token } from '@atlaskit/tokens';
 import type { BoardView, ReqRow } from '@contracts';
 import { JobProgress } from '@kit/ui';
+import type { FinishedJob } from '../lib/api';
 import { color, space } from '../theme';
 import { MONO, pointsText } from './RequirementList';
 
@@ -26,7 +27,7 @@ export interface WeakEvidenceProps {
   starting: boolean;
   error: string | null;
   onCheck: () => void;
-  onJobDone: (status: 'done' | 'failed') => void;
+  onJobDone: (job: FinishedJob) => void;
 }
 
 export function WeakEvidence({ weak, rows, aiOn, jobId, starting, error, onCheck, onJobDone }: WeakEvidenceProps) {

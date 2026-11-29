@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-// src/index.ts loads the kit barrel, which pulls in @forge/llm; the real one needs the Forge runtime.
-vi.mock('@forge/llm', async () => (await import('./kit-fakes/llm')).llmModule());
-
+import { DAILY_TOKEN_CAP } from '../src/ai/budget';
 import { BRAND } from '../src/brand';
 import { CALL_PERMISSION } from '../src/contracts';
 import * as handlers from '../src/index';
-import { installTrigger, jobConsumer, reaperTrigger } from '../src/kit';
+import { appConfig, installTrigger, jobConsumer, reaperTrigger } from '../src/kit';
+import { readEnv } from '../src/kit/config';
 import { registeredMigrations } from '../src/kit/sql/migrations';
 import { APP_MIGRATIONS } from '../src/store/schema';
 
@@ -37,6 +36,11 @@ describe('brand and manifest', () => {
     expect(handlers.kitReaper).toBe(reaperTrigger);
     expect(handlers.kitInstall).toBe(installTrigger);
     expect(registeredMigrations()).toEqual(APP_MIGRATIONS);
+  });
+
+  it('[design 12] loading src/index.ts gives the kit our daily cap and our name', () => {
+    expect(appConfig()).toMatchObject({ dailyTokens: DAILY_TOKEN_CAP, appName: BRAND.displayName });
+    expect(readEnv({}).dailyTokensPerInstall).toBe(220_000);
   });
 
   it('[ours] the manifest declares the llm module and the kit job queue from day one', () => {
