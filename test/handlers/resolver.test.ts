@@ -15,13 +15,25 @@ const kit = vi.hoisted(() => ({
   rerun: true,
   lastRanAt: null as string | null,
 }));
+// The kit's job store, for kit.getJob: one row per id, read through the kit's own readJob seam.
+const jobs = vi.hoisted(() => ({
+  rows: new Map<string, { type: string; owner: string | null; status: 'running' | 'done'; message: string; state?: unknown }>(),
+}));
+vi.mock('../../src/kit/jobs', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readJob: async (jobId: string) => {
+    const row = jobs.rows.get(jobId);
+    if (!row) return { status: { status: 'failed', step: 0, total: 0, message: 'This job was not found.' }, info: null };
+    const status = { status: row.status, step: 3, total: 3, message: row.message, ...(row.state === undefined ? {} : { state: row.state }) };
+    return { status, info: { jobId, type: row.type, owner: row.owner } };
+  },
+}));
 vi.mock('../../src/kit', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   enqueue: async (type: string, payload: unknown, key: string, options?: { owner?: unknown }) => {
     kit.enqueued.push({ type, payload, key, owner: options?.owner });
     return { jobId: `job-${kit.enqueued.length}` };
   },
-  getJob: async (jobId: string) => ({ jobId, status: 'running', progress: 'Working', result: null, error: null }),
   lastEval: async () => (kit.lastRanAt === null ? null : {
     setId: 'co-evidence-40', n: 40, metrics: {}, labelsHash: 'h', promptHash: 'p', ranAt: kit.lastRanAt,
   }),
@@ -268,9 +280,40 @@ describe('the calls', () => {
     expect(await canViewJob(as(undefined), { type: JOB.evidence })).toBe(false);
   });
 
-  it('[design 5] getJob passes through to the kit; getMath reports the rule tests', async () => {
-    const j = await call<{ jobId: string }>('getJob', { jobId: 'job-9' });
-    expect(j.ok && j.data.jobId).toBe('job-9');
+  it('[ours] there is no app getJob: job status comes only from the kit resolver', async () => {
+    expect(Object.keys(handlers)).not.toContain('getJob');
+    expect(Object.keys(CALL_PERMISSION)).not.toContain('getJob');
+    await expect(call('getJob', { jobId: 'job-9' })).rejects.toThrow();
+  });
+
+  it('[ours] kit.getJob shows messages and state to the owner and canViewJob, progress only to everyone else', async () => {
+    const summary = { pairs: [], forAi: [], found: 3, aiStopped: null, summary: { listed: 3, sentToAi: 2 } };
+    jobs.rows.set('ev', { type: JOB.evidence, owner: 'acc-owner', status: 'done', message: 'Checking evidence: 2 of 2.', state: summary });
+    jobs.rows.set('eval', { type: JOB.eval, owner: 'acc-admin', status: 'running', message: 'Checking the 40 pairs against their requirements' });
+    const full = { status: 'done', step: 3, total: 3, message: 'Checking evidence: 2 of 2.', state: summary };
+    try {
+      // The owner, with no Jira permission needed.
+      jiraSays({ BROWSE_PROJECTS: false, EDIT_ISSUES: false, ADMINISTER: false });
+      expect(await call('kit.getJob', { jobId: 'ev' }, 'acc-owner')).toEqual(full);
+      // A stranger with no permission: progress only, no message and no state.
+      expect(await call('kit.getJob', { jobId: 'ev' }, 'acc-stranger')).toEqual({ status: 'done', step: 3, total: 3, message: 'All done.' });
+      expect(await call('kit.getJob', { jobId: 'ev' }, null)).toEqual({ status: 'done', step: 3, total: 3, message: 'All done.' });
+      // A reader could have started the evidence check, so sees it; the admin-only eval stays progress only.
+      clearPermissionCache();
+      jiraSays(VIEWER);
+      expect(await call('kit.getJob', { jobId: 'ev' }, 'acc-viewer')).toEqual(full);
+      expect(await call('kit.getJob', { jobId: 'eval' }, 'acc-viewer')).toEqual({ status: 'running', step: 3, total: 3, message: 'Working on it.' });
+      clearPermissionCache();
+      jiraSays(ADMIN);
+      expect(await call('kit.getJob', { jobId: 'eval' }, 'acc-other-admin')).toEqual({
+        status: 'running', step: 3, total: 3, message: 'Checking the 40 pairs against their requirements',
+      });
+    } finally {
+      jobs.rows.clear();
+    }
+  });
+
+  it('[design 5] getMath reports the rule tests', async () => {
     const m = await call<{ canRerun: boolean; baselines: unknown[] }>('getMath');
     expect(m.ok && m.data.canRerun).toBe(true);
     expect(m.ok && m.data.baselines.length).toBeGreaterThan(0);

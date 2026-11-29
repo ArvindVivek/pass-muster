@@ -5,7 +5,7 @@
 // from the URL: ?state=seeded (default), ?state=empty, ?state=unassessed, ?ai=off, ?today=YYYY-MM-DD,
 // ?fail=<call>[,<call>] (those calls answer INTERNAL, for the error states).
 import type {
-  AssessmentRow, BoardView, JobView, MathView, PlanView, ReqRow, ResolverCalls, ResolverName, RowFlag, SetupView, WeakItem,
+  AssessmentRow, BoardView, MathView, PlanView, ReqRow, ResolverCalls, ResolverName, RowFlag, SetupView, WeakItem,
 } from '@contracts';
 import {
   checkPlan, computeScore, requirements, RULES_CHECKED_ON, shortestPath, type EngineState, type ReqId, type Status,
@@ -16,6 +16,7 @@ import { reqIdByNumber } from '@engine/table';
 import { DAILY_TOKEN_CAP, EVAL_LIMIT_TEXT, EVAL_RUNS_PER_DAY, SAMPLE_CHECK_TOKENS } from '../../../../src/ai/budget';
 import { SAMPLE_PROJECT, SAMPLE_SPECIAL, sampleEngineState } from '../../../../src/seed/sampleCompany';
 import ruleTests from '../../../../src/generated/rule-tests.json';
+import type { JobStatus } from '../../../../src/kit/types';
 
 type Handler<N extends ResolverName> = (payload: ResolverCalls[N]['payload']) => ResolverCalls[N]['data'];
 type Fail = { ok: false; error: { code: 'BAD_INPUT' | 'NOT_FOUND' | 'CONFLICT'; message: string } };
@@ -276,17 +277,6 @@ const handlers: { [N in ResolverName]: Handler<N> } = {
     return row;
   },
   startEvidenceCheck: () => newJob('evidence', 96),
-  getJob: ({ jobId }) => {
-    const job = db.jobs.get(jobId);
-    if (!job) throw fail('NOT_FOUND', 'That job is not running.');
-    const steps = Math.floor((Date.now() - job.startedAt) / STEP_MS);
-    const stride = Math.max(1, Math.ceil(job.total / 5));
-    job.step = Math.min(job.total, steps * stride);
-    const done = job.step >= job.total;
-    if (done && !job.finished) { job.finished = true; finishJob(job); }
-    const view: JobView = { status: done ? 'done' : 'running', step: job.step, total: job.total, message: done ? 'Done' : JOB_TEXT[job.kind](job.step, job.total) };
-    return view;
-  },
   getMath: () => mathView(),
   startEval: () => {
     if (db.evalRuns >= EVAL_RUNS_PER_DAY) throw fail('CONFLICT', EVAL_LIMIT_TEXT);
@@ -326,10 +316,15 @@ export async function mockKitCall(name: string, payload: unknown): Promise<unkno
   await new Promise((r) => setTimeout(r, LATENCY_MS));
   if (name === 'kit.getJob') {
     const jobId = (payload as { jobId?: unknown } | undefined)?.jobId;
-    if (typeof jobId !== 'string' || !db.jobs.has(jobId)) {
-      return { status: 'failed', step: 0, total: 0, message: 'This job was not found.' };
-    }
-    return handlers.getJob({ jobId });
+    const job = typeof jobId === 'string' ? db.jobs.get(jobId) : undefined;
+    if (!job) return { status: 'failed', step: 0, total: 0, message: 'This job was not found.' };
+    const steps = Math.floor((Date.now() - job.startedAt) / STEP_MS);
+    const stride = Math.max(1, Math.ceil(job.total / 5));
+    job.step = Math.min(job.total, steps * stride);
+    const done = job.step >= job.total;
+    if (done && !job.finished) { job.finished = true; finishJob(job); }
+    const status: JobStatus = { status: done ? 'done' : 'running', step: job.step, total: job.total, message: done ? 'Done' : JOB_TEXT[job.kind](job.step, job.total) };
+    return status;
   }
   if (name === 'kit.limits') {
     const midnight = new Date(`${today}T00:00:00.000Z`);

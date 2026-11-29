@@ -50,6 +50,7 @@ describe('brand and manifest', () => {
   });
 
   it('[ours] every resolver call has a permission', () => {
-    expect(Object.keys(CALL_PERMISSION)).toHaveLength(18);
+    // 17 since the app getJob was deleted: job status comes only from kit.getJob.
+    expect(Object.keys(CALL_PERMISSION)).toHaveLength(17);
   });
 });

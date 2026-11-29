@@ -66,7 +66,7 @@ describe('the permission matrix with project SECFIX set', () => {
     const allowed = new Set<string>();
     for (const [call, need] of Object.entries(CALL_PERMISSION)) if (await hasPermission('acc-v', need)) allowed.add(call);
     expect([...allowed].sort()).toEqual(
-      ['exportCsv', 'getBoard', 'getJob', 'getMath', 'getPlan', 'getSetup', 'recheck', 'startEvidenceCheck'],
+      ['exportCsv', 'getBoard', 'getMath', 'getPlan', 'getSetup', 'recheck', 'startEvidenceCheck'],
     );
   });
 

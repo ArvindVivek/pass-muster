@@ -58,9 +58,6 @@ export interface AssessmentRow {
   savedBy: string; savedAt: string;
 }
 
-/** The kit getJob() shape (contract.md Part 1). */
-export interface JobView { status: 'queued' | 'running' | 'done' | 'failed'; step: number; total: number; message: string }
-
 export interface MathView { ruleTests: RuleTestReport; lastEval: EvalResult | null; baselines: BaselineRow[]; canRerun: boolean }
 
 export interface EvidenceRef { kind: EvidenceKind; ref: string }
@@ -78,7 +75,6 @@ export interface ResolverCalls {
   exportCsv: { payload: Record<string, never>; data: { filename: string; csv: string } };
   saveAssessment: { payload: Record<string, never>; data: AssessmentRow };
   startEvidenceCheck: { payload: { reqId?: string }; data: { jobId: string } };
-  getJob: { payload: { jobId: string }; data: JobView };
   getMath: { payload: Record<string, never>; data: MathView };
   startEval: { payload: Record<string, never>; data: { jobId: string } };
   getSetup: { payload: Record<string, never>; data: SetupView };
@@ -101,7 +97,6 @@ export const CALL_PERMISSION: Record<ResolverName, 'BROWSE_PROJECTS' | 'EDIT_ISS
   exportCsv: 'BROWSE_PROJECTS',
   saveAssessment: 'EDIT_ISSUES',
   startEvidenceCheck: 'BROWSE_PROJECTS',
-  getJob: 'ANY',
   getMath: 'BROWSE_PROJECTS',
   startEval: 'ADMINISTER',
   getSetup: 'ANY',

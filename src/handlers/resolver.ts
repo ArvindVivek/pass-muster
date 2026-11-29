@@ -11,7 +11,7 @@ import { getRequirement } from '../engine/table';
 import { baselineRows, EVAL_SET_ID } from '../eval/runEvidenceEval';
 import ruleTests from '../generated/rule-tests.json';
 import { JOB, idemKey } from '../jobs/register';
-import { canRerun, enqueue, getJob, lastEval, registerKitResolvers } from '../kit';
+import { canRerun, enqueue, lastEval, registerKitResolvers } from '../kit';
 import { saveAssessment } from '../services/assessment';
 import { buildBoard } from '../services/board';
 import { confirmReady, linkEvidence, setStatus, unlinkEvidence } from '../services/confirm';
@@ -92,10 +92,6 @@ export const handlers: { [N in ResolverName]: Handler<N> } = {
   },
   saveAssessment: (_p, accountId) => saveAssessment(accountId),
   startEvidenceCheck: (p, accountId) => startEvidenceCheck(p.reqId, accountId),
-  getJob: async (p) => {
-    if (typeof p.jobId !== 'string' || p.jobId === '') throw new CallError('BAD_INPUT', 'That job is not running.');
-    return getJob(p.jobId);
-  },
   getMath: () => mathView(),
   startEval: async (_p, accountId) => {
     if (!(await canRerun(EVAL_SET_ID))) throw new CallError('CONFLICT', EVAL_LIMIT_TEXT);
@@ -157,6 +153,9 @@ const resolver = new Resolver();
 for (const name of Object.keys(handlers) as ResolverName[]) {
   resolver.define(name, (req: Req) => runCall(name, req));
 }
+// Job status has no app resolver: the UI polls kit.getJob, which shows a job's messages and
+// finished state only to its owner (enqueue's { owner }) and to whom canViewJob allows, and
+// progress only to everyone else.
 registerKitResolvers(resolver, { canViewJob });
 
 export const handler = resolver.getDefinitions();
