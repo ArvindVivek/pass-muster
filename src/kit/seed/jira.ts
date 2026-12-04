@@ -3,6 +3,7 @@
 // status only, never a response body (CLAUDE.md rule 2).
 import { asApp, asUser, route } from '@forge/api';
 import { currentJob } from '../internal/context';
+import { KitHttpError } from '../internal/errors';
 
 export type Caller = 'app' | 'user';
 
@@ -49,8 +50,8 @@ async function readIdAndKey(response: { json(): Promise<unknown> }, what: string
   return { id: String(body.id), key: body.key };
 }
 
-function failed(what: string, status: number): Error {
-  return new Error(`seed: ${what} failed (status ${status})`);
+function failed(what: string, status: number): KitHttpError {
+  return new KitHttpError(`seed: ${what} failed (status ${status})`, status);
 }
 
 /** 200 means it exists, 404 means it is gone; anything else is an error (never recreate on a 500). */

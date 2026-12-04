@@ -2,13 +2,14 @@
 // Deleting a request and reading or deleting a comment go through the platform issue API in
 // jira.ts, because the JSM API has no delete.
 import { route } from '@forge/api';
+import { KitHttpError } from '../internal/errors';
 import type { RequestFields } from '../types';
 import { jiraAs, type Caller } from './jira';
 
 const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
 
-function failed(what: string, status: number): Error {
-  return new Error(`seed: ${what} failed (status ${status})`);
+function failed(what: string, status: number): KitHttpError {
+  return new KitHttpError(`seed: ${what} failed (status ${status})`, status);
 }
 
 // Why 50: the page size the servicedesk list accepts without a cap surprise; one page covers any
@@ -48,7 +49,7 @@ export async function createRequest(serviceDeskId: string, fields: RequestFields
     // request type needs a description, though its field list marks only summary as required).
     const reply = (await r.json().catch(() => null)) as { errorMessage?: unknown } | null;
     const why = typeof reply?.errorMessage === 'string' ? `: ${reply.errorMessage.slice(0, ERROR_TEXT_MAX)}` : '';
-    throw new Error(`seed: create request failed (status ${r.status})${why}`);
+    throw new KitHttpError(`seed: create request failed (status ${r.status})${why}`, r.status);
   }
   const body = (await r.json().catch(() => null)) as { issueId?: unknown } | null;
   if (!body || (typeof body.issueId !== 'string' && typeof body.issueId !== 'number')) throw new Error('seed: create request reply had no issueId');

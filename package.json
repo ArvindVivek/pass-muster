@@ -1,6 +1,6 @@
 {
   "name": "pass-muster",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "private": true,
   "description": "Pass Muster: the NIST SP 800-171 working score and fix-plan rules from Jira fix work. A Forge app for Codegeist 2026.",
   "license": "MIT",

@@ -2,11 +2,12 @@
 // Checked live on cg26-build (2026-12-04): space create and delete use the v1 endpoints
 // (/wiki/rest/api/space); the space check and pages use v2 (/wiki/api/v2/spaces, /pages).
 import { asApp, route } from '@forge/api';
+import { KitHttpError } from '../internal/errors';
 
 const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
 
-function failed(what: string, status: number): Error {
-  return new Error(`seed: ${what} failed (status ${status})`);
+function failed(what: string, status: number): KitHttpError {
+  return new KitHttpError(`seed: ${what} failed (status ${status})`, status);
 }
 
 /** Creates a space and returns its key (the key is what pages and delete need). */
