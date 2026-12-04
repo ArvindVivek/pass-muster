@@ -1,6 +1,6 @@
 # Pass Muster build status (Dec 4, 2026)
 
-**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.14.0, one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
+**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.15.0 (kit v0.2.8), one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
 
 ### Live bring-up (Dec 3 and 4)
 - **Bugs found live and fixed, each with a test:**
@@ -24,8 +24,8 @@
   - Test (a), without the Confluence installation: MCP answered 84 from the Jira switch alone, but `asApp()` Confluence calls failed. Unseed could not delete the 21 SECEV pages, and the probe stored "no Confluence". So that route is out.
   - Test (b), Jira required and Confluence optional: one installation id for both. On one-atlas-jjei, Load in Jira and then MCP `get-score` gave 84 of 110 with 12 gaps, the same as the page. SECEV pages were reused with no duplicates. Remove and Load on cg26-build also passed.
   - MCP and Rovo actions now say "No assessment found on this site yet. Open Pass Muster in Jira first." instead of scoring an empty store.
-  - one-atlas-jjei was reinstalled on Dec 4 (now `45e5dd40`, Jira plus Confluence) and reseeded to 84; the MCP check has not been repeated on the new installation (it needs a new OAuth consent, and maybe the admin switch again).
-  - Still pending: the production install link, checked at U9.
+  - one-atlas-jjei was reinstalled on Dec 4 (now `45e5dd40`, Jira plus Confluence) and reseeded to 84. MCP parity rechecked there (Dec 4, 2.15.0): the consent offered only cg26-build until the site admin turned on "Expose tools to MCP-compatible apps" (admin.atlassian.com, site one-atlas-jjei, Connected apps, Pass Muster, Details, TOOLS: Enable tools); then `get-score_development` gave 84 of 110 with 12 gaps, the same as the page, and `check-plan_development` the same No. Switch turned back off, token deleted.
+  - Still pending: the production install link, checked at U9. Answers drafted in `docs/distribution.md` (with `docs/privacy.md` and `docs/terms.md`); nothing is saved until the owner confirms the vendor details.
 - **Live dark capture done (Dec 4):** `docs/screens/live/*-dark.png`. The duplicate title and the "build 0.1.0" seen there were fixed in 2.8.0: Jira's title only, and "build 2.8.0" from `package.json`. Since 2.14.0 the title is hidden by the kit's `AppShell hideTitle` (v0.2.3), not CSS.
 
 ## Earlier offline status (Nov 29)
