@@ -1,6 +1,6 @@
 # Pass Muster build status (Dec 4, 2026)
 
-**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.13.0, one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
+**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.14.0, one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
 
 ### Live bring-up (Dec 3 and 4)
 - **Bugs found live and fixed, each with a test:**
@@ -26,7 +26,7 @@
   - MCP and Rovo actions now say "No assessment found on this site yet. Open Pass Muster in Jira first." instead of scoring an empty store.
   - one-atlas-jjei was reinstalled on Dec 4 (now `45e5dd40`, Jira plus Confluence) and reseeded to 84; the MCP check has not been repeated on the new installation (it needs a new OAuth consent, and maybe the admin switch again).
   - Still pending: the production install link, checked at U9.
-- **Live dark capture done (Dec 4):** `docs/screens/live/*-dark.png`. The duplicate title and the "build 0.1.0" seen there were fixed in 2.8.0: Jira's title only, and "build 2.8.0" from `package.json`.
+- **Live dark capture done (Dec 4):** `docs/screens/live/*-dark.png`. The duplicate title and the "build 0.1.0" seen there were fixed in 2.8.0: Jira's title only, and "build 2.8.0" from `package.json`. Since 2.14.0 the title is hidden by the kit's `AppShell hideTitle` (v0.2.3), not CSS.
 
 ## Earlier offline status (Nov 29)
 
@@ -82,7 +82,7 @@ Typecheck, lint (0 warnings) and the build passed at every commit.
 - **KG3 paper test:** run 1 failed (2 of 10 wrong; an HVAC-contractor page was called On topic for MA.L2-3.7.6). The prompt got one scope rule, as the design allows once. Run 2 passed: 1 of 10 wrong, and 0 Off topic pages were called On topic. Both runs together cost about $0.003. The 40-set was never used for tuning. Details are in the README kill-gate table.
 
 ## Kit findings (rc1, rechecked for v0.1.0)
-The kit is vendored at `v0.1.1` (d6faeef, synced Nov 28; v0.1.1 is additive, and the findings below still describe v0.1.0 behavior). It was at `v0.1.0` (3d4614f, synced from rc1 8fc8a7f) in `src/kit/`, and `kit:check` runs first in `gate:local`. In each case below, the app side was adapted and the kit was not edited. Where v0.1.0 changed a finding, the item says so.
+The kit is vendored at `v0.2.3` (4089a68, synced Dec 4, for `AppShell hideTitle`; before that `v0.1.1`, d6faeef, synced Nov 28; v0.1.1 is additive, and the findings below still describe v0.1.0 behavior). It was at `v0.1.0` (3d4614f, synced from rc1 8fc8a7f) in `src/kit/`, and `kit:check` runs first in `gate:local`. In each case below, the app side was adapted and the kit was not edited. Where v0.1.0 changed a finding, the item says so.
 
 **What v0.1.0 changed for the app:**
 - `init({ dailyTokens, appName })` in `src/index.ts` sets the daily cap (220,000), so the owner's `LLM_DAILY_TOKENS_PER_INSTALL` step is gone (the variable still overrides). The kit default for eval runs is 1 a day, which matches `EVAL_RUNS_PER_DAY`.
