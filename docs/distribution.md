@@ -1,9 +1,9 @@
 # Distribution answers (U9)
 
 Draft, Dec 4 2026. The answers for the app's Distribution page in the Atlassian developer console
-(Pass Muster, production environment). **Nothing is saved there yet.** The owner decided the vendor,
-contact and policy links on Dec 4; the personal data answer below still needs the owner's
-confirmation. Production is at 2.0.0 with
+(Pass Muster, production environment). **Saved on Dec 4, 2026** (Sharing with anyone, the details
+below, personal data Yes). The install link lives on that page, not in this public repo. Whether
+the app must also add Atlassian's personal data reporting is an open decision (see "Personal data"). Production is at 2.0.0 with
 LLM_PROVIDER=claude and the encrypted Claude key set.
 
 ## Sharing
@@ -22,8 +22,8 @@ LLM_PROVIDER=claude and the encrypted Claude key set.
 | Privacy policy URL | https://github.com/ArvindVivek/pass-muster/blob/main/docs/privacy.md |
 | Terms of use URL | https://github.com/ArvindVivek/pass-muster/blob/main/docs/terms.md |
 
-The owner decided these on Dec 4. The links open only once the repo is public, which waits on a
-secret audit of the full history and the lead's go. Enter them on the Distribution page after that.
+The owner decided these on Dec 4. The repo went public the same day, after a secret audit of the
+full history, and the policy links open.
 
 ## Personal data
 
