@@ -19,7 +19,6 @@ import { confirmReady, linkEvidence, setStatus, unlinkEvidence } from '../servic
 import { csvFilename, planCsv } from '../services/csv';
 import { CallError, deniedMessage, hasPermission } from '../services/access';
 import { buildPlanView, recheck } from '../services/plan';
-import { noteCheckJob } from '../services/runningJobs';
 import { noteSeedJob } from '../services/seedStatus';
 import { getSetupView, saveSettings } from '../services/setup';
 import { isMissingTable, migrateNow } from '../store/ready';
@@ -55,10 +54,7 @@ async function startEvidenceCheck(reqId: unknown, owner: string): Promise<{ jobI
   const only = typeof reqId === 'string' ? reqId : null;
   const links = (await listEvidence(only ?? undefined)).filter((l) => l.state === 'confirmed' && l.kind !== 'url');
   const digest = evidenceDigest(links, new Date());
-  const started = await enqueue(JOB.evidence, only ? { reqIds: [only] } : {}, idemKey.evidence(digest), { owner });
-  // Kept so a reload picks the progress bar back up (services/runningJobs.ts).
-  await noteCheckJob(started.jobId);
-  return started;
+  return enqueue(JOB.evidence, only ? { reqIds: [only] } : {}, idemKey.evidence(digest), { owner });
 }
 
 /** Loads the sample company. The clicker rides in the payload: the job names them project lead. */
@@ -77,7 +73,9 @@ async function mathView(): Promise<MathView> {
 }
 
 export const handlers: { [N in ResolverName]: Handler<N> } = {
-  getBoard: () => buildBoard(),
+  // Only the first load needs the caller's running jobs (to reattach after a reload); the
+  // refreshes after a change keep the bar the page already shows.
+  getBoard: (_p, accountId) => buildBoard(accountId),
   setStatus: async (p, accountId) => {
     await setStatus(accountId, { reqId: p.reqId, status: p.status, partial: p.partial, note: p.note, evidence: p.evidence });
     return buildBoard();

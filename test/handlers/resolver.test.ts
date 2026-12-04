@@ -50,6 +50,11 @@ vi.mock('../../src/kit', async (importOriginal) => ({
     setId: 'co-evidence-40', n: 40, metrics: {}, labelsHash: 'h', promptHash: 'p', ranAt: kit.lastRanAt,
   }),
   canRerun: async () => kit.rerun,
+  // acc-1 has an evidence check running; nobody else has anything.
+  findActiveJob: async (type: string, owner: string) => {
+    kit.calls.push(`findActiveJob ${type} ${owner}`);
+    return type === 'co.evidence' && owner === 'acc-1' ? { jobId: 'job-live' } : null;
+  },
 }));
 
 // Running the migrations needs Forge SQL; the test only counts the runs and says whether they worked.
@@ -69,7 +74,6 @@ import { EVAL_LIMIT_TEXT } from '../../src/ai/budget';
 import { JOB } from '../../src/jobs/register';
 import { getSettings, updateSettings } from '../../src/store/settings';
 import { SAMPLE_GAPS } from '../../src/seed/sampleCompany';
-import { CHECK_JOB_KEY } from '../../src/services/runningJobs';
 import pkg from '../../package.json';
 
 type Grant = { BROWSE_PROJECTS: boolean; EDIT_ISSUES: boolean; ADMINISTER: boolean };
@@ -152,6 +156,24 @@ describe('identity and permissions', () => {
     const gap = SAMPLE_GAPS[1]!.reqId;
     await call('setStatus', { reqId: gap, status: 'met', accountId: 'acc-forged' }, 'acc-real', { accountId: 'acc-forged' });
     expect(db.statuses.get(gap)!.confirmedBy).toBe('acc-real');
+  });
+
+  it('[C21] getBoard finds the running jobs of the principal only, never of a payload or context owner', async () => {
+    jiraSays(VIEWER);
+    const forged = { owner: 'acc-forged', accountId: 'acc-forged' };
+    const r = await call<{ running: { check: string | null; seed: string | null } }>('getBoard', forged, 'acc-1', { accountId: 'acc-forged' });
+    expect(r.ok && r.data.running).toEqual({ check: 'job-live', seed: null });
+    const asked = kit.calls.filter((c) => c.startsWith('findActiveJob'));
+    expect(asked).toEqual([`findActiveJob ${JOB.evidence} acc-1`, `findActiveJob ${JOB.seed} acc-1`]);
+    const other = await call<{ running: unknown }>('getBoard', {}, 'acc-2');
+    expect(other.ok && other.data.running).toEqual({ check: null, seed: null });
+  });
+
+  it('[ours] refreshes after a change do not look for running jobs', async () => {
+    jiraSays(EDITOR);
+    const r = await call<{ running: unknown }>('setStatus', { reqId: SAMPLE_GAPS[1]!.reqId, status: 'met' });
+    expect(r.ok && r.data.running).toEqual({ check: null, seed: null });
+    expect(kit.calls.filter((c) => c.startsWith('findActiveJob'))).toEqual([]);
   });
 
   it('[ours] no principal is refused before any Jira call', async () => {
@@ -275,8 +297,6 @@ describe('the calls', () => {
     expect(kit.enqueued.map((e) => e.type)).toEqual([JOB.evidence, JOB.evidence]);
     expect(kit.enqueued[0]!.key).toBe(kit.enqueued[1]!.key);
     expect(kit.enqueued[0]!.key).toMatch(/^evidence:[0-9a-f]{32}$/);
-    // Noted so a reload picks the progress bar back up (services/runningJobs.ts).
-    expect(fakeKvs.peek(CHECK_JOB_KEY)?.value).toBe(b.ok ? b.data.jobId : 'no job');
     const one = SAMPLE_GAPS[0]!.reqId;
     await call('startEvidenceCheck', { reqId: one });
     expect(kit.enqueued[2]!.payload).toEqual({ reqIds: [one] });
