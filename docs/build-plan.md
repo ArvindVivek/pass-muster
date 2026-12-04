@@ -651,7 +651,7 @@ Fill in the Devpost fields from [submission-form.md](submission-form.md) on Dec 
 | U11 | Make the skill public | Create a public GitHub repo `pass-muster-skill` and push `skill/pass-muster/` | Dec 21 |
 | U12 | Devpost | Join Codegeist 2026 on Devpost, then add the project | Dec 20 |
 | U13 | Freeze the names | Confirm "Pass Muster", the agent name "Pass Muster" and the skill name `pass-muster-800-171` | Dec 2–3 |
-| U14 | The video voice | Pick the voice-over (own voice or a licensed voice) | Dec 14 |
+| U14 | The video voice | Record the read-aloud script in `docs/video-script.md` as one voice file (its "How to record" section) | Dec 14 |
 | U15 | Commit and push | Agents never commit. The owner asks for commits per wave | Each wave |
 
 ---
