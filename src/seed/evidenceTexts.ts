@@ -51,13 +51,15 @@ export const EVIDENCE_PAGES: readonly EvidencePage[] = [
     reqIds: ids('AC', '3.1.1-7'),
     text: `Brightline Precision lets only approved people and approved devices reach company systems. Priya Raman, the IT manager, owns this policy and reviews it every January.
 
-Every account is created from a ticket signed by the person's manager. Priya sets up the account in Microsoft Entra ID, gives it one role (office, engineering, shop floor or administrator), and records the role in the ticket. Shop floor staff can open only the job tracker and the shared drawings folder. Engineers can also open the CAD vault. Nobody gets more than their role needs.
+Every account comes from a ticket signed by the person's manager. Priya sets up the account in Microsoft Entra ID with one role (office, engineering, shop floor or administrator). Shop floor staff can open only the job tracker and the shared drawings folder. Engineers can also open the CAD vault. Nobody gets more than their role needs.
 
-Administrator accounts are separate from daily accounts. An administrator signs in with a normal account for email and web, and uses the admin account only to change systems. Every use of an admin account is written to the audit log.
+Duties are split so no one person controls a whole change: the manager requests access, a second manager approves it, and Priya creates the account. Dana Whitfield, not Priya, reviews the log of Priya's own admin actions.
 
-Each quarter Priya exports the list of accounts and roles and sends it to each manager. Managers confirm or correct it within five working days. Accounts for people who left are removed the same day, as described in the personnel exit checklist.
+Every flow of controlled information is on Priya's approved flow list: drawings move only between the CAD vault, the file server and the secure file share. Firewall rules block every other path, and Microsoft Purview blocks any email, upload or USB copy that carries a drawing outside unless Priya approved that flow in a ticket.
 
-Devices that are not on the company device list cannot sign in to the CAD vault or the file server.`,
+Administrator accounts are separate from daily accounts and are used only to change systems. Normal accounts cannot run admin functions, and every admin action is written to the audit log.
+
+Each quarter managers confirm the list of accounts and roles within five working days. Devices not on the company device list cannot sign in to the CAD vault or the file server.`,
   },
   {
     id: 'remote-access-standard',
@@ -67,13 +69,15 @@ Devices that are not on the company device list cannot sign in to the CAD vault 
     reqIds: [...ids('AC', '3.1.11-15', '3.1.17', '3.1.18'), ...ids('SC', '3.13.7')],
     text: `This standard covers anyone who works with company systems from outside the building. It is owned by Priya Raman, the IT manager.
 
-Remote work happens only through the company VPN, which runs on the firewall at the front of the network. A remote session ends by itself after 15 minutes of no activity and the person must sign in again. Every remote connection goes through that one VPN gateway, so there is a single place to control and watch.
+Remote work happens only through the company VPN on the front firewall. A remote session ends after 15 minutes of no activity. Every remote connection goes through that one VPN gateway, so there is a single place to control and watch.
 
-The VPN logs every connection with the user, the time, the device and the address. Priya reviews the VPN log each Monday and follows up on anything odd, such as a sign-in from an unexpected country. All remote traffic is encrypted by the VPN. Split tunneling is turned off, so a laptop on the VPN cannot talk to the open internet and the shop network at the same time.
+The VPN logs every connection with the user, time, device and address. Priya reviews the VPN log each Monday and follows up on anything odd, such as a sign-in from an unexpected country. All remote traffic is encrypted by the VPN. Split tunneling is turned off, so a laptop on the VPN cannot talk to the open internet and the shop network at the same time.
 
-Only administrators who have a written approval from Priya may run privileged commands over a remote session. The approval is kept in the ticket system.
+Only administrators with written approval from Priya, kept in the ticket system, may run privileged commands over a remote session.
 
-Company laptops used away from the shop may join an outside wireless network only with the VPN switched on. Personal phones may read company email only if they are enrolled in Microsoft Intune.`,
+The shop's own wireless network uses WPA3-Enterprise: each person signs in with their Entra ID account and all wireless traffic is encrypted. Guest wireless is a separate network with internet access only. Laptops may join an outside wireless network only with the VPN switched on.
+
+Mobile devices may connect to company systems only if they are enrolled in Microsoft Intune. Entra ID conditional access checks enrollment at every sign-in to email, the file server and the VPN, and blocks any phone or tablet that is not enrolled.`,
   },
   {
     id: 'portable-storage-mobile',
@@ -83,7 +87,7 @@ Company laptops used away from the shop may join an outside wireless network onl
 
 USB storage is blocked on every company computer by an Intune policy. Priya can allow a single drive for a single job. To get one, the requester fills in a ticket that names the drive, its serial number and the person who owns it. Priya labels the drive with the owner's name and the date, and records it in the removable media register. A drive with no label or no owner is never plugged in. The shop lead, Marcus Webb, collects any unlabeled drive found in the building and hands it to Priya, who wipes it.
 
-Company phones and tablets are enrolled in Intune. Intune turns on full-device encryption and a six-digit passcode, and it can wipe a lost device remotely. Controlled files are not stored on personal devices.
+Company phones and tablets are enrolled in Intune. Intune turns on full-device encryption and a six-digit passcode, so any controlled information on a company mobile device is encrypted, and it can wipe a lost device remotely. Controlled files are not stored on personal devices.
 
 Company drives may not be plugged into computers that belong to customers or visitors. If a customer needs a file, Priya sends it through the secure file share instead.`,
   },
@@ -129,11 +133,11 @@ Computers run only the programs on the approved list. Anything not on the list i
     reqIds: [...ids('IA', '3.5.1', '3.5.2', '3.5.4', '3.5.5'), ...ids('IA', '3.5.7-11')],
     text: `This standard says how people and devices prove who they are at Brightline Precision. Priya Raman, the IT manager, owns it.
 
-Every person has one personal account in Microsoft Entra ID. Shared accounts are not allowed. Each company computer and server is also registered by name, so devices are identified too. User names follow the first-initial-last-name pattern and are never reused for a different person.
+Every person has one personal account in Microsoft Entra ID. Shared accounts are not allowed. Each company computer and server is also registered by name, so devices are identified too. User names follow the first-initial-last-name pattern. A user name is never given to a different person, and a disabled user name is kept on hold for at least five years before it could ever be reused.
 
-Sign-in uses a password. Passwords must be at least 14 characters, and the system rejects any password that appeared in a known breach list. A person cannot reuse their last 24 passwords. Entra ID sends the password only over encrypted connections and stores only a salted hash, never the password itself. When someone types a password, the screen shows dots, not letters.
+Passwords must be at least 14 characters and mix upper case letters, lower case letters and numbers. When a password is changed, the new one must differ from the old one in at least four characters, and the system rejects any password from a known breach list. A person cannot reuse their last 24 passwords. Entra ID sends passwords only over encrypted connections and stores only a salted hash. The screen shows dots, not letters.
 
-New accounts get a temporary password from Priya. The person must change it at first sign-in, and the temporary password stops working after 24 hours. Remote sign-ins use secure protocols that cannot be replayed by someone who recorded the traffic.
+New accounts get a temporary password from Priya that must be changed at first sign-in and stops working after 24 hours. Sign-ins are replay resistant: Entra ID uses Kerberos and OAuth tokens with time stamps and one-time nonces, and the VPN uses TLS, so recorded sign-in traffic cannot be replayed.
 
 Priya checks the password settings in Entra ID every quarter and writes the result in the quarterly checklist.`,
   },
@@ -157,7 +161,7 @@ Once a year, in September, the team runs a tabletop exercise. Priya reads out a 
 
 Every maintenance task has a ticket with the date, the equipment, the person doing the work and what was done. Priya approves the ticket first. Maintenance tools, such as diagnostic laptops and cable testers, are listed in the tool register. Priya inspects each one every six months, and any tool that is not on the register may not be connected to company equipment.
 
-When a computer must leave the building for repair, Priya wipes the drive first, or removes it and keeps it locked in the server room. Any diagnostic software or media a technician brings is scanned for malware before it is used.
+When a computer must leave the building for repair, Priya wipes the drive first, or removes it and keeps it locked in the server room. Any diagnostic software or media a technician brings, such as a USB stick or a disc, is scanned for malware by Priya on the standalone scanning laptop before it touches company equipment. She records the scan result on the ticket, and anything that fails the scan is refused.
 
 Outside vendors that service equipment over the network use a remote session that Priya starts and watches. They sign in with a password and a one-time code, and Priya ends the session when the work is done.
 
@@ -173,7 +177,7 @@ Paper drawings and printouts are kept in the locked drawing cabinet in the engin
 
 When media is no longer needed, Priya wipes drives with a certified erase tool, or sends them to a shredding vendor that gives a certificate of destruction. Elena shreds paper in the office shredder and logs it. Priya records every disposal in the media log with the date, the item and the method.
 
-Media that must leave the building, for example a backup disk taken to a safe-deposit box, travels in a locked case with the drive encrypted. Elena signs the media out and Priya signs it back in, so the log shows where every piece of media was and who had it.`,
+Media that must leave the building, for example a backup disk taken to a safe-deposit box, travels in a locked case, and the drive is encrypted with BitLocker To Go using AES-256 before it leaves. Elena signs the media out and Priya signs it back in, so the log shows where every piece of media was and who had it.`,
   },
   {
     id: 'personnel-screening-exit',
@@ -199,7 +203,7 @@ Cameras cover the front door, the shop floor entrance and the server room corrid
 
 Badges and keys are issued and tracked by Marcus. A lost badge is turned off the same day. Master keys are kept in a locked box that only Marcus and Elena Ortiz can open.
 
-Staff who work from home use company laptops with encrypted drives and keep them in a locked room or cabinet when not in use.`,
+Home offices are the only alternate work sites allowed. Staff who work from home reach controlled information only through the VPN on a company laptop with an encrypted drive, never print controlled drawings at home, and keep the laptop in a locked room or cabinet when not in use. Marcus checks each home worker's signed agreement every year.`,
   },
   {
     id: 'risk-assessment-2026',
@@ -231,13 +235,13 @@ Priya reviews the fix plan every month and reports progress to Gloria. Controls 
     reqIds: ids('SC', '3.13.1-7'),
     text: `This standard describes how the Brightline Precision network is divided and watched. Priya Raman, the IT manager, owns it.
 
-The network has four zones: the office network, the engineering network that holds controlled drawings, the shop floor network for machine tools, and a guest zone that has only internet access. A firewall sits between every zone and the internet. The firewall denies all traffic by default, and Priya adds a rule only for a connection with a written business reason. She reviews every firewall rule each quarter and removes rules that are no longer used.
+The network has four zones: the office network, the engineering network that holds controlled drawings, the shop floor network for machine tools, and a guest zone that has only internet access. A firewall sits between every zone and the internet. The firewall denies all traffic by default, and Priya adds a rule only for a written business reason. She reviews every rule each quarter and removes unused ones.
 
-The firewall and the intrusion detection feature watch traffic at the edge of each zone. Alerts go to the Wazuh log server and Priya reads them every Monday. The public web server, if one is needed, lives in its own separate zone and cannot reach the engineering network.
+The firewall's intrusion detection watches traffic at the edge of each zone. Alerts go to Wazuh and Priya reads them every Monday. A public web server, if needed, lives in its own zone and cannot reach the engineering network.
 
-Administrators use a separate management network and separate accounts, so everyday user tasks stay apart from system administration. Servers in the engineering zone run in their own virtual machines and do not share memory or disks with other zones. Laptops on the VPN cannot reach the open internet and the shop network at the same time, because split tunneling is turned off.
+Administrators use a separate management network and separate accounts, so everyday user tasks stay apart from system administration. To stop information leaking through shared resources, engineering servers run on their own hosts and do not share memory or disks with other zones, and the hypervisor clears memory and disk space before reusing it. Laptops on the VPN cannot reach the open internet and the shop network at the same time, because split tunneling is turned off.
 
-Priya keeps the network diagram up to date and attaches it to the system security plan.`,
+Security is designed in: before any new system is built, Priya writes a design review that places it in a zone, follows least privilege and defense in depth, and lists its firewall rules. She keeps the network diagram current in the system security plan.`,
   },
   {
     id: 'encryption-session-standard',
@@ -245,13 +249,17 @@ Priya keeps the network diagram up to date and attaches it to the system securit
     reqIds: [...ids('SC', '3.13.8-10'), ...ids('SC', '3.13.12-16')],
     text: `This standard describes how Brightline Precision protects information while it moves and while it is stored. Priya Raman, the IT manager, owns it.
 
-All traffic between company systems, and between a laptop and the VPN, uses TLS 1.2 or newer, or the VPN's own encryption. Plain unencrypted connections are turned off. A network connection that is idle for 30 minutes is closed automatically. Encryption keys are created by the built-in operating system tools, kept in a protected store, and changed once a year. Priya records each change in the key log. Only Priya and Dana Whitfield can reach the keys.
+All traffic between company systems uses TLS 1.2 or newer; plain connections are off. The firewall and servers end every network connection when its session ends or after 30 idle minutes. Session authenticity is protected: each TLS session checks the server certificate, and sign-in tokens are signed, expire, and cannot be reused, so sessions cannot be faked or hijacked.
 
-Drives on laptops and servers are encrypted with BitLocker, and the recovery keys are kept in Microsoft Entra ID. The controlled drawings on the file server are on an encrypted volume, and so are the nightly backups.
+Priya generates keys in Azure Key Vault, distributes them only through the vault, rotates them yearly, and destroys retired keys there. Each step goes in the key log. Only Priya and Dana Whitfield can reach the keys.
 
-Cameras and microphones on shared meeting-room equipment are off unless a person turns them on. A light shows when they are on. Priya blocks downloaded macros and scripts in documents unless they are signed. The company phone system is a cloud service that Priya limits to company staff, and she reviews its settings twice a year.
+Laptop and server drives, controlled drawings and nightly backups are encrypted with BitLocker.
 
-Every session is checked with certificates, so a person cannot be tricked into talking to a fake server.`,
+Collaborative devices (meeting-room cameras, microphones, speakerphones and laptop webcams) cannot be turned on remotely; Intune blocks remote activation, and a light shows when one is on.
+
+Mobile code is controlled: macros, scripts, Java and browser add-ons run only if signed and on Priya's approved list, enforced by Intune and Defender.
+
+Voice over IP calls use the cloud phone system, limited to company staff and encrypted. Priya monitors its call logs monthly and reviews its settings twice a year.`,
   },
   {
     id: 'malware-patching-procedure',
@@ -265,7 +273,7 @@ Operating system and program updates are rolled out through Microsoft Intune on 
 
 Priya subscribes to the vendor security bulletins for the products we use and to the CISA alert list. She reads them each morning and opens a ticket when one applies to us.
 
-The firewall and Wazuh watch inbound and outbound traffic and flag unusual connections. Wazuh also reports logins by unknown users or at odd hours, and Priya checks those each Monday.`,
+The firewall's intrusion detection checks all inbound and outbound traffic against attack signatures, such as known malware addresses, port scans and large uploads to unknown sites, and sends alerts to Wazuh within minutes. Wazuh also flags unauthorized use, such as logins by unknown users, at odd hours or from blocked countries, and use of programs not on the approved list. Priya reviews these alerts every morning and opens a ticket for each one.`,
   },
   {
     id: 'security-awareness-training-record',

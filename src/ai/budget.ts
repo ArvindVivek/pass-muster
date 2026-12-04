@@ -28,8 +28,12 @@ export const SAMPLE_PAIRS = 96;
 /** Why 40: the frozen eval set, eval/co-evidence-40.json. */
 export const EVAL_PAIRS = 40;
 
-/** Why 112,500: the 96 sample pairs sum to 112,492 tokens by the rule above, rounded up. */
-export const SAMPLE_CHECK_TOKENS = 112_500;
+/**
+ * Why 116,100: the 96 sample pairs sum to 116,005 tokens by the rule above, rounded up. It rose
+ * from 112,500 on Dec 3, when ten sample pages gained the sentences the real model needed to
+ * call every intended-good pair on topic.
+ */
+export const SAMPLE_CHECK_TOKENS = 116_100;
 
 /** Why 42,700: the 40 eval pairs sum to 42,635 tokens by the rule above, rounded up. */
 export const EVAL_RUN_TOKENS = 42_700;
@@ -48,15 +52,15 @@ export const EVAL_LIMIT_TEXT = 'You can run this once a day per site.';
 export const CALLS_IN_FLIGHT = 4;
 
 /**
- * Why 1,250: while a call runs, the kit holds back its estimate (characters / 3.5, plus the 400
- * output tokens it asks for) and counts it against the cap. The largest pair holds back 1,243.
+ * Why 1,300: while a call runs, the kit holds back its estimate (characters / 3.5, plus the 400
+ * output tokens it asks for) and counts it against the cap. The largest pair holds back 1,293.
  */
-export const HELD_BACK_PER_CALL = 1_250;
+export const HELD_BACK_PER_CALL = 1_300;
 
 /**
- * Why 220,000: one full sample check (112,500), one eval run (42,700) and the room held back
- * for 4 running calls (5,000) come to 160,200. That leaves 59,800 tokens, enough to re-check
- * about 51 edited pages (or load the sample a second time partway) in one day. The kit's
+ * Why 220,000: one full sample check (116,100), one eval run (42,700) and the room held back
+ * for 4 running calls (5,200) come to 164,000. That leaves 56,000 tokens, enough to re-check
+ * about 46 edited pages (or load the sample a second time partway) in one day. The kit's
  * default of 150,000 would stop the eval run partway after a full sample check.
  * src/index.ts passes this to the kit with init({ dailyTokens }). The Forge variable
  * LLM_DAILY_TOKENS_PER_INSTALL still wins when set, so no owner step is needed before deploy.

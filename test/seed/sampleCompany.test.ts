@@ -119,11 +119,11 @@ describe('the sample company data', () => {
     expect(new Set(pairs.map((p) => `${p.reqId}|${p.title}`)).size).toBe(96);
   });
 
-  it('[design 9] a full sample check is at most 112,500 tokens and leaves room for two eval runs', () => {
+  it('[design 9] a full sample check is at most 116,100 tokens and leaves room for two eval runs', () => {
     const pairs = confirmedPages.reduce((n, p) => n + p.reqIds.length, 0);
     expect(pairs).toBe(SAMPLE_PAIRS);
-    // test/ai/budget.test.ts recomputes 112,500 from these page texts, pair by pair.
-    expect(SAMPLE_CHECK_TOKENS).toBeLessThanOrEqual(112_500);
+    // test/ai/budget.test.ts recomputes 116,100 from these page texts, pair by pair.
+    expect(SAMPLE_CHECK_TOKENS).toBeLessThanOrEqual(116_100);
     expect(SAMPLE_CHECK_TOKENS + 2 * EVAL_RUN_TOKENS).toBeLessThanOrEqual(DAILY_TOKEN_CAP);
   });
 

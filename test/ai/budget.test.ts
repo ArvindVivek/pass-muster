@@ -63,7 +63,7 @@ describe('[design 12] the daily AI token budget', () => {
   it('[design 12] the sample check and eval totals are the sums, rounded up by under 100', () => {
     const sample = sum(samplePairs.map(pairTokens));
     const evalRun = sum(evalPairs.map(pairTokens));
-    expect(sample).toBe(112_492);
+    expect(sample).toBe(116_005);
     expect(evalRun).toBe(42_635);
     for (const [total, rounded] of [[sample, SAMPLE_CHECK_TOKENS], [evalRun, EVAL_RUN_TOKENS]] as const) {
       expect(rounded).toBeGreaterThanOrEqual(total);
@@ -74,9 +74,9 @@ describe('[design 12] the daily AI token budget', () => {
   it('[design 12] a sample check, the day\'s one eval run and the held-back room fit under the cap', () => {
     expect(EVAL_RUNS_PER_DAY).toBe(KIT_CONFIG_DEFAULTS.evalRerunsPerDay);
     expect(PLANNED_DAY_TOKENS).toBe(SAMPLE_CHECK_TOKENS + EVAL_RUNS_PER_DAY * EVAL_RUN_TOKENS + 4 * HELD_BACK_PER_CALL);
-    expect(PLANNED_DAY_TOKENS).toBe(160_200);
+    expect(PLANNED_DAY_TOKENS).toBe(164_000);
     expect(PLANNED_DAY_TOKENS).toBeLessThanOrEqual(DAILY_TOKEN_CAP);
-    expect(SPARE_RECHECK_PAIRS).toBe(51);
+    expect(SPARE_RECHECK_PAIRS).toBe(46);
   });
 
   it('[design 12] the kit default of 150,000 would stop the eval run after a sample check', () => {
@@ -87,7 +87,7 @@ describe('[design 12] the daily AI token budget', () => {
   it('[design 12] no sample or eval pair holds back more than the budget allows per call', () => {
     const heldBack = (p: EvidenceInput) => textEstimate(p) + EVIDENCE_MAX_OUTPUT_TOKENS;
     const most = Math.max(...samplePairs.map(heldBack), ...evalPairs.map(heldBack));
-    expect(most).toBe(1_243);
+    expect(most).toBe(1_293);
     expect(most).toBeLessThanOrEqual(HELD_BACK_PER_CALL);
   });
 });
