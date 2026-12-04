@@ -209,6 +209,8 @@ describe('the seed and remove jobs say what they do as each first step starts', 
   it('[ours] the remove job names each of its steps as it starts, so Setup never shows a blank line', async () => {
     await seed();
     expect(await firstLines(unseedJobSteps, {})).toEqual([...UNSEED_TEXT]);
+    // Plain words, pinned literally: no "Jira and Confluence objects".
+    expect(UNSEED_TEXT[0]).toBe('Removing the sample project and evidence…');
   });
 });
 

@@ -16,7 +16,7 @@ import type { JobStep } from '../kit';
 import * as repo from '../store/repo';
 import { getSeedState, getSettings, setSeedState, updateSettings } from '../store/settings';
 import { EVIDENCE_PAGES, toStorageFormat } from './evidenceTexts';
-import { SAMPLE_GAPS, SAMPLE_PEOPLE, SAMPLE_PROJECT, SAMPLE_SPACE, SAMPLE_SPECIAL, SEED_FIRST_STEP, SEED_TAG, UNSEED_TEXT, type SampleGap } from './sampleCompany';
+import { SAMPLE_GAPS, SAMPLE_PEOPLE, SAMPLE_PROJECT, SAMPLE_SPACE, SAMPLE_SPECIAL, SEED_FIRST_STEP, SEED_TAG, UNSEED_FIRST_STEP, UNSEED_TEXT, type SampleGap } from './sampleCompany';
 
 export interface SeedPayload {
   /** The person who pressed Load. The only account we know, so it is the owner placeholder. */
@@ -258,7 +258,7 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
 // Each step says what it does as it starts (UNSEED_TEXT), so Setup never shows a blank line.
 export const unseedJobSteps: JobStep<Record<string, never>, UnseedState>[] = [
   {
-    name: 'Removing the sample Jira and Confluence objects',
+    name: UNSEED_FIRST_STEP,
     async run(ctx) {
       await ctx.progress(UNSEED_TEXT[0]);
       const { removed } = await withSeedTag(SEED_TAG, () => removeAll(SEED_TAG));
