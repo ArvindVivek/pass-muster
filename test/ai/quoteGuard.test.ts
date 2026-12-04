@@ -20,6 +20,14 @@ describe('quote guard', () => {
     expect(quoteIsIn('the ﬁle server', 'Backups of the file server run nightly.')).toBe(true);
   });
 
+  it('[ours] a clause lifted from mid-sentence matches whatever its letter case', () => {
+    const text = 'Every flow is on the approved flow list: drawings move only between the CAD vault and the file server.';
+    const quote = 'Drawings move only between the CAD vault and the file server.';
+    expect(quoteIsIn(quote, text)).toBe(true);
+    expect(applyQuoteGuard({ verdict: 'on_topic', quote, reason: 'Flows are limited.' }, text).verdict).toBe('on_topic');
+    expect(quoteIsIn('Drawings move freely between the CAD vault and the file server.', text)).toBe(false);
+  });
+
   it('[ours] an On topic quote that is not in the text becomes Off topic with the fixed reason', () => {
     const out = applyQuoteGuard({ verdict: 'on_topic', quote: 'All laptops use FileVault.', reason: 'Disk encryption is in place.' }, TEXT);
     expect(out).toEqual({ verdict: 'off_topic', quote: '', reason: NO_QUOTE_REASON });

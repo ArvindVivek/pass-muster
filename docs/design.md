@@ -700,7 +700,7 @@ USER
 
 **Quote guard (`src/ai/quoteGuard.ts`)**
 - `normalize(s)`: Unicode NFKC, curly quotes to straight, every run of whitespace to one space, trim.
-- When the verdict is `on_topic` or `partly`, the quote must be non-empty and `normalize(text).includes(normalize(quote))`. If it fails, code sets `{ verdict: 'off_topic', quote: '', reason: 'No matching quote in the evidence.' }`.
+- When the verdict is `on_topic` or `partly`, the quote must be non-empty and `normalize(text).includes(normalize(quote))`, ignoring letter case (the model capitalizes a clause it lifts from mid-sentence). If it fails, code sets `{ verdict: 'off_topic', quote: '', reason: 'No matching quote in the evidence.' }`.
 - An `off_topic` quote may be empty. If it is not empty, it must still match or it is blanked.
 - **Result handling:**
   - `cap_reached`: `SampleLimitReached`. The code flags stay.

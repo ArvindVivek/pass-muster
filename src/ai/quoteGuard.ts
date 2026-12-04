@@ -14,9 +14,14 @@ export function normalizeText(s: string): string {
     .trim();
 }
 
+/**
+ * Letter case is ignored: the model capitalizes a clause it lifts from mid-sentence ("...flow list:
+ * drawings move only..." came back as "Drawings move only..." in 3 of 8 live calls on Dec 4), and
+ * a case-sensitive check turned those correct verdicts into Off topic. The words must still match.
+ */
 export function quoteIsIn(quote: string, text: string): boolean {
-  const q = normalizeText(quote);
-  return q !== '' && normalizeText(text).includes(q);
+  const q = normalizeText(quote).toLowerCase();
+  return q !== '' && normalizeText(text).toLowerCase().includes(q);
 }
 
 export function applyQuoteGuard(v: EvidenceVerdict, evidenceText: string): EvidenceVerdict {
