@@ -57,7 +57,7 @@ Duties are split so no one person controls a whole change: the manager requests 
 
 Every flow of controlled information is on Priya's approved flow list: drawings move only between the CAD vault, the file server and the secure file share. Firewall rules block every other path, and Microsoft Purview blocks any email, upload or USB copy that carries a drawing outside unless Priya approved that flow in a ticket.
 
-Administrator accounts are separate from daily accounts and are used only to change systems. Normal accounts cannot run admin functions, and every admin action is written to the audit log.
+Administrator accounts are separate from daily accounts and used only to change systems. Entra ID blocks normal accounts from every admin function, and each admin action is logged for Dana's review.
 
 Each quarter managers confirm the list of accounts and roles within five working days. Devices not on the company device list cannot sign in to the CAD vault or the file server.`,
   },

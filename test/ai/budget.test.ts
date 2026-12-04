@@ -63,7 +63,7 @@ describe('[design 12] the daily AI token budget', () => {
   it('[design 12] the sample check and eval totals are the sums, rounded up by under 100', () => {
     const sample = sum(samplePairs.map(pairTokens));
     const evalRun = sum(evalPairs.map(pairTokens));
-    expect(sample).toBe(116_005);
+    expect(sample).toBe(116_025);
     expect(evalRun).toBe(42_635);
     for (const [total, rounded] of [[sample, SAMPLE_CHECK_TOKENS], [evalRun, EVAL_RUN_TOKENS]] as const) {
       expect(rounded).toBeGreaterThanOrEqual(total);

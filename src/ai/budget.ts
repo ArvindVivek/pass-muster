@@ -29,8 +29,8 @@ export const SAMPLE_PAIRS = 96;
 export const EVAL_PAIRS = 40;
 
 /**
- * Why 116,100: the 96 sample pairs sum to 116,005 tokens by the rule above, rounded up. It rose
- * from 112,500 on Dec 3, when ten sample pages gained the sentences the real model needed to
+ * Why 116,100: the 96 sample pairs sum to 116,025 tokens by the rule above, rounded up. It rose
+ * from 112,500 on Dec 3 and 4, when sample pages gained the sentences the real model needed to
  * call every intended-good pair on topic.
  */
 export const SAMPLE_CHECK_TOKENS = 116_100;
