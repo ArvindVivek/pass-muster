@@ -15,6 +15,7 @@ import { FIX_PLAN_TEXT } from '../components/PlanVerdict';
 import { gapBreakdown, UNASSESSED_LINE } from '../components/ScoreHero';
 import { setTransport } from '../lib/api';
 import { mockTransport, resetMock } from '../mock/backend';
+import { SEED_FIRST_STEP } from '../../../../src/seed/sampleCompany';
 import { BoardTab } from './BoardTab';
 
 // The mock answers after 250 ms and the score counts for 600 ms, so the waits are generous.
@@ -343,15 +344,38 @@ describe('BoardTab', () => {
     expect(screen.queryByRole('button', { name: 'Check evidence' })).toBeNull();
   });
 
-  it('[ours] a reload while the sample loads shows its progress, not the Load button', async () => {
+  /** The loading state, not the empty one: its title, no "pick a project" text, the first step named. */
+  async function expectSampleLoading(): Promise<void> {
+    expect(await screen.findByText('Loading the sample company', undefined, WAIT)).toBeTruthy();
+    expect(screen.queryByText('No Jira project picked yet')).toBeNull();
+    expect(screen.queryByText(/Pick the Jira project/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Load sample company' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open Setup' })).toBeNull();
+    // Until the first step reports, app.css shows this in place of a bare "Starting…".
+    const card = document.querySelector<HTMLElement>('.co-job');
+    expect(card?.style.getPropertyValue('--co-first-step')).toBe(JSON.stringify(`${SEED_FIRST_STEP}…`));
+  }
+
+  it('[ours] Load sample company swaps the empty state for a loading state that names the live step', async () => {
+    const seeded = await seededBoard();
+    const empty: BoardView = { ...seeded, projectKey: null, seed: 'none', running: { check: null, seed: null } };
+    setTransport(async (name, payload) => (name === 'getBoard' ? { ok: true, data: empty } : mockTransport(name, payload)));
+    render(<BoardTab go={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Load sample company' }, WAIT));
+    await expectSampleLoading();
+    // Then the line production's seed job reports as each step finishes (src/seed/seedJob.ts).
+    expect(await screen.findByText(/^(Created the Jira project\.|Created 12 of 12 work items\.|Created 20 of 20 evidence pages\.|Linked the evidence\.)$/, undefined, WAIT)).toBeTruthy();
+  });
+
+  it('[ours] a reload while the sample loads shows the loading state and its live step, not the Load button', async () => {
     const seeded = await seededBoard();
     const started = (await mockTransport('seedSample', {})) as ApiResult<{ jobId: string }>;
     if (!started.ok) throw new Error('the mock seed did not start');
     const loading: BoardView = { ...seeded, projectKey: null, seed: 'none', running: { check: null, seed: started.data.jobId } };
     setTransport(async (name, payload) => (name === 'getBoard' ? { ok: true, data: loading } : mockTransport(name, payload)));
     render(<BoardTab go={vi.fn()} />);
-    expect(await screen.findByText(/^Loading the sample company: step [1-5] of 5$/, undefined, WAIT)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Load sample company' })).toBeNull();
+    await expectSampleLoading();
+    expect(await screen.findByText(/^(Created the Jira project\.|Created 12 of 12 work items\.|Created 20 of 20 evidence pages\.|Linked the evidence\.)$/, undefined, WAIT)).toBeTruthy();
   });
 
   it('[ours] a board with no running job shows no progress bar', async () => {

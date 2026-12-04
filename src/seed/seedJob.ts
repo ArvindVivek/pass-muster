@@ -16,7 +16,7 @@ import type { JobStep } from '../kit';
 import * as repo from '../store/repo';
 import { getSeedState, getSettings, setSeedState, updateSettings } from '../store/settings';
 import { EVIDENCE_PAGES, toStorageFormat } from './evidenceTexts';
-import { SAMPLE_GAPS, SAMPLE_PEOPLE, SAMPLE_PROJECT, SAMPLE_SPACE, SAMPLE_SPECIAL, SEED_TAG, type SampleGap } from './sampleCompany';
+import { SAMPLE_GAPS, SAMPLE_PEOPLE, SAMPLE_PROJECT, SAMPLE_SPACE, SAMPLE_SPECIAL, SEED_FIRST_STEP, SEED_TAG, type SampleGap } from './sampleCompany';
 
 export interface SeedPayload {
   /** The person who pressed Load. The only account we know, so it is the owner placeholder. */
@@ -73,7 +73,7 @@ function gapDescription(gap: SampleGap): string {
 
 export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
   {
-    name: 'Creating the Jira project',
+    name: SEED_FIRST_STEP,
     async run(ctx) {
       const settings = await getSettings();
       try {

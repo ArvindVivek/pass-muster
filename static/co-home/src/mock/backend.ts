@@ -14,6 +14,7 @@ import { closeoutDates, daysBetween } from '@engine/dates';
 import { rowCost } from '@engine/score';
 import { compareReqIds, reqIdByNumber } from '@engine/table';
 import { DAILY_TOKEN_CAP, EVAL_LIMIT_TEXT, EVAL_RUNS_PER_DAY, SAMPLE_CHECK_TOKENS } from '../../../../src/ai/budget';
+import { EVIDENCE_PAGES } from '../../../../src/seed/evidenceTexts';
 import { gapFallback, SEED_FAILED, SAMPLE_GAPS, SAMPLE_PROJECT, SAMPLE_SPECIAL, sampleEngineState, sampleOwnerOf } from '../../../../src/seed/sampleCompany';
 import { csvFilename, planCsv } from '../../../../src/services/csv';
 import ruleTests from '../../../../src/generated/rule-tests.json';
@@ -235,9 +236,18 @@ function newJob(kind: Job['kind'], total: number): { jobId: string } {
 // Before the first step is done the mock says what the real job says then, never "0 of 96": the
 // evidence and eval jobs report their first line as they start (src/jobs/evidenceJob.ts,
 // src/eval/evalJob.ts), and the seed and remove jobs have said nothing yet (the kit's empty message).
+// The seed lines are the last ones src/seed/seedJob.ts reports in each finished step; its fifth
+// step reports nothing, so the fourth step's line stays.
+const SEED_TEXT = [
+  '',
+  'Created the Jira project.',
+  `Created ${SAMPLE_GAPS.length} of ${SAMPLE_GAPS.length} work items.`,
+  `Created ${EVIDENCE_PAGES.length} of ${EVIDENCE_PAGES.length} evidence pages.`,
+  'Linked the evidence.',
+] as const;
 const JOB_TEXT: Record<Job['kind'], (s: number, t: number) => string> = {
   evidence: (s, t) => (s === 0 ? 'Finding the evidence to check' : `Checking evidence: ${s} of ${t}`),
-  seed: (s, t) => (s === 0 ? '' : `Loading the sample company: step ${s} of ${t}`),
+  seed: (s) => SEED_TEXT[Math.min(s, SEED_TEXT.length - 1)] ?? '',
   remove: (s, t) => (s === 0 ? '' : `Removing sample data: step ${s} of ${t}`),
   eval: (s, t) => (s === 0 ? 'Checking the 40 pairs against their requirements' : `Running the 40 test pairs: ${s} of ${t}`),
 };

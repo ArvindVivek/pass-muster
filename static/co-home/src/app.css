@@ -34,7 +34,8 @@ html[data-color-mode="dark"] body { --ds-blanket: rgba(3, 4, 4, 0.78); }
 
 /* A background job that has not finished its first step. The kit's JobProgress draws an empty bar
    then, which reads as stuck. Until the first step is done the bar shows moving stripes ("working,
-   nothing to count yet"), and a job that has not said anything yet says "Starting…". */
+   nothing to count yet"), and a job that has not said anything yet names its first step when the
+   caller knows it (JobCard firstStep sets --co-first-step), else says "Starting…". */
 .co-job [role="progressbar"][aria-valuenow="0"] {
   background-image: linear-gradient(
     135deg,
@@ -46,7 +47,7 @@ html[data-color-mode="dark"] body { --ds-blanket: rgba(3, 4, 4, 0.78); }
   animation: co-job-wait 0.9s linear infinite;
 }
 .co-job [role="progressbar"][aria-valuenow="0"] > span { display: none; }
-.co-job [role="status"]:empty::before { content: "Starting…"; }
+.co-job [role="status"]:empty::before { content: var(--co-first-step, "Starting…"); }
 /* The kit sets the message as a heading. Beside a table or inside a strip that shouts, so it is body size. */
 .co-job [data-testid="kit-job-progress"] [role="status"] {
   font-size: 14px !important;

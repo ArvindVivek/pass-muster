@@ -20,6 +20,7 @@ import { BoardSkeleton } from '../components/Skeletons';
 import { WeakEvidence } from '../components/WeakEvidence';
 import { EmptyState, ErrorState } from '@kit/ui';
 import { invoke, LOAD_FAILED, type FinishedJob } from '../lib/api';
+import { SEED_FIRST_STEP } from '../../../../src/seed/sampleCompany';
 import { color, space } from '../theme';
 import type { TabProps } from './types';
 
@@ -254,18 +255,32 @@ export function BoardTab({ go }: TabProps) {
   if (!board) return <BoardSkeleton />;
 
   const sampleControl = seed.jobId ? (
-    <div style={{ width: '100%', maxWidth: 360, textAlign: 'left' }}><JobCard jobId={seed.jobId} onDone={handlers.sampleDone} /></div>
+    <div style={{ width: '100%', maxWidth: 360, textAlign: 'left' }}>
+      <JobCard jobId={seed.jobId} onDone={handlers.sampleDone} firstStep={SEED_FIRST_STEP} />
+    </div>
   ) : null;
   const seedProblem = seed.error ?? (seed.starting ? null : board.seedFailed);
   const sampleError = seedProblem ? <p role="alert" style={{ margin: 0, fontSize: 14, color: color.danger, maxWidth: 480 }}>{seedProblem}</p> : null;
   const loadLabel = seedProblem ? 'Try again' : 'Load sample company';
+
+  // A sample load is running (just started, or reattached after a reload): the screen is about
+  // that load, not about picking a project, which the load is about to do.
+  if (board.projectKey === null && sampleControl) {
+    return (
+      <EmptyState
+        title="Loading the sample company"
+        body="Pass Muster is making a sample Jira project with its fix work and evidence. It takes a minute or two and keeps going if you leave this page."
+        action={<div style={{ display: 'flex', justifyContent: 'center' }}>{sampleControl}</div>}
+      />
+    );
+  }
 
   if (board.projectKey === null) {
     return (
       <EmptyState
         title="No Jira project picked yet"
         body="Pick the Jira project that holds your security fix work, or load the sample company to try Pass Muster."
-        action={sampleControl ? <div style={{ display: 'flex', justifyContent: 'center' }}>{sampleControl}</div> : (
+        action={(
           <div style={{ display: 'grid', gap: space.s150, justifyItems: 'center' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: space.s100 }}>
               <Button appearance="primary" isLoading={seed.starting} onClick={() => void handlers.loadSample()}>{loadLabel}</Button>

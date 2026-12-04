@@ -8,6 +8,11 @@ import type { EngineState, Partial, PlanItemState, ReqId, ReqState, Status } fro
 export const SEED_TAG = 'pass-muster-sample';
 /** Shown on the Board and in Setup after a sample load fails for a reason with no plain message of its own. */
 export const SEED_FAILED = 'The sample company did not finish loading. Try again.';
+/**
+ * The seed job's first step. The Board shows it while the job has reported nothing yet (queued, or
+ * running its first step), so the bar says what is happening instead of a bare "Starting…".
+ */
+export const SEED_FIRST_STEP = 'Creating the Jira project';
 export const SAMPLE_PROJECT = { key: 'SECFIX', name: 'Security fix plan' } as const;
 export const SAMPLE_SPACE = { key: 'SECEV', name: 'Security evidence' } as const;
 
