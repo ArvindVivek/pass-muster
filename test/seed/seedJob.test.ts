@@ -22,7 +22,7 @@ const h = await vi.hoisted(async () => {
       pages: new Map<string, { id: string; title: string; body: string }>(),
       spaces: new Map<string, string>(),
       projects: new Map<string, string>(),
-      // A kit seed error's status, as the real kit throws it ("seed: create space failed (status 403)").
+      // A kit seed error's status, as the real kit throws it: a KitHttpError with a numeric status (v0.2.8).
       spaceFails: null as number | null,
       projectFails: null as number | null,
       // What the app's Confluence probe answers (undefined: the stored answer stands) and whether SECFIX is already in Jira.
@@ -39,7 +39,11 @@ vi.mock('../../src/kit', () => {
   const { kit } = h;
   const wrapped = (): void => { if (kit.tag !== 'pass-muster-sample') kit.untagged++; };
   class KitUserError extends Error { constructor(m: string) { super(m); this.name = 'KitUserError'; } }
+  class KitHttpError extends Error {
+    constructor(m: string, readonly status: number) { super(m); this.name = 'KitHttpError'; }
+  }
   return {
+    KitHttpError,
     KitUserError,
     withSeedTag: async <T,>(tag: string, fn: () => Promise<T>): Promise<T> => {
       kit.tag = tag;
@@ -48,11 +52,11 @@ vi.mock('../../src/kit', () => {
     // Keeps the lead each project was made with (kit v0.2.0 takes it as the fourth argument).
     ensureProject: async (key: string, _name: string, _type: string, lead: string) => {
       wrapped();
-      if (kit.projectFails) throw new Error(`seed: create project failed (status ${kit.projectFails})`);
+      if (kit.projectFails) throw new KitHttpError(`seed: create project failed (status ${kit.projectFails})`, kit.projectFails);
       kit.projects.set(key, lead); return { id: `p-${key}`, key }; },
     ensureSpace: async (key: string) => {
       wrapped();
-      if (kit.spaceFails) throw new Error(`seed: create space failed (status ${kit.spaceFails})`);
+      if (kit.spaceFails) throw new KitHttpError(`seed: create space failed (status ${kit.spaceFails})`, kit.spaceFails);
       kit.spaces.set(key, `s-${key}`); return `s-${key}`; },
     // Like the real kit, ensureIssue gives { id, key }. Keys start at 41, so a job that assumed
     // 'SECFIX-1' would be caught; ids start at 10041, so a job that stored the id would be too.
@@ -148,7 +152,7 @@ vi.mock('../../src/store/repo', () => {
 });
 
 import { addDays } from '../../src/engine/dates';
-import type { JobStep } from '../../src/kit';
+import { KitHttpError, type JobStep } from '../../src/kit';
 import { EVIDENCE_PAGES } from '../../src/seed/evidenceTexts';
 import { SAMPLE_GAPS, SAMPLE_PEOPLE, SEED_TAG } from '../../src/seed/sampleCompany';
 import { PROJECT_LEFT_OVER, SPACE_LEFT_OVER, seedErrorStatus, seedJobSteps, unseedJobSteps } from '../../src/seed/seedJob';
@@ -378,9 +382,10 @@ describe('the seed job', () => {
     await expect(seed()).rejects.not.toMatchObject({ name: 'KitUserError' });
   });
 
-  it('[ours] reads the status out of a kit seed error, and nothing out of anything else', () => {
-    expect(seedErrorStatus(new Error('seed: create space failed (status 403)'))).toBe(403);
-    expect(seedErrorStatus(new Error('timeout'))).toBeNull();
+  it('[ours] takes the status from a kit seed error, and nothing from anything else', () => {
+    expect(seedErrorStatus(new KitHttpError('seed: create space failed (status 403)', 403))).toBe(403);
+    // The status is read from the field, never parsed from the words.
+    expect(seedErrorStatus(new Error('seed: create space failed (status 403)'))).toBeNull();
     expect(seedErrorStatus('status 403')).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import { addDays, todayUtc } from '../engine/dates';
 import { getRequirement, requirements } from '../engine/table';
 import type { ReqId } from '../engine/types';
 import { BRAND } from '../brand';
-import { ensureIssue, ensurePage, ensureProject, ensureSpace, KitUserError, removeAll, withSeedTag } from '../kit';
+import { ensureIssue, ensurePage, ensureProject, ensureSpace, KitHttpError, KitUserError, removeAll, withSeedTag } from '../kit';
 import { spaceExists } from '../services/confluence';
 import { projectExists } from '../services/jira';
 import { confluenceKnown } from '../services/setup';
@@ -47,13 +47,9 @@ export interface UnseedState {
 export const PROJECT_LEFT_OVER = `A Jira project with the key ${SAMPLE_PROJECT.key} is left from an earlier install of ${BRAND.displayName}. Delete it in Jira (Project settings, then Move to trash and empty the trash), then load the sample again.`;
 export const SPACE_LEFT_OVER = `A Confluence space with the key ${SAMPLE_SPACE.key} is left from an earlier install of ${BRAND.displayName}. Delete it in Confluence (Space settings, then Delete space), then load the sample again.`;
 
-/**
- * The HTTP status in a kit seed error. The kit's seed calls throw `seed: <what> failed (status N)`
- * and carry no code, so the message is the only place it appears (kit v0.2.2).
- */
+/** The HTTP status of a failed kit seed call (KitHttpError, kit v0.2.8); null for any other error. */
 export function seedErrorStatus(e: unknown): number | null {
-  const m = e instanceof Error ? /\(status (\d{3})\)/.exec(e.message) : null;
-  return m ? Number(m[1]) : null;
+  return e instanceof KitHttpError ? e.status : null;
 }
 
 function need<S>(state: S | undefined, step: string): S {
