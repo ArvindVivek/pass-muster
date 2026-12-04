@@ -4,7 +4,8 @@
 // Credentials come from the hackathon kit's .env and are never printed.
 import { readFileSync } from 'node:fs';
 
-const SITE = 'https://cg26-build.atlassian.net';
+// PM_SITE=https://<other>.atlassian.net sends the call to another site.
+const SITE = process.env.PM_SITE ?? 'https://cg26-build.atlassian.net';
 const ENV_FILE = '/Users/arvind/Documents/Hackathons/hackathon-kit/.env';
 
 function readEnv() {
