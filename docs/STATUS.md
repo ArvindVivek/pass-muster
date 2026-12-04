@@ -1,6 +1,22 @@
-# Pass Muster build status (Nov 29, 2026)
+# Pass Muster build status (Dec 4, 2026)
 
-The offline core is built and committed, and `main` is pushed to the private GitHub repo (`origin`). Nothing is deployed.
+**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.4.0, installed in Jira and Confluence on `cg26-build.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
+
+### Live bring-up (Dec 3 and 4)
+- **Bugs found live and fixed, each with a test:**
+  - Seed failed with PROXY_ERR: the queue consumer has no user, and the kit's `ensureProject` calls `asUser()`. `startSeed` (`src/handlers/resolver.ts`) now makes the project in the resolver before it enqueues (683f1eb; `test/handlers/resolver.test.ts` pins the order and the seed tag).
+  - A second Load after Remove did nothing: the seed and unseed idem keys were constant, so `enqueue` returned the old finished job. They are per minute now (`src/jobs/register.ts`, 683f1eb).
+  - The evidence check flagged 70 points instead of 9: 17 intended-good pairs were "partly" because the sample pages were thin. Ten pages now cover every linked requirement (bd87fde). The budget moved with them: the sample check is 116,100 tokens, the planned day 164,000 of 220,000, about 46 spare page re-checks.
+  - AC.L2-3.1.3 came back "No matching quote" in 2 of 3 local sweep runs: the model quoted "Drawings move only..." where the page says "...flow list: drawings move only...", and the quote guard compared letter case. `quoteIsIn` (`src/ai/quoteGuard.ts:22`) now ignores case; `test/ai/quoteGuard.test.ts` pins it (fails without the fix). 24 of 24 live calls on that page were then On topic.
+  - AC.L2-3.1.7 was "partly" on the second live reload ("how the restriction is enforced"); the access control page now says Entra ID blocks normal accounts from admin functions and each admin action is logged (21 of 21 local calls On topic). The sample check sum is 116,025 tokens, still under its 116,100 pin.
+- **Live results:** 84 after the seed, 94 after two confirms (still No), 100 and Yes after Recheck Jira and two more confirms. CSV, print, save assessment and the Conditional date work. Remove then Load leaves 12 work items and 20 sample pages, no duplicates. Check the math on Claude Haiku 5.5: 0 of 40 off-topic pairs called on topic, 83% accuracy (links: 12 of 40, 40%; keywords: 3 of 40, 28%).
+- **AI spend for the bring-up:** an estimated 600 evidence calls at about $0.00016 each (three live sample checks, the 40-pair eval, three full local runs and the repeat runs), about $0.10 in all. On Dec 4 the site's meter read 99% of the 220,000-token day after two sample checks and the eval, so no more live AI checks were possible that day (it resets at 00:00 UTC).
+- **Kit observations, reported to the main session:** `ensureProject` and `asUser` in jobs; the constant seed idem key; `queue push failed; the reaper will resend` right after a deploy (the reaper resent the job about 11 and 15 minutes later; the kit logs only `error=Error`).
+- **Waiting on the owner:** Rovo is not on the site (no Rovo button; `/rovo/chat` is a 404), so check 12 waits. Outside MCP access must be turned on in Connected apps for Q3, C3 and check 13. A live dark capture needs the Jira theme set to dark (the app follows Jira's theme). Fresh-site runs (FT) stay later.
+
+## Earlier offline status (Nov 29)
+
+The offline core is built and committed, and `main` is pushed to the private GitHub repo (`origin`).
 
 **Renamed to Pass Muster** (slug `pass-muster`, from `../codegeist-2026/docs/12-names.md`). The brand constants, manifest titles and agent key (`pass-muster-agent`), package name, UI copy, skill folder (`skill/pass-muster/`, `name: pass-muster-800-171`), seed tag (`pass-muster-sample`), CSV name, eval metric keys (`pass_muster.*`) and docs changed. Kept on purpose: `closeoutDates` and `CLOSEOUT_DAYS`, which name the regulation's plan closeout, not the product; internal `co-` and `co_` ids; the planning repo's file names. `prompts/agent.md` (the live Rovo agent prompt) now says Pass Muster too; the 3-pair live check after that change was still 3 of 3 (about $0.0004).
 
