@@ -22,6 +22,7 @@ export const idemKey = {
    * One key per UTC minute. Why not one key forever (the first design): the kit hands a repeated
    * key its old job whatever that job's state, so after one failed or finished load, Load (and,
    * per hour, Remove) did nothing again. A minute still folds a double click into one job.
+   * TODO(kit 0.1.2): enqueue reuses a job only while it is queued or running; go back to fixed keys.
    */
   seed: (nowIso: string): string => `seed:${nowIso.slice(0, 16)}`,
   unseed: (nowIso: string): string => `unseed:${nowIso.slice(0, 16)}`,

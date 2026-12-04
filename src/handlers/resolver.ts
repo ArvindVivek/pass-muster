@@ -58,6 +58,7 @@ async function startEvidenceCheck(reqId: unknown, owner: string): Promise<{ jobI
  * ensureProject names the clicker as project lead through asUser(), and the queue consumer has no
  * user, so in the job it failed with PROXY_ERR on every attempt (live, Dec 3). Made here, the
  * job's own ensureProject finds the recorded project and only checks that it still exists.
+ * TODO(kit 0.1.2): ensureProject takes leadAccountId from the job payload; move this back into the job.
  */
 async function startSeed(accountId: string): Promise<{ jobId: string }> {
   await withSeedTag(SEED_TAG, () => ensureProject(SAMPLE_PROJECT.key, SAMPLE_PROJECT.name, 'software'));
