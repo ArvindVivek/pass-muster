@@ -1,8 +1,8 @@
 # Pass Muster privacy policy
 
-Draft, Dec 4 2026. Not in force until the owner approves it and publishes it at a public URL.
+Last updated Dec 4, 2026.
 
-Pass Muster is a Forge app for Jira and Confluence. It helps a team track how ready it is for a
+Pass Muster is a Forge app for Jira and Confluence, made by Arvind Vivekanandan. It helps a team track how ready it is for a
 security assessment. This page says what the app keeps, where it keeps it, and when it is deleted.
 
 ## What the app keeps
@@ -46,4 +46,4 @@ deleted by the app.
 
 ## Contact
 
-Questions about this policy: [owner: support contact].
+Questions about this policy: arvind.vivekk@gmail.com.

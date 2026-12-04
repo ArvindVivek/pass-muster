@@ -1,8 +1,8 @@
 # Pass Muster terms of use
 
-Draft, Dec 4 2026. Not in force until the owner approves it and publishes it at a public URL.
+Last updated Dec 4, 2026.
 
-By installing Pass Muster you agree to these terms.
+Pass Muster is made by Arvind Vivekanandan. By installing Pass Muster you agree to these terms.
 
 1. **What it is.** Pass Muster is a free Forge app for Jira and Confluence that helps a team track
    its readiness for a security assessment. It is offered as is, without a warranty of any kind.
@@ -16,6 +16,6 @@ By installing Pass Muster you agree to these terms.
 5. **Fair use.** Do not use the app to break the law or Atlassian's terms. AI checks have a daily
    limit per site.
 6. **Changes and support.** The app may change or stop being offered. Support is best effort at
-   [owner: support contact].
+   arvind.vivekk@gmail.com.
 7. **Liability.** To the extent the law allows, the maker is not liable for any loss that comes from
    using the app.
