@@ -13,12 +13,14 @@ export const SEED_FAILED = 'The sample company did not finish loading. Try again
  * running its first step), so the bar says what is happening instead of a bare "Starting…".
  */
 export const SEED_FIRST_STEP = 'Creating the Jira project';
+/** The remove job's first step. Setup shows it while that job waits, so the line never changes on start. */
+export const UNSEED_FIRST_STEP = 'Removing the sample Jira and Confluence objects';
 /**
  * What the remove job says as each of its three steps starts (src/seed/seedJob.ts). Removal can
  * take over 100 s (live, Dec 4), so Setup must never show a blank line. The mock reads it too.
  */
 export const UNSEED_TEXT = [
-  'Removing the sample Jira and Confluence objects…',
+  `${UNSEED_FIRST_STEP}…`,
   'Removing the sample rows…',
   'Clearing the settings…',
 ] as const;

@@ -8,11 +8,17 @@ vi.hoisted(() => {
     addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
 });
+// The kit's JobProgress polls kit.getJob through @forge/bridge itself: every job here is still queued.
+vi.mock('@forge/bridge', () => ({
+  invoke: async (name: string) => (name === 'kit.getJob' ? { status: 'queued', step: 0, total: 3, message: '' } : undefined),
+  view: { theme: { enable: async () => undefined } },
+}));
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { SetupView } from '@contracts';
 import { Glossary, GLOSSARY_KEY } from '../components/Glossary';
 import { setTransport } from '../lib/api';
 import { AI_TEXT, ADMIN_ONLY, OUTSIDE_TEXT, SetupTab } from './SetupTab';
+import { SEED_FIRST_STEP, UNSEED_FIRST_STEP } from '../../../../src/seed/sampleCompany';
 
 const base: SetupView = {
   projectKey: 'SECFIX', projects: [{ key: 'SECFIX', name: 'Security fixes' }, { key: 'OPS', name: 'Shop operations' }],
@@ -97,6 +103,22 @@ describe('SetupTab', () => {
     expect(await within(sample).findByText('The sample company is already loading.')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Settings' })).queryByText('The sample company is already loading.')).toBeNull();
     spy.mockRestore();
+  });
+
+  it.each([
+    ['Remove sample data', 'removeSample', 'loaded', `${UNSEED_FIRST_STEP}…`],
+    ['Load sample company', 'seedSample', 'none', `${SEED_FIRST_STEP}…`],
+  ] as const)('[ours] while the %s job waits to start, its bar names the first step', async (button, call, seed, line) => {
+    setTransport(async (name) => {
+      if (name === 'getSetup') return { ok: true, data: { ...base, seed } };
+      if (name === call) return { ok: true, data: { jobId: `job-waiting-${call}` } };
+      return { ok: false, error: { code: 'INTERNAL', message: 'no' } };
+    });
+    render(<SetupTab go={() => {}} />);
+    const sample = await screen.findByRole('region', { name: 'Sample company' });
+    fireEvent.click(within(sample).getByRole('button', { name: button }));
+    expect(await within(sample).findByText(line)).toBeTruthy();
+    expect(within(sample).queryByText('Waiting to start…')).toBeNull();
   });
 
   it('[ours] says what the outside tool can do before it names the connector, and explains "MCP server"', async () => {

@@ -10,6 +10,7 @@ import { token } from '@atlaskit/tokens';
 import type { SetupView } from '@contracts';
 import { JobCard } from '../components/JobCard';
 import { JudgeGuide } from '../components/JudgeGuide';
+import { SEED_FIRST_STEP, UNSEED_FIRST_STEP } from '../../../../src/seed/sampleCompany';
 import { SETUP_GRID_CSS, SetupSkeleton } from '../components/Skeletons';
 import { ErrorState } from '@kit/ui';
 import { invoke, LOAD_FAILED, type FinishedJob } from '../lib/api';
@@ -51,7 +52,8 @@ export function SetupTab(_props: TabProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  // Which sample job ran last, so a failed removal gets its own notice (a failed load shows view.seedFailed).
+  // Which sample job ran last: it names the waiting bar's first step, and a failed removal gets its
+  // own notice (a failed load shows view.seedFailed). Set before jobId, so the render reads it.
   const lastKind = useRef<'seedSample' | 'removeSample'>('seedSample');
 
   const adopt = useCallback((v: SetupView) => {
@@ -172,7 +174,14 @@ export function SetupTab(_props: TabProps) {
               A made-up defense supplier with fix work in Jira, so you can try Pass Muster without your own data.
             </p>
             {view.hasConfluence === false ? <p style={{ margin: 0, fontSize: 14, lineHeight: '20px' }}>{NO_CONFLUENCE}</p> : null}
-            {jobId ? <JobCard inline jobId={jobId} onDone={onJobDone} /> : (
+            {jobId ? (
+              <JobCard
+                inline
+                jobId={jobId}
+                onDone={onJobDone}
+                firstStep={lastKind.current === 'removeSample' ? UNSEED_FIRST_STEP : SEED_FIRST_STEP}
+              />
+            ) : (
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.s100 }}>
                 <Button isDisabled={!admin || view.seed === 'loaded'} onClick={() => void startSeed('seedSample')}>{view.seedFailed ? 'Try again' : 'Load sample company'}</Button>
                 <Button isDisabled={!admin || view.seed === 'none'} onClick={() => void startSeed('removeSample')}>Remove sample data</Button>
