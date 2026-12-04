@@ -16,6 +16,14 @@ app:
       - fix-plan
   runtime:
     name: nodejs22.x
+  # Jira required, Confluence optional: one installation id across both, so Jira pages, Rovo and
+  # outside MCP (which runs through the Confluence side) read one storage. Without this the two
+  # installs kept separate storage and MCP reported nothing loaded (spikes/RESULTS.md, Dec 4).
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
 modules:
   jira:globalPage:
     - key: co-home

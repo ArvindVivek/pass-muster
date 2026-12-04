@@ -18,11 +18,14 @@ export function mcpUrl(): string {
 }
 
 /**
- * Whether the site has Confluence, probed once and kept in KVS (design 6). The probe runs as the
- * app, because it asks about the site, not about the person. An unclear answer is not stored.
+ * Whether the site has Confluence, kept in KVS once the probe says yes (design 6). A stored no is
+ * asked again on each Setup view, because Confluence can be added later: an install whose app
+ * side came after Jira first stored no and then never offered Confluence evidence (Dec 4). The
+ * probe runs as the app, because it asks about the site, not about the person. An unclear answer
+ * is not stored.
  */
-async function confluenceKnown(current: boolean | null): Promise<boolean | null> {
-  if (current !== null) return current;
+export async function confluenceKnown(current: boolean | null): Promise<boolean | null> {
+  if (current === true) return true;
   try {
     const found = await probeConfluence('app');
     if (found !== null) await updateSettings({ hasConfluence: found });

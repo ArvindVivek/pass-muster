@@ -19,6 +19,19 @@ describe('brand and manifest', () => {
     expect(manifest).toMatch(new RegExp(`key: co-mcp\\n\\s+name: ${BRAND.displayName}\\n`));
   });
 
+  it('[ours] the in-app title is hidden from sight only, since Jira already shows the page title', () => {
+    const css = readFileSync(new URL('../static/co-home/src/app.css', import.meta.url), 'utf8');
+    const block = /\[data-kit-compact\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(block).toMatch(/position:\s*absolute/);
+    expect(block).toMatch(/clip-path:\s*inset\(50%\)/);
+    // Hidden from sight, not from screen readers: display none or visibility hidden would drop the h1.
+    expect(block).not.toMatch(/display:\s*none|visibility:\s*hidden/);
+  });
+
+  it('[ours] Jira is required and Confluence optional, so both share one installation and one storage', () => {
+    expect(manifest).toMatch(/\n {2}compatibility:\n {4}jira:\n {6}required: true\n {4}confluence:\n {6}required: false\n/);
+  });
+
   it('[ours] the app name never says CMMC', () => {
     expect(BRAND.displayName).not.toMatch(/cmmc/i);
     expect(BRAND.slug).not.toMatch(/cmmc/i);
