@@ -271,26 +271,15 @@ describe('the calls', () => {
     expect(kit.enqueued.at(-1)!.type).toBe(JOB.unseed);
   });
 
-  it('[ours] seedSample makes the sample project as the clicker before it queues the job (the job has no user)', async () => {
+  it('[ours] seedSample only queues the job; the job makes the project with the clicker as lead', async () => {
     await call('seedSample', {}, 'acc-admin');
-    expect(kit.calls).toEqual([
-      'ensureProject SECFIX Security fix plan software tag=pass-muster-sample',
-      `enqueue ${JOB.seed}`,
-    ]);
+    expect(kit.calls).toEqual([`enqueue ${JOB.seed}`]);
   });
 
-  it('[ours] a second Load in a later minute starts a new seed job, not the first one again', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    try {
-      vi.setSystemTime(new Date('2026-12-03T10:00:05Z'));
-      await call('seedSample', {}, 'acc-admin');
-      await call('removeSample', {}, 'acc-admin');
-      vi.setSystemTime(new Date('2026-12-03T10:01:05Z'));
-      await call('seedSample', {}, 'acc-admin');
-      await call('removeSample', {}, 'acc-admin');
-    } finally { vi.useRealTimers(); }
-    const keys = kit.enqueued.map((e) => e.key);
-    expect(new Set(keys).size).toBe(4);
+  it('[ours] Load and Remove use fixed keys (kit v0.2 starts a new job once the old one finished)', async () => {
+    await call('seedSample', {}, 'acc-admin');
+    await call('removeSample', {}, 'acc-admin');
+    expect(kit.enqueued.map((e) => e.key)).toEqual(['seed', 'unseed']);
   });
 
   it('[ours] every job records the caller as its owner, so kit.getJob shows them its messages', async () => {

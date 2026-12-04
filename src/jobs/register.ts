@@ -19,13 +19,12 @@ export type JobType = (typeof JOB)[keyof typeof JOB];
 /** Idempotency keys from design.md section 2, "Events and jobs". */
 export const idemKey = {
   /**
-   * One key per UTC minute. Why not one key forever (the first design): the kit hands a repeated
-   * key its old job whatever that job's state, so after one failed or finished load, Load (and,
-   * per hour, Remove) did nothing again. A minute still folds a double click into one job.
-   * TODO(kit 0.1.2): enqueue reuses a job only while it is queued or running; go back to fixed keys.
+   * One fixed key each. Since kit v0.2.0, enqueue reuses a job only while it is queued or running
+   * and starts a new one once it is done or failed, so a double click folds into one job and a
+   * later Load or Remove always runs.
    */
-  seed: (nowIso: string): string => `seed:${nowIso.slice(0, 16)}`,
-  unseed: (nowIso: string): string => `unseed:${nowIso.slice(0, 16)}`,
+  seed: (): string => 'seed',
+  unseed: (): string => 'unseed',
   evidence: (pairHashDigest: string): string => `evidence:${pairHashDigest}`,
   /**
    * One key per eval run. The kit allows one run a day (EVAL_RUNS_PER_DAY in src/ai/budget.ts),

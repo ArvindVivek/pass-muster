@@ -36,7 +36,8 @@ vi.mock('../../src/kit', () => {
       kit.tag = tag;
       try { return await fn(); } finally { kit.tag = null; }
     },
-    ensureProject: async (key: string) => { wrapped(); kit.projects.set(key, `p-${key}`); return { id: `p-${key}`, key }; },
+    // Keeps the lead each project was made with (kit v0.2.0 takes it as the fourth argument).
+    ensureProject: async (key: string, _name: string, _type: string, lead: string) => { wrapped(); kit.projects.set(key, lead); return { id: `p-${key}`, key }; },
     ensureSpace: async (key: string) => { wrapped(); kit.spaces.set(key, `s-${key}`); return `s-${key}`; },
     // Like the real kit, ensureIssue gives { id, key }. Keys start at 41, so a job that assumed
     // 'SECFIX-1' would be caught; ids start at 10041, so a job that stored the id would be too.
@@ -157,6 +158,11 @@ beforeEach(() => {
 });
 
 describe('the seed job', () => {
+  it('[ours] makes the sample project with the person who pressed Load as its lead (the job has no user)', async () => {
+    await seed();
+    expect(h.kit.projects.get('SECFIX')).toBe(OWNER);
+  });
+
   it('[design 9] writes 110 statuses, 12 plan items with the kit\'s real keys, owner and due dates, and the links', async () => {
     await seed();
     const t = h.tables;

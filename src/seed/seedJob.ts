@@ -63,7 +63,7 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
     name: 'Creating the Jira project',
     async run(ctx) {
       const settings = await getSettings();
-      await withSeedTag(SEED_TAG, () => ensureProject(SAMPLE_PROJECT.key, SAMPLE_PROJECT.name, 'software'));
+      await withSeedTag(SEED_TAG, () => ensureProject(SAMPLE_PROJECT.key, SAMPLE_PROJECT.name, 'software', ctx.payload.ownerAccountId));
       await ctx.progress('Created the Jira project.');
       return {
         seedDay: todayUtc(),
