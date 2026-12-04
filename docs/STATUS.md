@@ -1,6 +1,6 @@
 # Pass Muster build status (Dec 4, 2026)
 
-**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.15.0 (kit v0.2.8), one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
+**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.16.0 (kit v0.2.9, deployed with lint on), one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
 
 ### Live bring-up (Dec 3 and 4)
 - **Bugs found live and fixed, each with a test:**
