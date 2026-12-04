@@ -7,7 +7,11 @@ import { evidenceInputHash } from '../ai/prompts/evidence';
 import { addDays, todayUtc } from '../engine/dates';
 import { getRequirement, requirements } from '../engine/table';
 import type { ReqId } from '../engine/types';
-import { ensureIssue, ensurePage, ensureProject, ensureSpace, removeAll, withSeedTag } from '../kit';
+import { BRAND } from '../brand';
+import { ensureIssue, ensurePage, ensureProject, ensureSpace, KitUserError, removeAll, withSeedTag } from '../kit';
+import { spaceExists } from '../services/confluence';
+import { projectExists } from '../services/jira';
+import { confluenceKnown } from '../services/setup';
 import type { JobStep } from '../kit';
 import * as repo from '../store/repo';
 import { getSeedState, getSettings, setSeedState, updateSettings } from '../store/settings';
@@ -39,6 +43,19 @@ export interface UnseedState {
   settingsCleared: boolean;
 }
 
+/** Shown on the failed job, on the Board and in Setup, until the sample loads. */
+export const PROJECT_LEFT_OVER = `A Jira project with the key ${SAMPLE_PROJECT.key} is left from an earlier install of ${BRAND.displayName}. Delete it in Jira (Project settings, then Move to trash and empty the trash), then load the sample again.`;
+export const SPACE_LEFT_OVER = `A Confluence space with the key ${SAMPLE_SPACE.key} is left from an earlier install of ${BRAND.displayName}. Delete it in Confluence (Space settings, then Delete space), then load the sample again.`;
+
+/**
+ * The HTTP status in a kit seed error. The kit's seed calls throw `seed: <what> failed (status N)`
+ * and carry no code, so the message is the only place it appears (kit v0.2.2).
+ */
+export function seedErrorStatus(e: unknown): number | null {
+  const m = e instanceof Error ? /\(status (\d{3})\)/.exec(e.message) : null;
+  return m ? Number(m[1]) : null;
+}
+
 function need<S>(state: S | undefined, step: string): S {
   if (!state) throw new Error(`seed: ${step} ran without the state of the earlier steps`);
   return state;
@@ -63,12 +80,24 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
     name: 'Creating the Jira project',
     async run(ctx) {
       const settings = await getSettings();
-      await withSeedTag(SEED_TAG, () => ensureProject(SAMPLE_PROJECT.key, SAMPLE_PROJECT.name, 'software', ctx.payload.ownerAccountId));
+      try {
+        await withSeedTag(SEED_TAG, () => ensureProject(SAMPLE_PROJECT.key, SAMPLE_PROJECT.name, 'software', ctx.payload.ownerAccountId));
+      } catch (e) {
+        // The kit only knows objects it recorded, and an uninstall empties that record but leaves
+        // the project in Jira. Creating it again then fails with 400 (seen live, Dec 4).
+        if (seedErrorStatus(e) === 400 && (await projectExists(SAMPLE_PROJECT.key, 'app').catch(() => null)) === true) {
+          throw new KitUserError(PROJECT_LEFT_OVER);
+        }
+        throw e;
+      }
       await ctx.progress('Created the Jira project.');
+      // Board loads never ask whether the site has Confluence, so a site that never opened Setup
+      // still has null here. Ask now: a Jira-only site would otherwise try Confluence and fail.
+      const hasConfluence = await confluenceKnown(settings.hasConfluence);
       return {
         seedDay: todayUtc(),
-        // null means Setup has not probed the site yet. Try Confluence; only a known "no" avoids it.
-        useConfluence: settings.hasConfluence !== false,
+        // An unclear answer still tries Confluence; the evidence step falls back on a 403 or 404.
+        useConfluence: hasConfluence !== false,
         issueKeys: {},
         evidenceRefs: {},
       };
@@ -104,11 +133,26 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
     async run(ctx) {
       const state = need(ctx.state, 'evidence');
       const evidenceRefs: Record<string, string> = { ...state.evidenceRefs };
-      if (state.useConfluence) {
-        await withSeedTag(SEED_TAG, () => ensureSpace(SAMPLE_SPACE.key, SAMPLE_SPACE.name));
+      let useConfluence = state.useConfluence;
+      if (useConfluence) {
+        try {
+          await withSeedTag(SEED_TAG, () => ensureSpace(SAMPLE_SPACE.key, SAMPLE_SPACE.name));
+        } catch (e) {
+          // No Confluence for this app on the site: a Jira-only install gets 403 (seen live, Dec 4).
+          // Load the evidence as Jira work items instead, and remember the answer.
+          const status = seedErrorStatus(e);
+          // After a reinstall the kit has no record of the old space, so it creates it again and the key is taken.
+          if (status === 400 && (await spaceExists(SAMPLE_SPACE.key, 'app').catch(() => null)) === true) {
+            throw new KitUserError(SPACE_LEFT_OVER);
+          }
+          if (status !== 403 && status !== 404) throw e;
+          console.warn('[seed] Confluence refused the sample space; loading the evidence as Jira work items', { status });
+          await updateSettings({ hasConfluence: false });
+          useConfluence = false;
+        }
       }
       for (const page of EVIDENCE_PAGES) {
-        evidenceRefs[page.id] = state.useConfluence
+        evidenceRefs[page.id] = useConfluence
           ? await withSeedTag(SEED_TAG, () => ensurePage(`page:${page.id}`, SAMPLE_SPACE.key, page.title, toStorageFormat(page.text)))
           : (await withSeedTag(SEED_TAG, () => ensureIssue(`evidence:${page.id}`, {
             projectKey: SAMPLE_PROJECT.key,
@@ -117,9 +161,9 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
             description: page.text,
             labels: ['evidence'],
           }))).key;
-        await ctx.progress(`Created ${Object.keys(evidenceRefs).length} of ${EVIDENCE_PAGES.length} evidence ${state.useConfluence ? 'pages' : 'work items'}.`);
+        await ctx.progress(`Created ${Object.keys(evidenceRefs).length} of ${EVIDENCE_PAGES.length} evidence ${useConfluence ? 'pages' : 'work items'}.`);
       }
-      return { ...state, evidenceRefs };
+      return { ...state, useConfluence, evidenceRefs };
     },
   },
   {

@@ -153,6 +153,14 @@ export async function listProjects(as: Caller): Promise<{ key: string; name: str
     .map((p) => ({ key: p.key, name: p.name }));
 }
 
+/** Whether a project with this key exists. Any answer but 200 or 404 is unknown (null). */
+export async function projectExists(key: string, as: Caller): Promise<boolean | null> {
+  const r = await requester(as).requestJira(route`/rest/api/3/project/${key}`, { headers: JSON_HEADERS });
+  if (r.status === 200) return true;
+  if (r.status === 404) return false;
+  return null;
+}
+
 // Why 90: under the bulk user endpoint's limit of 100 ids per call (and well over a fix plan's owners).
 const USER_BULK_MAX = 90;
 

@@ -6,7 +6,7 @@ vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).ap
 
 import { fakeApi } from '../../src/kit/testing/api';
 import {
-  cutToBytes, decodeEntities, getPageText, pageIdFrom, probeConfluence, storageToText, TEXT_MAX_BYTES,
+  cutToBytes, decodeEntities, getPageText, pageIdFrom, probeConfluence, spaceExists, storageToText, TEXT_MAX_BYTES,
 } from '../../src/services/confluence';
 import { adfToText, getIssueState, getIssueText, issueKeyFrom, searchIssueStates } from '../../src/services/jira';
 import { evidenceFetchers, isDraft } from '../../src/services/evidenceText';
@@ -101,6 +101,16 @@ describe('getPageText', () => {
     expect(await probeConfluence('app')).toBe(false);
     fakeApi.on('GET', spaces, () => ({ status: 500 }));
     expect(await probeConfluence('app')).toBeNull();
+  });
+
+  it('[ours] finds a space left from an earlier install by its key, and says null when it cannot tell', async () => {
+    const lookup = /^\/wiki\/api\/v2\/spaces\?keys=SECEV$/;
+    fakeApi.on('GET', lookup, () => ({ status: 200, body: { results: [{ key: 'SECEV' }] } }));
+    expect(await spaceExists('SECEV', 'app')).toBe(true);
+    fakeApi.on('GET', lookup, () => ({ status: 200, body: { results: [] } }));
+    expect(await spaceExists('SECEV', 'app')).toBe(false);
+    fakeApi.on('GET', lookup, () => ({ status: 403 }));
+    expect(await spaceExists('SECEV', 'app')).toBeNull();
   });
 });
 

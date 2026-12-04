@@ -22,6 +22,13 @@ const h = await vi.hoisted(async () => {
       pages: new Map<string, { id: string; title: string; body: string }>(),
       spaces: new Map<string, string>(),
       projects: new Map<string, string>(),
+      // A kit seed error's status, as the real kit throws it ("seed: create space failed (status 403)").
+      spaceFails: null as number | null,
+      projectFails: null as number | null,
+      // What the app's Confluence probe answers (undefined: the stored answer stands) and whether SECFIX is already in Jira.
+      probe: undefined as boolean | null | undefined,
+      projectThere: false,
+      spaceThere: false,
       counter: 40,
       untagged: 0,
     },
@@ -31,14 +38,22 @@ const h = await vi.hoisted(async () => {
 vi.mock('../../src/kit', () => {
   const { kit } = h;
   const wrapped = (): void => { if (kit.tag !== 'pass-muster-sample') kit.untagged++; };
+  class KitUserError extends Error { constructor(m: string) { super(m); this.name = 'KitUserError'; } }
   return {
+    KitUserError,
     withSeedTag: async <T,>(tag: string, fn: () => Promise<T>): Promise<T> => {
       kit.tag = tag;
       try { return await fn(); } finally { kit.tag = null; }
     },
     // Keeps the lead each project was made with (kit v0.2.0 takes it as the fourth argument).
-    ensureProject: async (key: string, _name: string, _type: string, lead: string) => { wrapped(); kit.projects.set(key, lead); return { id: `p-${key}`, key }; },
-    ensureSpace: async (key: string) => { wrapped(); kit.spaces.set(key, `s-${key}`); return `s-${key}`; },
+    ensureProject: async (key: string, _name: string, _type: string, lead: string) => {
+      wrapped();
+      if (kit.projectFails) throw new Error(`seed: create project failed (status ${kit.projectFails})`);
+      kit.projects.set(key, lead); return { id: `p-${key}`, key }; },
+    ensureSpace: async (key: string) => {
+      wrapped();
+      if (kit.spaceFails) throw new Error(`seed: create space failed (status ${kit.spaceFails})`);
+      kit.spaces.set(key, `s-${key}`); return `s-${key}`; },
     // Like the real kit, ensureIssue gives { id, key }. Keys start at 41, so a job that assumed
     // 'SECFIX-1' would be caught; ids start at 10041, so a job that stored the id would be too.
     ensureIssue: async (externalKey: string, fields: Record<string, unknown>) => {
@@ -66,6 +81,16 @@ vi.mock('../../src/kit', () => {
     },
   };
 });
+
+vi.mock('../../src/services/setup', () => ({
+  confluenceKnown: async (current: boolean | null) => {
+    if (current === true || h.kit.probe === undefined) return current;
+    if (h.kit.probe !== null) h.settings.hasConfluence = h.kit.probe;
+    return h.kit.probe;
+  },
+}));
+vi.mock('../../src/services/jira', () => ({ projectExists: async () => h.kit.projectThere }));
+vi.mock('../../src/services/confluence', () => ({ spaceExists: async () => h.kit.spaceThere }));
 
 vi.mock('../../src/store/settings', () => ({
   getSettings: async () => ({ ...h.settings }),
@@ -126,7 +151,7 @@ import { addDays } from '../../src/engine/dates';
 import type { JobStep } from '../../src/kit';
 import { EVIDENCE_PAGES } from '../../src/seed/evidenceTexts';
 import { SAMPLE_GAPS, SAMPLE_PEOPLE, SEED_TAG } from '../../src/seed/sampleCompany';
-import { seedJobSteps, unseedJobSteps } from '../../src/seed/seedJob';
+import { PROJECT_LEFT_OVER, SPACE_LEFT_OVER, seedErrorStatus, seedJobSteps, unseedJobSteps } from '../../src/seed/seedJob';
 import { getRequirement } from '../../src/engine/table';
 import type { ReqId, Status } from '../../src/engine/types';
 import { weakEvidence } from '../../src/services/evidence';
@@ -153,6 +178,7 @@ beforeEach(() => {
   h.kit.issues.clear(); h.kit.pages.clear(); h.kit.spaces.clear(); h.kit.projects.clear();
   h.kit.counter = 40;
   h.kit.untagged = 0;
+  h.kit.spaceFails = null; h.kit.projectFails = null; h.kit.probe = undefined; h.kit.projectThere = false; h.kit.spaceThere = false;
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-01T10:00:00Z'));
 });
@@ -297,6 +323,65 @@ describe('the seed job', () => {
     await seed();
     expect(h.tables.evidence.rows).toHaveLength(LINKS);
     expect(h.kit.issues.size).toBe(32);
+  });
+
+  it('[ours] a Jira-only site that never opened Setup is asked first, and its evidence becomes Jira work items', async () => {
+    h.settings.hasConfluence = null;
+    h.kit.probe = false;
+    await seed();
+    expect(h.kit.spaces.size).toBe(0);
+    expect(h.tables.evidence.rows.every((r) => r.kind === 'jira_issue')).toBe(true);
+    expect(h.settings.hasConfluence).toBe(false);
+    expect(h.seedState.state).toBe('loaded');
+  });
+
+  it('[ours] when Confluence refuses the space (403, a Jira-only install seen live), the evidence falls back to Jira and the answer is kept', async () => {
+    h.settings.hasConfluence = null;
+    h.kit.probe = null;
+    h.kit.spaceFails = 403;
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await seed();
+    expect(h.kit.pages.size).toBe(0);
+    expect(h.tables.evidence.rows).toHaveLength(LINKS);
+    expect(h.tables.evidence.rows.every((r) => r.kind === 'jira_issue')).toBe(true);
+    expect(h.settings.hasConfluence).toBe(false);
+    expect(h.settings.confluenceSpaceKey).toBeNull();
+  });
+
+  it('[ours] any other Confluence failure still fails the step, so the kit retries it', async () => {
+    h.kit.spaceFails = 500;
+    await expect(seed()).rejects.toThrow('status 500');
+  });
+
+  it('[ours] a sample project left from an earlier install fails with a plain way out', async () => {
+    h.kit.projectFails = 400;
+    h.kit.projectThere = true;
+    await expect(seed()).rejects.toMatchObject({ name: 'KitUserError', message: PROJECT_LEFT_OVER });
+    expect(PROJECT_LEFT_OVER).toMatch(/^A Jira project with the key SECFIX is left from an earlier install of Pass Muster\. Delete it in Jira/);
+  });
+
+  it('[ours] a sample space left from an earlier install fails with a plain way out', async () => {
+    h.kit.spaceFails = 400;
+    h.kit.spaceThere = true;
+    await expect(seed()).rejects.toMatchObject({ name: 'KitUserError', message: SPACE_LEFT_OVER });
+    expect(SPACE_LEFT_OVER).toMatch(/^A Confluence space with the key SECEV is left from an earlier install of Pass Muster\. Delete it in Confluence/);
+  });
+
+  it('[ours] a 400 on the space with no space in the way stays an ordinary error', async () => {
+    h.kit.spaceFails = 400;
+    await expect(seed()).rejects.toThrow('status 400');
+    await expect(seed()).rejects.not.toMatchObject({ name: 'KitUserError' });
+  });
+
+  it('[ours] a 400 with no project in the way stays an ordinary error', async () => {
+    h.kit.projectFails = 400;
+    await expect(seed()).rejects.not.toMatchObject({ name: 'KitUserError' });
+  });
+
+  it('[ours] reads the status out of a kit seed error, and nothing out of anything else', () => {
+    expect(seedErrorStatus(new Error('seed: create space failed (status 403)'))).toBe(403);
+    expect(seedErrorStatus(new Error('timeout'))).toBeNull();
+    expect(seedErrorStatus('status 403')).toBeNull();
   });
 });
 

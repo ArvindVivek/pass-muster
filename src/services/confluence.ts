@@ -113,3 +113,11 @@ export async function probeConfluence(as: Caller): Promise<boolean | null> {
   if (r.status === 404 || r.status === 403) return false;
   return null;
 }
+
+/** Whether a space with this key is on the site (v2 lookup, as the kit's seeder does it); null when unknown. */
+export async function spaceExists(key: string, as: Caller): Promise<boolean | null> {
+  const r = await requester(as).requestConfluence(route`/wiki/api/v2/spaces?keys=${key}`, { headers: { Accept: 'application/json' } });
+  if (r.status !== 200) return null;
+  const body = (await r.json().catch(() => null)) as { results?: { key?: unknown }[] } | null;
+  return Array.isArray(body?.results) ? body.results.some((s) => s.key === key) : null;
+}
