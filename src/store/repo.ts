@@ -293,3 +293,48 @@ export async function deleteBySeedTag(tag: string): Promise<SeedDeleteCounts> {
   const statuses = affected(await run('DELETE FROM co_req_status WHERE seed_tag = ?', tag));
   return { statuses, planItems, evidence, checks };
 }
+
+// ---- personal data (src/privacy/adapter.ts) ----
+
+/**
+ * Every co_ column that holds an Atlassian account id, with the column that dates its last write.
+ * Blanking keeps the row, so scores, plans and saved assessments survive. Nullable columns become
+ * NULL; NOT NULL ones become ''. Table and column names come only from this constant.
+ */
+export const ACCOUNT_COLUMNS = [
+  { table: 'co_req_status', column: 'confirmed_by', at: 'updated_at', nullable: true },
+  { table: 'co_plan_item', column: 'owner_account_id', at: 'updated_at', nullable: true },
+  { table: 'co_evidence_link', column: 'added_by', at: 'added_at', nullable: false },
+  { table: 'co_assessment', column: 'saved_by', at: 'saved_at', nullable: false },
+] as const;
+
+export interface StoredAccount { accountId: string; updatedAt: string }
+
+/** Each stored account id per column, with that column's latest write time (ISO, UTC). */
+export async function listStoredAccounts(): Promise<StoredAccount[]> {
+  const out: StoredAccount[] = [];
+  for (const { table, column, at } of ACCOUNT_COLUMNS) {
+    const rows = await select(
+      `SELECT ${column} AS account_id, MAX(${at}) AS at FROM ${table}
+       WHERE ${column} IS NOT NULL AND ${column} <> '' GROUP BY ${column}`,
+    );
+    for (const r of rows) {
+      const id = str(r.account_id);
+      if (id && id.trim() !== '') out.push({ accountId: id, updatedAt: r.at === null || r.at === undefined ? '' : isoTime(r.at) });
+    }
+  }
+  return out;
+}
+
+/** Blank these account ids in every account column. Idempotent. Returns the rows changed. */
+export async function blankAccounts(accountIds: string[]): Promise<number> {
+  const ids = [...new Set(accountIds.filter((id) => typeof id === 'string' && id.trim() !== ''))];
+  if (ids.length === 0) return 0;
+  const marks = ids.map(() => '?').join(', ');
+  let changed = 0;
+  for (const { table, column, nullable } of ACCOUNT_COLUMNS) {
+    const blank = nullable ? 'NULL' : "''";
+    changed += affected(await run(`UPDATE ${table} SET ${column} = ${blank} WHERE ${column} IN (${marks})`, ...ids));
+  }
+  return changed;
+}
