@@ -7,6 +7,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import { BRAND } from '@brand';
 import { AppShell, LimitsLine } from '@kit/ui';
 import { RulesLine } from './components/RulesLine';
+import { SettingUp } from './components/SettingUp';
 import { BoardTab } from './tabs/BoardTab';
 import { MathTab } from './tabs/MathTab';
 import { PlanTab } from './tabs/PlanTab';
@@ -66,6 +67,7 @@ export function App() {
           );
         })}
       </div>
+      <SettingUp />
       <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'board' && <BoardTab go={setTab} />}
         {tab === 'plan' && <PlanTab go={setTab} />}

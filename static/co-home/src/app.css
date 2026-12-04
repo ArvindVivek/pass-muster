@@ -62,8 +62,16 @@ html[data-color-mode="dark"] body { --ds-blanket: rgba(3, 4, 4, 0.78); }
   font-weight: 600 !important;
 }
 @keyframes co-job-wait { to { background-position: 12px 0; } }
+/* The "Setting up" line on a fresh install: a small accent ring that turns while the page waits. */
+.co-setting-up-dot {
+  flex: none; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--ds-border, #091E4224); border-top-color: var(--ds-background-brand-bold, #0C66E4);
+  animation: co-spin 0.9s linear infinite;
+}
+@keyframes co-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .co-job [role="progressbar"][aria-valuenow="0"] { animation: none; }
+  .co-setting-up-dot { animation: none; }
 }
 
 /* Inside a strip or a card the job needs no card of its own. */

@@ -19,13 +19,17 @@ import { confirmReady, linkEvidence, setStatus, unlinkEvidence } from '../servic
 import { csvFilename, planCsv } from '../services/csv';
 import { CallError, deniedMessage, hasPermission } from '../services/access';
 import { buildPlanView, recheck } from '../services/plan';
+import { noteSeedJob } from '../services/seedStatus';
 import { getSetupView, saveSettings } from '../services/setup';
+import { isMissingTable, migrateNow } from '../store/ready';
 import { listEvidence, type EvidenceLinkRow } from '../store/repo';
 import { getSettings, setConditionalDate } from '../store/settings';
 
 /** The design's resolver error (design.md "States"). */
 export const RESOLVER_ERROR = 'Pass Muster could not load this. Try again.';
 const NO_ACCOUNT = 'Sign in to Jira to use Pass Muster.';
+/** NOT_READY's message. The page shows its own "Setting up" state; this is for any other caller. */
+export const SETTING_UP = 'Pass Muster is still setting up on this site. Try again in a minute.';
 
 type Payload<N extends ResolverName> = ResolverCalls[N]['payload'];
 type Data<N extends ResolverName> = ResolverCalls[N]['data'];
@@ -54,8 +58,11 @@ async function startEvidenceCheck(reqId: unknown, owner: string): Promise<{ jobI
 }
 
 /** Loads the sample company. The clicker rides in the payload: the job names them project lead. */
-function startSeed(accountId: string): Promise<{ jobId: string }> {
-  return enqueue(JOB.seed, { ownerAccountId: accountId }, idemKey.seed(), { owner: accountId });
+async function startSeed(accountId: string): Promise<{ jobId: string }> {
+  const started = await enqueue(JOB.seed, { ownerAccountId: accountId }, idemKey.seed(), { owner: accountId });
+  // Kept so a failure still shows after a reload (services/seedStatus.ts).
+  await noteSeedJob(started.jobId);
+  return started;
 }
 
 async function mathView(): Promise<MathView> {
@@ -143,18 +150,35 @@ export async function runCall<N extends ResolverName>(name: N, req: Req): Promis
   const accountId = req.context?.accountId;
   if (typeof accountId !== 'string' || accountId === '') return fail('FORBIDDEN', NO_ACCOUNT);
   const need = CALL_PERMISSION[name];
-  try {
+  const attempt = async (): Promise<ApiResult<Data<N>>> => {
     if (!(await hasPermission(accountId, need))) {
       const { projectKey } = await getSettings();
       return fail('FORBIDDEN', deniedMessage(name, need, projectKey));
     }
     const payload = (req.payload && typeof req.payload === 'object' ? req.payload : {}) as Partial<Payload<N>>;
     return { ok: true, data: await handlers[name](payload, accountId) };
+  };
+  try {
+    return await attempt();
   } catch (e) {
-    if (e instanceof CallError) return fail(e.code, e.message);
-    console.error(`[resolver] ${name} failed`, e);
-    return fail('INTERNAL', RESOLVER_ERROR);
+    // A fresh install before the migrate job: create the tables now and try once more.
+    if (!isMissingTable(e) || !(await migrateNow())) return failFrom(name, e);
+    try {
+      return await attempt();
+    } catch (again) {
+      return failFrom(name, again);
+    }
   }
+}
+
+function failFrom(name: ResolverName, e: unknown): { ok: false; error: { code: ErrorCode; message: string } } {
+  if (e instanceof CallError) return fail(e.code, e.message);
+  if (isMissingTable(e)) {
+    console.warn(`[resolver] ${name}: tables not ready yet`);
+    return fail('NOT_READY', SETTING_UP);
+  }
+  console.error(`[resolver] ${name} failed`, e);
+  return fail('INTERNAL', RESOLVER_ERROR);
 }
 
 const resolver = new Resolver();

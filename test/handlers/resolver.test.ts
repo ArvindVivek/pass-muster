@@ -52,10 +52,17 @@ vi.mock('../../src/kit', async (importOriginal) => ({
   canRerun: async () => kit.rerun,
 }));
 
+// Running the migrations needs Forge SQL; the test only counts the runs and says whether they worked.
+const ready = vi.hoisted(() => ({ runs: 0, works: true }));
+vi.mock('../../src/store/ready', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  migrateNow: async () => { ready.runs++; return ready.works; },
+}));
+
 import { fakeApi } from '../../src/kit/testing/api';
 import { fakeKvs } from '../../src/kit/testing/kvs';
 import { db, fakeRepo, seedLikeTheJob } from '../services/fakeRepo';
-import { canViewJob, evidenceDigest, handler, handlers, RESOLVER_ERROR } from '../../src/handlers/resolver';
+import { canViewJob, evidenceDigest, handler, handlers, RESOLVER_ERROR, SETTING_UP } from '../../src/handlers/resolver';
 import { CALL_PERMISSION, type ApiResult } from '../../src/contracts';
 import { clearPermissionCache, NEEDS_SETUP_MESSAGE } from '../../src/services/access';
 import { EVAL_LIMIT_TEXT } from '../../src/ai/budget';
@@ -90,6 +97,8 @@ beforeEach(async () => {
   kit.enqueued = [];
   kit.calls = [];
   kit.rerun = true;
+  ready.runs = 0;
+  ready.works = true;
   await seedLikeTheJob('acc-owner', '2026-11-28');
   await updateSettings({ projectKey: 'SECFIX', aiOn: false });
   fakeApi.on('GET', /^\/rest\/api\/3\/project\/search\?/, () => ({ status: 200, body: { values: [{ key: 'SECFIX', name: 'Security fix plan' }] } }));
@@ -185,6 +194,43 @@ describe('errors', () => {
     const r = await call('getBoard');
     expect(r).toEqual({ ok: false, error: { code: 'INTERNAL', message: RESOLVER_ERROR } });
     expect(console.error).toHaveBeenCalled();
+  });
+
+  // The shape Forge SQL gave live on a fresh install (Dec 4): the MySQL code sits on context.debug.
+  const noTable = () => Object.assign(new Error('Unknown SQL execution error'), {
+    code: 'SQL_EXECUTION_ERROR', context: { debug: { code: 'ER_NO_SUCH_TABLE', errno: 1146 } },
+  });
+
+  it('[ours] a fresh install creates its tables on first use and answers the same call', async () => {
+    jiraSays(VIEWER);
+    vi.spyOn(fakeRepo, 'listStatuses').mockRejectedValueOnce(noTable());
+    const r = await call<{ score: { score: number } }>('getBoard');
+    expect(ready.runs).toBe(1);
+    expect(r.ok).toBe(true);
+  });
+
+  it('[ours] while the tables still are not there, the answer is NOT_READY, never an error', async () => {
+    jiraSays(VIEWER);
+    ready.works = false;
+    vi.spyOn(fakeRepo, 'listStatuses').mockRejectedValue(noTable());
+    const r = await call('getBoard');
+    expect(r).toEqual({ ok: false, error: { code: 'NOT_READY', message: SETTING_UP } });
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it('[ours] tables created but still missing after the retry is NOT_READY too', async () => {
+    jiraSays(VIEWER);
+    vi.spyOn(fakeRepo, 'listStatuses').mockRejectedValue(noTable());
+    const r = await call('getBoard');
+    expect(ready.runs).toBe(1);
+    expect(r).toEqual({ ok: false, error: { code: 'NOT_READY', message: SETTING_UP } });
+  });
+
+  it('[ours] any other failure never runs the migrations', async () => {
+    jiraSays(VIEWER);
+    vi.spyOn(fakeRepo, 'listStatuses').mockRejectedValueOnce(new Error('SQL exploded'));
+    await call('getBoard');
+    expect(ready.runs).toBe(0);
   });
 
   it('[ours] bad input is BAD_INPUT with a plain message', async () => {

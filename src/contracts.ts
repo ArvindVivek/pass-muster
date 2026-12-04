@@ -8,7 +8,8 @@ import type { EvalResult } from './kit/types';
 
 export type { EvalResult };
 
-export type ErrorCode = 'FORBIDDEN' | 'NOT_FOUND' | 'BAD_INPUT' | 'CONFLICT' | 'INTERNAL';
+/** NOT_READY: a fresh install whose tables are still being created; the page shows "Setting up" and asks again. */
+export type ErrorCode = 'FORBIDDEN' | 'NOT_FOUND' | 'BAD_INPUT' | 'CONFLICT' | 'INTERNAL' | 'NOT_READY';
 /** Every resolver response. `message` is plain English and safe to show; internals go to the console only. */
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: { code: ErrorCode; message: string } };
 
@@ -31,6 +32,8 @@ export interface BoardView {
   weak: { points: number; items: WeakItem[] };
   rows: ReqRow[]; lastAssessment: { score: number; allowed: boolean; savedAt: string } | null;
   rulesCheckedOn: string; seed: 'none' | 'loaded';
+  /** Why the last sample load failed, in plain words; null when it did not. Kept across reloads. */
+  seedFailed: string | null;
 }
 export interface PlanViewItem {
   reqId: string; plainName: string; weakness: string; owner: string | null; milestone: string | null;
@@ -45,7 +48,7 @@ export interface RuleTestReport { builtAt: string; version: string; passed: numb
   tests: { name: string; ruleRef: string; passed: boolean }[] }
 export interface BaselineRow { name: 'link_exists' | 'keyword' | 'pass_muster'; accuracy: number; offTopicCalledOnTopic: number; n: number }
 export interface SetupView { projectKey: string | null; projects: { key: string; name: string }[];
-  aiOn: boolean; hasConfluence: boolean | null; seed: 'none'|'loaded'; mcpUrl: string; isAdmin: boolean }
+  aiOn: boolean; hasConfluence: boolean | null; seed: 'none'|'loaded'; seedFailed: string | null; mcpUrl: string; isAdmin: boolean }
 
 /**
  * Added by F0: design.md names AssessmentRow (the saveAssessment result) but does not define it.
