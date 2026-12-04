@@ -1,6 +1,6 @@
 # Pass Muster build status (Dec 4, 2026)
 
-**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.4.0, installed in Jira and Confluence on `cg26-build.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
+**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development environment, version 2.8.0, one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
 
 ### Live bring-up (Dec 3 and 4)
 - **Bugs found live and fixed, each with a test:**
@@ -14,8 +14,12 @@
 - **Kit observations, reported to the main session:** `ensureProject` and `asUser` in jobs; the constant seed idem key; `queue push failed; the reaper will resend` right after a deploy (the reaper resent the job about 11 and 15 minutes later; the kit logs only `error=Error`).
 - **Check 12 (Rovo agent) passes on one-atlas-jjei (Dec 4):** the agent answers from the Jira data (84, the three plan reasons). Its what-if at 84 says 86 for "drop multi-factor sign-in", because that gap is already open; record the film's Rovo answer at 100. Fresh-site runs (FT) stay later.
 - **Fresh-install polish seen on one-atlas-jjei:** the first load fails until the migration job runs (about 1.5 minutes; show a "setting up" state and retry); a Jira-only install cannot seed (the evidence step needs Confluence), and a failed seed leaves no message after a reload. Details in `spikes/RESULTS.md`.
-- **Outside MCP is blocked by an install-scope problem (Dec 4).** The tools connect and answer over `mcp.atlassian.com/forge/<appId>`, but the endpoint uses the Confluence installation, whose storage is empty (-203 with 110 gaps against the page's 84 with 12). Details in `spikes/RESULTS.md`; the same on one-atlas-jjei. Needs a decision. Dropping the Confluence installation is not viable: a Jira-only install cannot create the sample evidence. The other option is to keep the data where both installations can read it.
-- **Live dark capture done (Dec 4):** `docs/screens/live/*-dark.png`. Polish seen there: the title shows twice (Jira's page header and the app's own), and Check the math says "build 0.1.0" while the deployed version is 2.5.0.
+- **Outside MCP fixed with `app.compatibility` (Dec 4, 2.7.0).** Before, the endpoint used the Confluence installation and its empty storage (-203 against the page's 84).
+  - Test (a), without the Confluence installation: MCP answered 84 from the Jira switch alone, but `asApp()` Confluence calls failed. Unseed could not delete the 21 SECEV pages, and the probe stored "no Confluence". So that route is out.
+  - Test (b), Jira required and Confluence optional: one installation id for both. On one-atlas-jjei, Load in Jira and then MCP `get-score` gave 84 of 110 with 12 gaps, the same as the page. SECEV pages were reused with no duplicates. Remove and Load on cg26-build also passed.
+  - MCP and Rovo actions now say "No assessment found on this site" instead of scoring an empty store.
+  - Still pending: the production install link, checked at U9.
+- **Live dark capture done (Dec 4):** `docs/screens/live/*-dark.png`. The duplicate title and the "build 0.1.0" seen there were fixed in 2.8.0: Jira's title only, and "build 2.8.0" from `package.json`.
 
 ## Earlier offline status (Nov 29)
 
