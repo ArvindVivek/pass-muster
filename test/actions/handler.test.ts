@@ -63,7 +63,7 @@ function seededBoard(): BoardView {
   }));
   return {
     projectKey: 'SECFIX', hasConfluence: true, aiOn: true, score, plan: checkPlan(state), path: shortestPath(state),
-    weak: { points: 0, items: [] }, rows, lastAssessment: null, rulesCheckedOn: RULES_CHECKED_ON, seed: 'loaded',
+    weak: { points: 0, items: [] }, rows, lastAssessment: null, rulesCheckedOn: RULES_CHECKED_ON, seed: 'loaded', seedFailed: null,
   };
 }
 
@@ -167,7 +167,7 @@ describe('nothing recorded on this site', () => {
       expect(a).toEqual({ ok: false, answer: NO_ASSESSMENT, data: null, ruleDate: RULE_DATE, limits: LIMITS });
       expect(a.answer).not.toMatch(/-?\d{2,}/);
     }
-    expect(NO_ASSESSMENT).toBe('No assessment found on this site. Open Pass Muster in Jira first.');
+    expect(NO_ASSESSMENT).toBe('No assessment found on this site yet. Open Pass Muster in Jira first.');
   });
 
   it('[ours] one recorded requirement is enough to answer with numbers', async () => {

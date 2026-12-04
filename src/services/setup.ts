@@ -7,6 +7,7 @@ import { getSeedState, getSettings, updateSettings } from '../store/settings';
 import { CallError, hasPermission } from './access';
 import { probeConfluence } from './confluence';
 import { listProjects } from './jira';
+import { seedFailure } from './seedStatus';
 
 /** The address outside MCP clients connect to (design 8). */
 export function mcpUrl(): string {
@@ -52,7 +53,7 @@ export async function getSetupView(accountId: string): Promise<SetupView> {
   const hasConfluence = await confluenceKnown(settings.hasConfluence);
   return {
     projectKey: settings.projectKey, projects, aiOn: settings.aiOn, hasConfluence,
-    seed: seed.state, mcpUrl: mcpUrl(), isAdmin,
+    seed: seed.state, seedFailed: await seedFailure(seed), mcpUrl: mcpUrl(), isAdmin,
   };
 }
 

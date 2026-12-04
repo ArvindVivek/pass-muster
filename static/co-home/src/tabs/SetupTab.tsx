@@ -1,7 +1,7 @@
 // Setup tab (design.md section 1): the Jira project, the AI evidence check switch, the sample
 // company, the judge guide, and the steps for connecting an outside AI tool. Two columns from
 // 1000 px: what an admin sets on the left, what to read on the right.
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Button from '@atlaskit/button/new';
 import CopyIcon from '@atlaskit/icon/core/copy';
 import InformationIcon from '@atlaskit/icon/core/information';
@@ -51,6 +51,8 @@ export function SetupTab(_props: TabProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // Which sample job ran last, so a failed removal gets its own notice (a failed load shows view.seedFailed).
+  const lastKind = useRef<'seedSample' | 'removeSample'>('seedSample');
 
   const adopt = useCallback((v: SetupView) => {
     setView(v);
@@ -87,13 +89,14 @@ export function SetupTab(_props: TabProps) {
   const startSeed = async (kind: 'seedSample' | 'removeSample') => {
     setNotice(null);
     const res = await invoke(kind, {});
-    if (res.ok) setJobId(res.data.jobId);
+    if (res.ok) { lastKind.current = kind; setJobId(res.data.jobId); }
     else { console.error(`[setup] ${kind} failed`, res.error); setNotice({ tone: 'bad', text: res.error.message, at: 'sample' }); }
   };
 
   const onJobDone = (job: FinishedJob) => {
     setJobId(null);
-    if (job.status === 'failed') setNotice({ tone: 'bad', text: 'That did not finish. Try again.', at: 'sample' });
+    // A failed load comes back with the view (seedFailed), so it also shows after a reload.
+    if (job.status === 'failed' && lastKind.current === 'removeSample') setNotice({ tone: 'bad', text: 'That did not finish. Try again.', at: 'sample' });
     void invoke('getSetup', {}).then((res) => {
       if (res.ok) adopt(res.data);
       else console.error('[setup] reload failed', res.error);
@@ -171,9 +174,11 @@ export function SetupTab(_props: TabProps) {
             {view.hasConfluence === false ? <p style={{ margin: 0, fontSize: 14, lineHeight: '20px' }}>{NO_CONFLUENCE}</p> : null}
             {jobId ? <JobCard inline jobId={jobId} onDone={onJobDone} /> : (
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.s100 }}>
-                <Button isDisabled={!admin || view.seed === 'loaded'} onClick={() => void startSeed('seedSample')}>Load sample company</Button>
+                <Button isDisabled={!admin || view.seed === 'loaded'} onClick={() => void startSeed('seedSample')}>{view.seedFailed ? 'Try again' : 'Load sample company'}</Button>
                 <Button isDisabled={!admin || view.seed === 'none'} onClick={() => void startSeed('removeSample')}>Remove sample data</Button>
-                <span style={{ fontSize: 14, lineHeight: '20px', color: color.subtle }}>{view.seed === 'loaded' ? SEED_LOADED : SEED_NONE}</span>
+                {view.seedFailed
+                  ? <span role="alert" style={{ fontSize: 14, lineHeight: '20px', color: color.danger }}>{view.seedFailed}</span>
+                  : <span style={{ fontSize: 14, lineHeight: '20px', color: color.subtle }}>{view.seed === 'loaded' ? SEED_LOADED : SEED_NONE}</span>}
               </div>
             )}
             {note('sample')}

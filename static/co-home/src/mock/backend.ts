@@ -2,7 +2,7 @@
 // and shapes as the real one (src/contracts.ts), computed by the real engine over the seeded
 // sample company, so every number on a mock screenshot is the number the app will show.
 // It is a stand-in for src/services/*, which need a site. Start states for screenshots come
-// from the URL: ?state=seeded (default), ?state=empty, ?state=unassessed, ?ai=off, ?today=YYYY-MM-DD,
+// from the URL: ?state=seeded (default), ?state=empty, ?state=unassessed, ?state=seedfailed, ?ai=off, ?today=YYYY-MM-DD,
 // ?fail=<call>[,<call>] (those calls answer INTERNAL, for the error states).
 import type {
   AssessmentRow, BoardView, MathView, PlanView, ReqRow, ResolverCalls, ResolverName, RowFlag, SetupView, WeakItem,
@@ -14,7 +14,7 @@ import { closeoutDates, daysBetween } from '@engine/dates';
 import { rowCost } from '@engine/score';
 import { compareReqIds, reqIdByNumber } from '@engine/table';
 import { DAILY_TOKEN_CAP, EVAL_LIMIT_TEXT, EVAL_RUNS_PER_DAY, SAMPLE_CHECK_TOKENS } from '../../../../src/ai/budget';
-import { gapFallback, SAMPLE_GAPS, SAMPLE_PROJECT, SAMPLE_SPECIAL, sampleEngineState, sampleOwnerOf } from '../../../../src/seed/sampleCompany';
+import { gapFallback, SEED_FAILED, SAMPLE_GAPS, SAMPLE_PROJECT, SAMPLE_SPECIAL, sampleEngineState, sampleOwnerOf } from '../../../../src/seed/sampleCompany';
 import { csvFilename, planCsv } from '../../../../src/services/csv';
 import ruleTests from '../../../../src/generated/rule-tests.json';
 import pkg from '../../../../package.json';
@@ -71,7 +71,7 @@ const SAMPLE_LOADER = 'sample-owner';
 const OWNER_UNKNOWN = 'Assigned in Jira';
 
 interface Db {
-  projectKey: string | null; aiOn: boolean; seed: 'none' | 'loaded';
+  projectKey: string | null; aiOn: boolean; seed: 'none' | 'loaded'; seedFailed: string | null;
   engine: EngineState; conditionalDate: string | null;
   evidence: Map<ReqId, Evidence[]>; verdicts: Map<ReqId, Verdict>; checked: boolean;
   confirmed: Map<ReqId, { by: string; at: string; note: string | null }>;
@@ -93,14 +93,14 @@ function seededDb(): Partial<Db> {
   });
   const notes = new Map<ReqId, string>(SAMPLE_SPECIAL.map((s) => [s.reqId, s.note]));
   return {
-    projectKey: SAMPLE_PROJECT.key, seed: 'loaded', engine: sampleEngineState(today), evidence,
+    projectKey: SAMPLE_PROJECT.key, seed: 'loaded', seedFailed: null, engine: sampleEngineState(today), evidence,
     verdicts: new Map([['RA.L2-3.11.1', OFF_TOPIC]]), checked: true, notes,
   };
 }
 
 function emptyDb(): Db {
   return {
-    projectKey: null, aiOn: params.get('ai') !== 'off', seed: 'none',
+    projectKey: null, aiOn: params.get('ai') !== 'off', seed: 'none', seedFailed: null,
     engine: { statuses: {}, planItems: [] }, conditionalDate: null,
     evidence: new Map(), verdicts: new Map(), checked: false, confirmed: new Map(), notes: new Map(),
     recheckRound: 0, lastAssessment: null, jobs: new Map(), nextId: 1, evalRanOn: null, evalRuns: 0,
@@ -111,6 +111,7 @@ function freshDb(): Db {
   const base = emptyDb();
   if (start === 'seeded') return { ...base, ...seededDb() };
   if (start === 'unassessed') return { ...base, projectKey: SAMPLE_PROJECT.key };
+  if (start === 'seedfailed') return { ...base, seedFailed: SEED_FAILED };
   return base;
 }
 
@@ -164,7 +165,7 @@ function board(): BoardView {
     projectKey: db.projectKey, hasConfluence: true, aiOn: db.aiOn, score, plan, path,
     weak: { points: items.reduce((a, w) => a + w.points, 0), items }, rows,
     lastAssessment: db.lastAssessment ? { score: db.lastAssessment.score, allowed: db.lastAssessment.allowed, savedAt: db.lastAssessment.savedAt } : null,
-    rulesCheckedOn: RULES_CHECKED_ON, seed: db.seed,
+    rulesCheckedOn: RULES_CHECKED_ON, seed: db.seed, seedFailed: db.seedFailed,
   };
 }
 
@@ -195,7 +196,7 @@ function planView(): PlanView {
 function setupView(): SetupView {
   return {
     projectKey: db.projectKey, projects: [{ key: SAMPLE_PROJECT.key, name: SAMPLE_PROJECT.name }, { key: 'OPS', name: 'Shop operations' }],
-    aiOn: db.aiOn, hasConfluence: true, seed: db.seed, mcpUrl: MCP_URL, isAdmin: true,
+    aiOn: db.aiOn, hasConfluence: true, seed: db.seed, seedFailed: db.seedFailed, mcpUrl: MCP_URL, isAdmin: true,
   };
 }
 

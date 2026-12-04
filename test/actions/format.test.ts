@@ -39,7 +39,7 @@ function boardFrom(state: EngineState, opts: { conditionalDate?: string; today?:
     projectKey: 'SECFIX', hasConfluence: true, aiOn: false,
     score, plan: checkPlan(state, { conditionalDate: opts.conditionalDate, today: opts.today }), path: shortestPath(state),
     weak: { points: 6, items: SEED_WEAK.map(({ reqId, points, why }) => ({ reqId, points, why })) },
-    rows, lastAssessment: null, rulesCheckedOn: RULES_CHECKED_ON, seed: 'loaded',
+    rows, lastAssessment: null, rulesCheckedOn: RULES_CHECKED_ON, seed: 'loaded', seedFailed: null,
   };
 }
 

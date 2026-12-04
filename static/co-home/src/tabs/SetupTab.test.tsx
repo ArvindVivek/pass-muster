@@ -16,7 +16,7 @@ import { AI_TEXT, ADMIN_ONLY, OUTSIDE_TEXT, SetupTab } from './SetupTab';
 
 const base: SetupView = {
   projectKey: 'SECFIX', projects: [{ key: 'SECFIX', name: 'Security fixes' }, { key: 'OPS', name: 'Shop operations' }],
-  aiOn: true, hasConfluence: true, seed: 'loaded', mcpUrl: 'https://example.atlassian.net/mcp/pass-muster', isAdmin: true,
+  aiOn: true, hasConfluence: true, seed: 'loaded', seedFailed: null, mcpUrl: 'https://example.atlassian.net/mcp/pass-muster', isAdmin: true,
 };
 
 function serve(v: SetupView) {
@@ -51,6 +51,14 @@ describe('SetupTab', () => {
     render(<SetupTab go={() => {}} />);
     expect(await screen.findByText('This site has no Confluence, so sample evidence is in Jira work items.')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Load sample company' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('[ours] a failed sample load shows its plain reason, and the button offers Try again', async () => {
+    const reason = 'The sample company did not finish loading. Try again.';
+    serve({ ...base, seed: 'none', seedFailed: reason });
+    render(<SetupTab go={() => {}} />);
+    expect((await screen.findByRole('alert')).textContent).toBe(reason);
+    expect((screen.getByRole('button', { name: 'Try again' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('[ours] shows the loading skeleton before the data arrives', () => {

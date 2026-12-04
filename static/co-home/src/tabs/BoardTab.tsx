@@ -229,7 +229,9 @@ export function BoardTab({ go }: TabProps) {
       setSeed({ jobId: res.data.jobId, starting: false, error: null });
     },
     sampleDone: (job: FinishedJob) => {
-      setSeed({ jobId: null, starting: false, error: job.status === 'failed' ? 'The sample company did not finish loading. Try again from Setup.' : null });
+      // A failure is read back with the board (seedFailed), so it also shows after a reload.
+      if (job.status === 'failed') console.error('[board] the sample company did not load', job.message);
+      setSeed(NO_JOB);
       void load(false, true);
     },
   };
@@ -248,7 +250,9 @@ export function BoardTab({ go }: TabProps) {
   const sampleControl = seed.jobId ? (
     <div style={{ width: '100%', maxWidth: 360, textAlign: 'left' }}><JobCard jobId={seed.jobId} onDone={handlers.sampleDone} /></div>
   ) : null;
-  const sampleError = seed.error ? <p role="alert" style={{ margin: 0, fontSize: 14, color: color.danger }}>{seed.error}</p> : null;
+  const seedProblem = seed.error ?? (seed.starting ? null : board.seedFailed);
+  const sampleError = seedProblem ? <p role="alert" style={{ margin: 0, fontSize: 14, color: color.danger, maxWidth: 480 }}>{seedProblem}</p> : null;
+  const loadLabel = seedProblem ? 'Try again' : 'Load sample company';
 
   if (board.projectKey === null) {
     return (
@@ -258,7 +262,7 @@ export function BoardTab({ go }: TabProps) {
         action={sampleControl ? <div style={{ display: 'flex', justifyContent: 'center' }}>{sampleControl}</div> : (
           <div style={{ display: 'grid', gap: space.s150, justifyItems: 'center' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: space.s100 }}>
-              <Button appearance="primary" isLoading={seed.starting} onClick={() => void handlers.loadSample()}>Load sample company</Button>
+              <Button appearance="primary" isLoading={seed.starting} onClick={() => void handlers.loadSample()}>{loadLabel}</Button>
               <Button onClick={() => go('setup')}>Open Setup</Button>
             </div>
             {sampleError}
@@ -283,7 +287,7 @@ export function BoardTab({ go }: TabProps) {
           sample={unassessed ? (
             sampleControl ?? (
               <>
-                <Button isLoading={seed.starting} onClick={() => void handlers.loadSample()}>Load sample company</Button>
+                <Button isLoading={seed.starting} onClick={() => void handlers.loadSample()}>{loadLabel}</Button>
                 {sampleError}
               </>
             )

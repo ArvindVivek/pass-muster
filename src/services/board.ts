@@ -14,11 +14,12 @@ import {
   type EvidenceCheckRow, type EvidenceLinkRow, type PlanItemRow, type StatusRow,
 } from '../store/repo';
 import { getConditionalDate, getSeedState, getSettings, type Settings } from '../store/settings';
+import { seedFailure } from './seedStatus';
 import { isMetFamily, weakEvidence, WHY_DRAFT, WHY_NO_EVIDENCE, WHY_OFF_TOPIC, WHY_PARTLY } from './evidence';
 
 /** Everything the Board and the fix plan read, in one round of queries. */
 export interface BoardData {
-  settings: Settings; conditionalDate: string | null; seed: 'none' | 'loaded';
+  settings: Settings; conditionalDate: string | null; seed: 'none' | 'loaded'; seedFailed: string | null;
   statuses: StatusRow[]; planItems: PlanItemRow[]; links: EvidenceLinkRow[]; checks: EvidenceCheckRow[];
 }
 
@@ -26,7 +27,7 @@ export async function loadBoardData(): Promise<BoardData> {
   const [settings, conditionalDate, seed, statuses, planItems, links, checks] = await Promise.all([
     getSettings(), getConditionalDate(), getSeedState(), listStatuses(), listPlanItems(), listEvidence(), listChecks(),
   ]);
-  return { settings, conditionalDate, seed: seed.state, statuses, planItems, links, checks };
+  return { settings, conditionalDate, seed: seed.state, seedFailed: await seedFailure(seed), statuses, planItems, links, checks };
 }
 
 /** The engine's input from stored rows. A requirement with no row is not_assessed. */
@@ -124,7 +125,7 @@ export function boardFrom(d: BoardData, today = todayUtc()): BoardView {
   return {
     projectKey: d.settings.projectKey, hasConfluence: d.settings.hasConfluence, aiOn,
     score, plan, path, weak, rows, lastAssessment: null,
-    rulesCheckedOn: RULES_CHECKED_ON, seed: d.seed,
+    rulesCheckedOn: RULES_CHECKED_ON, seed: d.seed, seedFailed: d.seedFailed,
   };
 }
 

@@ -329,6 +329,23 @@ describe('BoardTab', () => {
     expect(go).toHaveBeenCalledWith('setup');
   });
 
+  it('[ours] a failed sample load still shows after a reload, with its plain reason and Try again', async () => {
+    const seeded = await seededBoard();
+    const reason = 'The sample company did not finish loading. Try again.';
+    const sent: string[] = [];
+    setTransport(async (name) => {
+      sent.push(name);
+      return name === 'seedSample'
+        ? { ok: true, data: { jobId: 'job-9' } }
+        : { ok: true, data: { ...seeded, projectKey: null, seed: 'none', seedFailed: reason } };
+    });
+    render(<BoardTab go={vi.fn()} />);
+    expect((await screen.findByRole('alert', undefined, WAIT)).textContent).toBe(reason);
+    expect(screen.queryByRole('button', { name: 'Load sample company' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(sent).toContain('seedSample'), WAIT);
+  });
+
   it('[ours] with nothing assessed, the board shows the honest −203 and says why', async () => {
     const seeded = await seededBoard();
     const board: BoardView = {
