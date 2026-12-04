@@ -4,7 +4,7 @@
 import type { FindingCode, ReqId, Status } from './types';
 
 /** The date kill-gate step 1 last confirmed part 170 unchanged. Update it with `npm run rules:status`. */
-export const RULES_CHECKED_ON = '2026-11-28';
+export const RULES_CHECKED_ON = '2026-12-03';
 /** The only amendment date of part 170 so far (eCFR versions API). */
 export const RULES_IN_FORCE_SINCE = '2024-12-16';
 

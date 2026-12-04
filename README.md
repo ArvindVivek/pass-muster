@@ -31,8 +31,8 @@ Dates are in 2026. The full plan is [docs/build-plan.md](docs/build-plan.md).
 - [x] Kill gate step 1 pre-check (Nov 28; see below)
 - [x] Kill gate step 2 pre-check (Nov 28; see below)
 - [x] Kill gate step 4 on paper (Nov 28; see below)
-- [ ] Kill gate step 1 on build day (Dec 1), with the primary Revision 3 memo read
-- [ ] Kill gate step 2 on build day (Dec 1)
+- [x] Kill gate step 1 on build day (run Dec 3; the primary Revision 3 memo is still not public)
+- [x] Kill gate step 2 on build day (run Dec 3)
 - [x] Kill gate step 3, the paper test (Nov 28; see below)
 - [x] Requirement table, engine and tests (acceptance check 2; Nov 28)
 - [x] Standalone skill and its worked-examples test (check 3; Nov 28)
@@ -50,10 +50,10 @@ Dates are in 2026. The full plan is [docs/build-plan.md](docs/build-plan.md).
 | Step | Date | Result |
 | --- | --- | --- |
 | 1. Rule status (pre-check) | Nov 28 | **Pass.** The eCFR versions API for 32 CFR part 170 shows one amendment date, Dec 16, 2024, so 170.21 and 170.24 are unchanged. No public task force report was found. Deviation Revision 3 (Sept 3, 2026, read through a law-firm write-up, secondary) keeps the pause on outside assessments and says "The suspension does not affect the underlying requirements to comply with NIST SP 800-171 Revision 2." The closeout duty in clause 252.204-7021(d)(5) is verified in the deviation text on acquisition.gov |
-| 1. Rule status (build day) | Dec 1 | Not run yet. Includes reading the primary Revision 3 memo; until then it is quoted as "reported by" |
+| 1. Rule status (build day) | Dec 3 | **Pass.** `npm run rules:status`: 25 section versions across 25 sections, one amendment date, 2024-12-16. `RULES_CHECKED_ON` set to 2026-12-03. The primary Revision 3 memo is still not public: the DPAP index (`acq.osd.mil/dpap/dars/classdev/`) answers 403 to automated reads, the guessed Rev 3 paths under `DFARS_RFO/Part-240/` answer 404 (Rev 1 still answers 200), and a web search finds only secondary write-ups. So it stays quoted as "reported by"; look again with the Dec 14 re-run |
 | 1. Rule status (re-run) | Dec 14 | Not run yet. A failure on this date drops the entry |
 | 2. Crowding (pre-check) | Nov 28 | **Pass.** 614 public Codegeist 2026 repos. `cmmc`, `poam`, `sprs`, `800-171`, `"defense contractor"`, `"self-assessment"`, `fedramp`, `dfars`: 0 each. `nist` gives 3 and `defense` gives 6, all unrelated (read). We re-read ControlProof, ComplianceMesh, EvidenceDesk, Audit Ready, Evidence Pack and ReAttest. None uses a government scoring method, a plan-eligibility rule or a closeout deadline. Outside the contest, Bastion and DefectDojo Pro already apply the plan rules (advisor review, Nov 28), so the claim is narrowed: Pass Muster is the only one we found that computes this from live Jira fix work and answers an AI agent's what-if before it makes a change |
-| 2. Crowding (build day) | Dec 1 | Not run yet |
+| 2. Crowding (build day) | Dec 3 | **Pass.** `npm run crowding`: 16 unique repos across the terms, 2 of them ours. `cmmc`, `poam`, `sprs`, `800-171`, `"defense contractor"`, `"self-assessment"`, `fedramp` and `dfars` hit only our own repo. The 14 others were read by hand (description and README): vulnerability triage, chargeback disputes, a security war room (NIST SP 800-61 incident postmortems), legal citations, drawing changes, coding briefs, change evidence (an SP 800-53 to ISO 27001 crosswalk), a claim checker, repo security, aviation Part 145 release gates, a campus site, a DevSecOps guard, an evidence desk and release confidence. None uses a government scoring method, a plan-eligibility rule or a closeout deadline |
 | 3. Evidence paper test | Nov 28 | **Pass on the second run.** Pass means at most 1 wrong of 10 and zero Off topic pairs called On topic. Run 1 failed: 2 wrong, and one keyword-sharing Off topic pair (building HVAC contractors for "supervise maintenance personnel") was called On topic. As section 7 of the design allows once, the prompt gained one rule: the requirements protect information systems and their data, so a careful process for production machines, buildings or office logistics is Off topic. Run 2: 1 wrong of 10 (the same HVAC pair, now called Partly), 0 Off topic called On topic, 0 failed calls. `claude-haiku-5-5`, effort low; both runs cost about $0.003 |
 | 4. Storyboard check | Nov 28 | **Pass on paper.** Day Zero opens on a regulator's warning with voice-over and a sweep. Pass Muster opens on three settlement-fact cards with voice (no product screen), then the board at 94 with the plan still not allowed; the screen layout and closing line also differ. (Opener changed by the advisor review on Nov 28; the Dec 4 check re-reads it.) Re-check against the final scripts on Dec 14 |
 

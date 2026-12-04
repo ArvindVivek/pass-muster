@@ -110,7 +110,7 @@ export interface ActionAnswer<T> {
   ok: boolean;
   answer: string;            // one or two plain sentences the agent may quote as is
   data: T;                   // the numbers, from the engine
-  ruleDate: string;          // 'Rules as in 32 CFR part 170, unchanged since Dec 16, 2024. Checked on 2026-11-28.'
+  ruleDate: string;          // 'Rules as in 32 CFR part 170, unchanged since Dec 16, 2024. Checked on 2026-12-03.'
   limits: string;            // 'A working aid. The Affirming Official decides.'
 }
 export type ActionKey = 'get-score' | 'check-plan' | 'list-gaps' | 'shortest-path' | 'what-if';
