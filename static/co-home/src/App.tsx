@@ -1,5 +1,5 @@
-// Seam (main session). The page frame: the kit's AppShell in compact mode (a small title,
-// because Jira already titles the page), four tabs, and at the end of every tab
+// Seam (main session). The page frame: the kit's AppShell, compact and with its title hidden
+// (Jira already titles the page "Pass Muster"; the title still names the content for screen readers), four tabs, and at the end of every tab
 // the rules line plus the kit's LimitsLine (today's AI use; it shows nothing when AI is off).
 // Each tab loads its own data through lib/api.ts. The active tab is the accent's third and last
 // use (design.md section 1).
@@ -48,7 +48,7 @@ export function App() {
   };
 
   return (
-    <AppShell compact accent={ACCENT} title={BRAND.displayName}>
+    <AppShell compact hideTitle accent={ACCENT} title={BRAND.displayName}>
       <div role="tablist" aria-label="Pass Muster sections" onKeyDown={onKey} className="co-tabs"
         style={{ display: 'flex', gap: space.s300, borderBottom: `2px solid ${color.border}`, marginBottom: space.s300 }}>
         {TABS.map((t) => {

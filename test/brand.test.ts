@@ -20,12 +20,14 @@ describe('brand and manifest', () => {
   });
 
   it('[ours] the in-app title is hidden from sight only, since Jira already shows the page title', () => {
+    const app = readFileSync(new URL('../static/co-home/src/App.tsx', import.meta.url), 'utf8');
     const css = readFileSync(new URL('../static/co-home/src/app.css', import.meta.url), 'utf8');
-    const block = /\[data-kit-compact\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(block).toMatch(/position:\s*absolute/);
-    expect(block).toMatch(/clip-path:\s*inset\(50%\)/);
-    // Hidden from sight, not from screen readers: display none or visibility hidden would drop the h1.
-    expect(block).not.toMatch(/display:\s*none|visibility:\s*hidden/);
+    const shell = readFileSync(new URL('../src/kit/ui/AppShell.tsx', import.meta.url), 'utf8');
+    // The kit's hideTitle (v0.2.3) draws no title, and the title still names the page for screen readers.
+    expect(app).toMatch(/<AppShell[^>]*\bhideTitle\b[^>]*title=\{BRAND\.displayName\}/);
+    expect(shell).toMatch(/aria-label=\{hideTitle \? title : undefined\}|aria-label=\{[^}]*hideTitle[^}]*\}/);
+    // No CSS hack is left over from before the kit had the option.
+    expect(css).not.toMatch(/data-kit-compact/);
   });
 
   it('[ours] Jira is required and Confluence optional, so both share one installation and one storage', () => {
