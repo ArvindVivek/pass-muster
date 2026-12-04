@@ -11,7 +11,8 @@ import { getRequirement } from '../engine/table';
 import { baselineRows, EVAL_SET_ID } from '../eval/runEvidenceEval';
 import ruleTests from '../generated/rule-tests.json';
 import { JOB, idemKey } from '../jobs/register';
-import { canRerun, enqueue, lastEval, registerKitResolvers } from '../kit';
+import { canRerun, enqueue, ensureProject, lastEval, registerKitResolvers, withSeedTag } from '../kit';
+import { SAMPLE_PROJECT, SEED_TAG } from '../seed/sampleCompany';
 import { saveAssessment } from '../services/assessment';
 import { buildBoard } from '../services/board';
 import { confirmReady, linkEvidence, setStatus, unlinkEvidence } from '../services/confirm';
@@ -50,6 +51,17 @@ async function startEvidenceCheck(reqId: unknown, owner: string): Promise<{ jobI
   const links = (await listEvidence(only ?? undefined)).filter((l) => l.state === 'confirmed' && l.kind !== 'url');
   const digest = evidenceDigest(links, new Date());
   return enqueue(JOB.evidence, only ? { reqIds: [only] } : {}, idemKey.evidence(digest), { owner });
+}
+
+/**
+ * Loads the sample company. The Jira project is made here, not in the seed job: the kit's
+ * ensureProject names the clicker as project lead through asUser(), and the queue consumer has no
+ * user, so in the job it failed with PROXY_ERR on every attempt (live, Dec 3). Made here, the
+ * job's own ensureProject finds the recorded project and only checks that it still exists.
+ */
+async function startSeed(accountId: string): Promise<{ jobId: string }> {
+  await withSeedTag(SEED_TAG, () => ensureProject(SAMPLE_PROJECT.key, SAMPLE_PROJECT.name, 'software'));
+  return enqueue(JOB.seed, { ownerAccountId: accountId }, idemKey.seed(new Date().toISOString()), { owner: accountId });
 }
 
 async function mathView(): Promise<MathView> {
@@ -100,7 +112,7 @@ export const handlers: { [N in ResolverName]: Handler<N> } = {
   },
   getSetup: (_p, accountId) => getSetupView(accountId),
   saveSettings: (p, accountId) => saveSettings(accountId, { projectKey: p.projectKey, aiOn: p.aiOn }),
-  seedSample: (_p, accountId) => enqueue(JOB.seed, { ownerAccountId: accountId }, idemKey.seed(), { owner: accountId }),
+  seedSample: (_p, accountId) => startSeed(accountId),
   removeSample: (_p, accountId) => enqueue(JOB.unseed, {}, idemKey.unseed(new Date().toISOString()), { owner: accountId }),
 };
 

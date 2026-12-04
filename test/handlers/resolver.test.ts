@@ -14,6 +14,9 @@ const kit = vi.hoisted(() => ({
   enqueued: [] as { type: string; payload: unknown; key: string; owner: unknown }[],
   rerun: true,
   lastRanAt: null as string | null,
+  // Kit calls in order, to pin that the seed's project is made before its job is queued.
+  calls: [] as string[],
+  tag: null as string | null,
 }));
 // The kit's job store, for kit.getJob: one row per id, read through the kit's own readJob seam.
 const jobs = vi.hoisted(() => ({
@@ -32,7 +35,16 @@ vi.mock('../../src/kit', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   enqueue: async (type: string, payload: unknown, key: string, options?: { owner?: unknown }) => {
     kit.enqueued.push({ type, payload, key, owner: options?.owner });
+    kit.calls.push(`enqueue ${type}`);
     return { jobId: `job-${kit.enqueued.length}` };
+  },
+  withSeedTag: async <T>(tag: string, fn: () => Promise<T>): Promise<T> => {
+    kit.tag = tag;
+    try { return await fn(); } finally { kit.tag = null; }
+  },
+  ensureProject: async (key: string, name: string, type: string) => {
+    kit.calls.push(`ensureProject ${key} ${name} ${type} tag=${kit.tag}`);
+    return { id: '10000', key };
   },
   lastEval: async () => (kit.lastRanAt === null ? null : {
     setId: 'co-evidence-40', n: 40, metrics: {}, labelsHash: 'h', promptHash: 'p', ranAt: kit.lastRanAt,
@@ -75,6 +87,7 @@ beforeEach(async () => {
   fakeApi.reset();
   clearPermissionCache();
   kit.enqueued = [];
+  kit.calls = [];
   kit.rerun = true;
   await seedLikeTheJob('acc-owner', '2026-11-28');
   await updateSettings({ projectKey: 'SECFIX', aiOn: false });
@@ -256,6 +269,28 @@ describe('the calls', () => {
     expect(kit.enqueued.at(-1)).toMatchObject({ type: JOB.seed, payload: { ownerAccountId: 'acc-admin' } });
     await call('removeSample');
     expect(kit.enqueued.at(-1)!.type).toBe(JOB.unseed);
+  });
+
+  it('[ours] seedSample makes the sample project as the clicker before it queues the job (the job has no user)', async () => {
+    await call('seedSample', {}, 'acc-admin');
+    expect(kit.calls).toEqual([
+      'ensureProject SECFIX Security fix plan software tag=pass-muster-sample',
+      `enqueue ${JOB.seed}`,
+    ]);
+  });
+
+  it('[ours] a second Load in a later minute starts a new seed job, not the first one again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-03T10:00:05Z'));
+      await call('seedSample', {}, 'acc-admin');
+      await call('removeSample', {}, 'acc-admin');
+      vi.setSystemTime(new Date('2026-12-03T10:01:05Z'));
+      await call('seedSample', {}, 'acc-admin');
+      await call('removeSample', {}, 'acc-admin');
+    } finally { vi.useRealTimers(); }
+    const keys = kit.enqueued.map((e) => e.key);
+    expect(new Set(keys).size).toBe(4);
   });
 
   it('[ours] every job records the caller as its owner, so kit.getJob shows them its messages', async () => {

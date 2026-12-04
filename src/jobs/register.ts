@@ -18,8 +18,13 @@ export type JobType = (typeof JOB)[keyof typeof JOB];
 
 /** Idempotency keys from design.md section 2, "Events and jobs". */
 export const idemKey = {
-  seed: (): string => 'seed:pass-muster-sample',
-  unseed: (nowIso: string): string => `unseed:${nowIso.slice(0, 13).replace('T', '-')}`,
+  /**
+   * One key per UTC minute. Why not one key forever (the first design): the kit hands a repeated
+   * key its old job whatever that job's state, so after one failed or finished load, Load (and,
+   * per hour, Remove) did nothing again. A minute still folds a double click into one job.
+   */
+  seed: (nowIso: string): string => `seed:${nowIso.slice(0, 16)}`,
+  unseed: (nowIso: string): string => `unseed:${nowIso.slice(0, 16)}`,
   evidence: (pairHashDigest: string): string => `evidence:${pairHashDigest}`,
   /**
    * One key per eval run. The kit allows one run a day (EVAL_RUNS_PER_DAY in src/ai/budget.ts),

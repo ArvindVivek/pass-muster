@@ -22,9 +22,12 @@ describe('job registration', () => {
     for (const steps of byType.values()) for (const s of steps) expect(s.name).toMatch(/\S/);
   });
 
-  it('[design 2] idempotency keys: one seed, one unseed per hour, one key per eval run', () => {
-    expect(idemKey.seed()).toBe('seed:pass-muster-sample');
-    expect(idemKey.unseed('2026-11-28T14:05:09Z')).toBe('unseed:2026-11-28-14');
+  it('[design 2] idempotency keys: one seed and one unseed per minute, one key per eval run', () => {
+    expect(idemKey.seed('2026-11-28T14:05:09Z')).toBe('seed:2026-11-28T14:05');
+    expect(idemKey.seed('2026-11-28T14:05:59Z')).toBe(idemKey.seed('2026-11-28T14:05:01Z'));
+    expect(idemKey.seed('2026-11-28T14:06:00Z')).not.toBe(idemKey.seed('2026-11-28T14:05:59Z'));
+    expect(idemKey.unseed('2026-11-28T14:05:09Z')).toBe('unseed:2026-11-28T14:05');
+    expect(idemKey.unseed('2026-11-28T14:06:00Z')).not.toBe(idemKey.unseed('2026-11-28T14:05:09Z'));
     expect(idemKey.eval('2026-11-28T23:59:00Z', null)).toBe('eval:co-evidence-40:2026-11-28');
     // A run from an earlier day does not count against today.
     expect(idemKey.eval('2026-11-28T23:59:00Z', '2026-11-27T10:00:00.000Z')).toBe('eval:co-evidence-40:2026-11-28');
