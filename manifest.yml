@@ -2,10 +2,18 @@
 # (forge-agent-kit docs/design.md section 10) in place of the design's own co-jobs queue and
 # hourly reaper: jobs run on the kit's queue, so the kit block wins (contract C10).
 # Registered Dec 3, 2026 (developer space "Codegeist 2026"); clean under forge lint 16.
-# app.rovo metadata is required from Jan 5, 2027: add it before then (forge lint does not ask yet).
+# app.rovo metadata is required for rovo:mcp apps from Jan 5, 2027 (limits: tag 8 chars,
+# description 100, keywords 50 combined).
 # test/brand.test.ts pins that the page title, agent name and MCP name equal BRAND.displayName.
 app:
   id: ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1
+  rovo:
+    tag: muster
+    description: NIST SP 800-171 working score, fix plan rules and what-if checks from Jira fix work
+    keywords:
+      - nist-800-171
+      - compliance-score
+      - fix-plan
   runtime:
     name: nodejs22.x
 modules:
