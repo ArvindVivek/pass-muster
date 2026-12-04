@@ -1,6 +1,6 @@
 # Pass Muster build status (Dec 4, 2026)
 
-**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development and production environments, version 3.1.0 (kit v0.3.1, deployed with lint on, Dec 4; 3.0.0 was the major one because of the new `report:personal-data` scope, approved on both dev installs), one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
+**Live on the build site since Dec 3.** App `ari:cloud:ecosystem::app/37311162-e7c1-46d8-8efb-522b88da66f1`, development and production environments, version 3.2.0 (kit v0.3.2, the privacy patch: a closed account's finished kit jobs are deleted and its running ones lose owner and payload; deployed to both with lint on, Dec 4 20:4x UTC, Board 84 and "build 3.2.0" seen live on cg26-build; before that 3.1.0 on kit v0.3.1; 3.0.0 was the major one because of the new `report:personal-data` scope, approved on both dev installs), one installation across Jira (required) and Confluence (optional) on `cg26-build.atlassian.net` and `one-atlas-jjei.atlassian.net`. The Claude key is an encrypted Forge variable. Spike answers and every live check are in `spikes/RESULTS.md`.
 
 ### Live bring-up (Dec 3 and 4)
 - **Bugs found live and fixed, each with a test:**
