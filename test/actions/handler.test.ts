@@ -64,6 +64,7 @@ function seededBoard(): BoardView {
   return {
     projectKey: 'SECFIX', hasConfluence: true, aiOn: true, score, plan: checkPlan(state), path: shortestPath(state),
     weak: { points: 0, items: [] }, rows, lastAssessment: null, rulesCheckedOn: RULES_CHECKED_ON, seed: 'loaded', seedFailed: null,
+    running: { check: null, seed: null },
   };
 }
 

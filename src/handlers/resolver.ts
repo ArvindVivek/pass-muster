@@ -19,6 +19,7 @@ import { confirmReady, linkEvidence, setStatus, unlinkEvidence } from '../servic
 import { csvFilename, planCsv } from '../services/csv';
 import { CallError, deniedMessage, hasPermission } from '../services/access';
 import { buildPlanView, recheck } from '../services/plan';
+import { noteCheckJob } from '../services/runningJobs';
 import { noteSeedJob } from '../services/seedStatus';
 import { getSetupView, saveSettings } from '../services/setup';
 import { isMissingTable, migrateNow } from '../store/ready';
@@ -54,7 +55,10 @@ async function startEvidenceCheck(reqId: unknown, owner: string): Promise<{ jobI
   const only = typeof reqId === 'string' ? reqId : null;
   const links = (await listEvidence(only ?? undefined)).filter((l) => l.state === 'confirmed' && l.kind !== 'url');
   const digest = evidenceDigest(links, new Date());
-  return enqueue(JOB.evidence, only ? { reqIds: [only] } : {}, idemKey.evidence(digest), { owner });
+  const started = await enqueue(JOB.evidence, only ? { reqIds: [only] } : {}, idemKey.evidence(digest), { owner });
+  // Kept so a reload picks the progress bar back up (services/runningJobs.ts).
+  await noteCheckJob(started.jobId);
+  return started;
 }
 
 /** Loads the sample company. The clicker rides in the payload: the job names them project lead. */

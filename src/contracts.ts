@@ -34,6 +34,8 @@ export interface BoardView {
   rulesCheckedOn: string; seed: 'none' | 'loaded';
   /** Why the last sample load failed, in plain words; null when it did not. Kept across reloads. */
   seedFailed: string | null;
+  /** Jobs still queued or running, so a reload shows their progress again (services/runningJobs.ts). */
+  running: { check: string | null; seed: string | null };
 }
 export interface PlanViewItem {
   reqId: string; plainName: string; weakness: string; owner: string | null; milestone: string | null;

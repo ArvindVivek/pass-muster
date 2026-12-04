@@ -69,6 +69,7 @@ import { EVAL_LIMIT_TEXT } from '../../src/ai/budget';
 import { JOB } from '../../src/jobs/register';
 import { getSettings, updateSettings } from '../../src/store/settings';
 import { SAMPLE_GAPS } from '../../src/seed/sampleCompany';
+import { CHECK_JOB_KEY } from '../../src/services/runningJobs';
 import pkg from '../../package.json';
 
 type Grant = { BROWSE_PROJECTS: boolean; EDIT_ISSUES: boolean; ADMINISTER: boolean };
@@ -274,6 +275,8 @@ describe('the calls', () => {
     expect(kit.enqueued.map((e) => e.type)).toEqual([JOB.evidence, JOB.evidence]);
     expect(kit.enqueued[0]!.key).toBe(kit.enqueued[1]!.key);
     expect(kit.enqueued[0]!.key).toMatch(/^evidence:[0-9a-f]{32}$/);
+    // Noted so a reload picks the progress bar back up (services/runningJobs.ts).
+    expect(fakeKvs.peek(CHECK_JOB_KEY)?.value).toBe(b.ok ? b.data.jobId : 'no job');
     const one = SAMPLE_GAPS[0]!.reqId;
     await call('startEvidenceCheck', { reqId: one });
     expect(kit.enqueued[2]!.payload).toEqual({ reqIds: [one] });

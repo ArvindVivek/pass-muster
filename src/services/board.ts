@@ -14,6 +14,7 @@ import {
   type EvidenceCheckRow, type EvidenceLinkRow, type PlanItemRow, type StatusRow,
 } from '../store/repo';
 import { getConditionalDate, getSeedState, getSettings, type Settings } from '../store/settings';
+import { runningJobs } from './runningJobs';
 import { seedFailure } from './seedStatus';
 import { isMetFamily, weakEvidence, WHY_DRAFT, WHY_NO_EVIDENCE, WHY_OFF_TOPIC, WHY_PARTLY } from './evidence';
 
@@ -126,6 +127,7 @@ export function boardFrom(d: BoardData, today = todayUtc()): BoardView {
     projectKey: d.settings.projectKey, hasConfluence: d.settings.hasConfluence, aiOn,
     score, plan, path, weak, rows, lastAssessment: null,
     rulesCheckedOn: RULES_CHECKED_ON, seed: d.seed, seedFailed: d.seedFailed,
+    running: { check: null, seed: null },
   };
 }
 
@@ -135,8 +137,9 @@ export function boardFrom(d: BoardData, today = todayUtc()): BoardView {
  * evidence rule and the newest check. Reads only: no Jira or Confluence calls, no AI.
  */
 export async function buildBoard(): Promise<BoardView> {
-  const [data, last] = await Promise.all([loadBoardData(), lastAssessment()]);
+  const [data, last, running] = await Promise.all([loadBoardData(), lastAssessment(), runningJobs()]);
   const view = boardFrom(data);
   view.lastAssessment = last ? { score: last.score, allowed: last.allowed, savedAt: last.savedAt } : null;
+  view.running = running;
   return view;
 }
