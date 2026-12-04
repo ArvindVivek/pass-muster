@@ -7,8 +7,9 @@
 // Each Rovo and MCP action has its own handler, so none has to work out which action ran.
 import { DAILY_TOKEN_CAP } from './ai/budget';
 import { BRAND } from './brand';
-import { init, registerMigrations } from './kit';
+import { init, makePersonalDataHandler, registerMigrations } from './kit';
 import { registerJobs } from './jobs/register';
+import { privacyAdapter } from './privacy/adapter';
 import { APP_MIGRATIONS } from './store/schema';
 
 init({ dailyTokens: DAILY_TOKEN_CAP, appName: BRAND.displayName });
@@ -16,6 +17,8 @@ registerMigrations(APP_MIGRATIONS);
 registerJobs();
 
 export { jobConsumer as kitJobConsumer, reaperTrigger as kitReaper, installTrigger as kitInstall } from './kit';
+// The weekly personal data report (kit C20): the kit adds its kit_job owners to the app's ids.
+export const personalData = makePersonalDataHandler(privacyAdapter);
 export { handler as resolver } from './handlers/resolver';
 export { onIssueUpdated as trigger } from './handlers/trigger';
 export { getScoreAction, checkPlanAction, listGapsAction, shortestPathAction, whatIfAction } from './handlers/actions';

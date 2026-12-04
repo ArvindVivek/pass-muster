@@ -41,8 +41,9 @@ describe('brand and manifest', () => {
 
   it('[ours] every handler named in the manifest is exported from src/index.ts', () => {
     const named = [...manifest.matchAll(/handler: index\.(\w+)/g)].map((m) => m[1]);
-    // resolver, trigger, five actions (one function each) and the three kit handlers.
-    expect(named.length).toBe(10);
+    // resolver, trigger, five actions (one function each), the three kit handlers and the
+    // weekly personal data report.
+    expect(named.length).toBe(11);
     for (const name of named) expect(typeof (handlers as Record<string, unknown>)[name!]).toBe('function');
   });
 
@@ -62,6 +63,13 @@ describe('brand and manifest', () => {
     expect(manifest).toMatch(/\n {2}llm:\n/);
     expect(manifest).toMatch(/queue: kit-jobs/);
     expect(manifest).toMatch(/interval: fiveMinute/);
+  });
+
+  it('[C20] the weekly personal data report is wired: scope, its own trigger key, and the handler', () => {
+    expect(manifest).toMatch(/\n {4}- report:personal-data\n/);
+    expect(manifest).toMatch(/- key: kit-personal-data-trigger\n\s+function: kit-personal-data\n\s+interval: week\n/);
+    expect(manifest).toMatch(/- key: kit-personal-data\n\s+handler: index\.personalData\n/);
+    expect(typeof handlers.personalData).toBe('function');
   });
 
   it('[ours] every resolver call has a permission', () => {

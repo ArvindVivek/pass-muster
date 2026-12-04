@@ -52,6 +52,11 @@ modules:
     - key: kit-reaper
       function: kit-reap
       interval: fiveMinute
+    # Kit contract C20: the weekly personal data report. The trigger key differs from the
+    # function key, because module keys share one namespace.
+    - key: kit-personal-data-trigger
+      function: kit-personal-data
+      interval: week
   sql:
     - key: main
       engine: mysql
@@ -162,6 +167,8 @@ modules:
       handler: index.kitReaper
     - key: kit-install
       handler: index.kitInstall
+    - key: kit-personal-data
+      handler: index.personalData
 resources:
   - key: co-home
     path: static/co-home/build
@@ -188,6 +195,9 @@ permissions:
     - write:confluence-space
     - write:page:confluence
     - delete:page:confluence
+    # The weekly personal data report (kit C20, src/privacy/adapter.ts). forge lint does not ask
+    # for it, but the Personal Data Reporting API needs it.
+    - report:personal-data
     - delete:space:confluence
     - storage:app
   external:

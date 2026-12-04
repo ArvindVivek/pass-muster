@@ -2,20 +2,9 @@
 // collect lists every account id the app stores: the four co_ account columns and the seed's
 // loadedBy. erase blanks them and keeps the rows, so scores, plans and saved assessments survive.
 // The kit adds and blanks kit_job owners itself. Logs never carry an account id.
+import type { AccountRef, PrivacyAdapter } from '../kit';
 import { blankAccounts, listStoredAccounts } from '../store/repo';
 import { getSeedState, setSeedState } from '../store/settings';
-
-// Copied from the frozen C20 contract until kit v0.3.0 is vendored; then import both from '../kit'.
-export interface AccountRef {
-  accountId: string;
-  /** RFC 3339: the app's last write for that account. */
-  updatedAt: string;
-}
-
-export interface PrivacyAdapter {
-  collect(): Promise<AccountRef[]>;
-  erase(accountIds: string[]): Promise<void>;
-}
 
 /** Each account id once, with its latest write time across the tables and the seed record. */
 export async function collect(): Promise<AccountRef[]> {
