@@ -154,7 +154,7 @@ vi.mock('../../src/store/repo', () => {
 import { addDays } from '../../src/engine/dates';
 import { KitHttpError, type JobStep } from '../../src/kit';
 import { EVIDENCE_PAGES } from '../../src/seed/evidenceTexts';
-import { SAMPLE_GAPS, SAMPLE_PEOPLE, SEED_TAG } from '../../src/seed/sampleCompany';
+import { SAMPLE_GAPS, SAMPLE_PEOPLE, SEED_FIRST_STEP, SEED_TAG, UNSEED_TEXT } from '../../src/seed/sampleCompany';
 import { PROJECT_LEFT_OVER, SPACE_LEFT_OVER, seedErrorStatus, seedJobSteps, unseedJobSteps } from '../../src/seed/seedJob';
 import { getRequirement } from '../../src/engine/table';
 import type { ReqId, Status } from '../../src/engine/types';
@@ -185,6 +185,31 @@ beforeEach(() => {
   h.kit.spaceFails = null; h.kit.projectFails = null; h.kit.probe = undefined; h.kit.projectThere = false; h.kit.spaceThere = false;
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-01T10:00:00Z'));
+});
+
+describe('the seed and remove jobs say what they do as each first step starts', () => {
+  /** Runs every step, recording the first line each one reports. */
+  async function firstLines<P, S>(steps: JobStep<P, S>[], payload: P): Promise<(string | undefined)[]> {
+    const lines: (string | undefined)[] = [];
+    let state: S | undefined;
+    for (let step = 0; step < steps.length; step++) {
+      let first: string | undefined;
+      state = await steps[step]!.run({ jobId: 'job-1', payload, state, step, attempt: 1, progress: async (m: string) => { first ??= m; } });
+      lines.push(first);
+    }
+    return lines;
+  }
+
+  it('[ours] the seed job names its first step before making the project, so the Board line is never blank', async () => {
+    const lines = await firstLines(seedJobSteps, { ownerAccountId: OWNER });
+    expect(lines[0]).toBe(`${SEED_FIRST_STEP}…`);
+    expect(seedJobSteps[0]!.name).toBe(SEED_FIRST_STEP);
+  });
+
+  it('[ours] the remove job names each of its steps as it starts, so Setup never shows a blank line', async () => {
+    await seed();
+    expect(await firstLines(unseedJobSteps, {})).toEqual([...UNSEED_TEXT]);
+  });
 });
 
 describe('the seed job', () => {

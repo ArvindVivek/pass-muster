@@ -5,6 +5,7 @@
 // after the first load.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Button from '@atlaskit/button/new';
+import { token } from '@atlaskit/tokens';
 import type { BoardView, EvidenceRef, ReqRow } from '@contracts';
 import type { Partial as PartialKind, Status } from '@engine';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -265,13 +266,20 @@ export function BoardTab({ go }: TabProps) {
 
   // A sample load is running (just started, or reattached after a reload): the screen is about
   // that load, not about picking a project, which the load is about to do.
+  // The kit's EmptyState is not used: its inbox icon says "nothing here", and this screen is busy.
+  // The layout copies EmptyState's spacing so nothing moves when the empty state turns into this.
   if (board.projectKey === null && sampleControl) {
     return (
-      <EmptyState
-        title="Loading the sample company"
-        body="Pass Muster is making a sample Jira project with its fix work and evidence. It takes a minute or two and keeps going if you leave this page."
-        action={<div style={{ display: 'flex', justifyContent: 'center' }}>{sampleControl}</div>}
-      />
+      <div
+        data-testid="co-sample-loading"
+        style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: space.s150, padding: `${space.s400} ${space.s300}`, color: color.text }}
+      >
+        <h2 style={{ margin: 0, font: token('font.heading.small', '600 16px/20px sans-serif'), color: color.text }}>Loading the sample company</h2>
+        <p style={{ margin: 0, maxWidth: 420, font: token('font.body', '400 14px/20px sans-serif'), color: color.subtle }}>
+          Pass Muster is making a sample Jira project with its fix work and evidence. It takes a minute or two and keeps going if you leave this page.
+        </p>
+        <div style={{ marginTop: space.s100, display: 'flex', justifyContent: 'center', width: '100%' }}>{sampleControl}</div>
+      </div>
     );
   }
 

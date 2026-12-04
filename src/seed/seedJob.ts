@@ -16,7 +16,7 @@ import type { JobStep } from '../kit';
 import * as repo from '../store/repo';
 import { getSeedState, getSettings, setSeedState, updateSettings } from '../store/settings';
 import { EVIDENCE_PAGES, toStorageFormat } from './evidenceTexts';
-import { SAMPLE_GAPS, SAMPLE_PEOPLE, SAMPLE_PROJECT, SAMPLE_SPACE, SAMPLE_SPECIAL, SEED_FIRST_STEP, SEED_TAG, type SampleGap } from './sampleCompany';
+import { SAMPLE_GAPS, SAMPLE_PEOPLE, SAMPLE_PROJECT, SAMPLE_SPACE, SAMPLE_SPECIAL, SEED_FIRST_STEP, SEED_TAG, UNSEED_TEXT, type SampleGap } from './sampleCompany';
 
 export interface SeedPayload {
   /** The person who pressed Load. The only account we know, so it is the owner placeholder. */
@@ -75,6 +75,8 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
   {
     name: SEED_FIRST_STEP,
     async run(ctx) {
+      // Said first, so the Board never shows a blank line while the project is made (3 to 12 s).
+      await ctx.progress(`${SEED_FIRST_STEP}…`);
       const settings = await getSettings();
       try {
         await withSeedTag(SEED_TAG, () => ensureProject(SAMPLE_PROJECT.key, SAMPLE_PROJECT.name, 'software', ctx.payload.ownerAccountId));
@@ -253,10 +255,12 @@ export const seedJobSteps: JobStep<SeedPayload, SeedJobState>[] = [
   },
 ];
 
+// Each step says what it does as it starts (UNSEED_TEXT), so Setup never shows a blank line.
 export const unseedJobSteps: JobStep<Record<string, never>, UnseedState>[] = [
   {
     name: 'Removing the sample Jira and Confluence objects',
-    async run() {
+    async run(ctx) {
+      await ctx.progress(UNSEED_TEXT[0]);
       const { removed } = await withSeedTag(SEED_TAG, () => removeAll(SEED_TAG));
       return { kitRemoved: removed, rows: null, settingsCleared: false };
     },
@@ -264,6 +268,7 @@ export const unseedJobSteps: JobStep<Record<string, never>, UnseedState>[] = [
   {
     name: 'Removing the sample rows',
     async run(ctx) {
+      await ctx.progress(UNSEED_TEXT[1]);
       const state = need(ctx.state, 'row removal');
       return { ...state, rows: await repo.deleteBySeedTag(SEED_TAG) };
     },
@@ -271,6 +276,7 @@ export const unseedJobSteps: JobStep<Record<string, never>, UnseedState>[] = [
   {
     name: 'Clearing the settings',
     async run(ctx) {
+      await ctx.progress(UNSEED_TEXT[2]);
       const state = need(ctx.state, 'settings reset');
       const settings = await getSettings();
       const patch: { projectKey?: null; confluenceSpaceKey?: null } = {};

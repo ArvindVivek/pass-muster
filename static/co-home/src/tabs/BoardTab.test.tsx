@@ -347,13 +347,17 @@ describe('BoardTab', () => {
   /** The loading state, not the empty one: its title, no "pick a project" text, the first step named. */
   async function expectSampleLoading(): Promise<void> {
     expect(await screen.findByText('Loading the sample company', undefined, WAIT)).toBeTruthy();
+    expect(screen.getByTestId('co-sample-loading')).toBeTruthy();
+    // Not the kit's EmptyState: its inbox icon reads as "nothing here".
+    expect(screen.queryByTestId('kit-empty-state')).toBeNull();
     expect(screen.queryByText('No Jira project picked yet')).toBeNull();
     expect(screen.queryByText(/Pick the Jira project/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Load sample company' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Open Setup' })).toBeNull();
-    // Until the first step reports, app.css shows this in place of a bare "Starting…".
-    const card = document.querySelector<HTMLElement>('.co-job');
-    expect(card?.style.getPropertyValue('--co-first-step')).toBe(JSON.stringify(`${SEED_FIRST_STEP}…`));
+    // While waiting (kit waitingLabel) and while step 1 runs (the job's own first line), never
+    // a bare "Waiting to start…" or a blank line.
+    expect(await screen.findByText(`${SEED_FIRST_STEP}…`, undefined, WAIT)).toBeTruthy();
+    expect(screen.queryByText('Waiting to start…')).toBeNull();
   }
 
   it('[ours] Load sample company swaps the empty state for a loading state that names the live step', async () => {

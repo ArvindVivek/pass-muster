@@ -1,9 +1,9 @@
-// The kit's JobProgress inside a wrapper that app.css styles. The kit draws an empty bar and, for
-// some jobs, an empty line until the first step is done, which reads as broken. The wrapper turns
-// that moment into "Starting…" with moving stripes. `inline` drops the kit's own card, for a job
-// that already sits inside a card or a strip. `firstStep` names the job's first step, shown in
-// place of "Starting…" (the kit does not report the running step's name, only finished ones).
-import type { CSSProperties } from 'react';
+// The kit's JobProgress inside a wrapper that app.css styles. Once a job runs, the kit draws an
+// empty bar until the first step is done, which reads as stuck; the wrapper gives that bar moving
+// stripes. Every app job reports a line as its first step starts, so the message is never blank
+// (src/seed/seedJob.ts, src/jobs/evidenceJob.ts, src/eval/evalJob.ts). `inline` drops the kit's own card, for a job
+// that already sits inside a card or a strip. `firstStep` names the job's first step: the kit
+// (v0.3.3) shows it while the job waits to start, in place of "Waiting to start…".
 import { JobProgress } from '@kit/ui';
 import type { FinishedJob } from '../lib/api';
 
@@ -15,11 +15,9 @@ export interface JobCardProps {
 }
 
 export function JobCard({ jobId, onDone, inline, firstStep }: JobCardProps) {
-  // app.css reads this as the empty line's text; JSON.stringify makes it a quoted CSS string.
-  const style = firstStep ? ({ '--co-first-step': JSON.stringify(`${firstStep}…`) } as CSSProperties) : undefined;
   return (
-    <div className={inline ? 'co-job co-job-inline' : 'co-job'} style={style} data-first-step={firstStep}>
-      <JobProgress jobId={jobId} onDone={onDone} />
+    <div className={inline ? 'co-job co-job-inline' : 'co-job'}>
+      <JobProgress jobId={jobId} onDone={onDone} waitingLabel={firstStep ? `${firstStep}…` : undefined} />
     </div>
   );
 }
