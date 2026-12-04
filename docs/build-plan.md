@@ -561,7 +561,7 @@ Optional: connect an MCP client using the steps in the README. An admin must tur
 
 ## 8. Video plan
 
-The script is [video-script.md](video-script.md), under 4:30, with the hero moment in the first 40 s. Voice starts at 0:00 on the three MORSE cards, and "94, and the plan is still not allowed" is spoken before 0:40. The 84 to 79 edit comes after the title card.
+The script is [video-script.md](video-script.md), at most 3:00 (12 paragraphs, about 390 words; tightened Dec 4 from 4:15), with the hero moment in the first 40 s. Voice starts at 0:00 on the three MORSE cards, and "At ninety-four, it still says no" (paragraph 3) is spoken at about 0:22 to 0:35. The 84 to 79 edit comes after the title card.
 - **When:** recorded Dec 15–19 on a site seeded the same day, at 1920×1080 with the browser at 125% zoom.
 - **Fallbacks:** keep a recorded clip of `what_if` from Rovo and one from an outside MCP client.
 
