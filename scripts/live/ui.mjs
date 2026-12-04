@@ -3,6 +3,7 @@
 // Usage: node scripts/live/ui.mjs <outDir> '<json steps>' [dark]
 // Steps: {"click":"text"} {"clickRole":["button","name"]} {"wait":ms} {"waitText":"text"}
 //        {"shot":"name"} {"text":1} {"goto":"url"} {"fill":["label","value"]}
+//        {"download":"button name"} saves the file to outDir; {"evalFrame":"js expression"} logs its value
 // Run with /opt/homebrew/opt/node@26/bin/node (Playwright lives in the browser tools folder).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,11 +38,21 @@ try {
   for (const s of steps) {
     if (s.goto) { await page.goto(s.goto, { waitUntil: 'domcontentloaded' }); frame = await appFrame(); }
     else if (s.click) await frame.getByText(s.click, { exact: s.exact ?? false }).first().click({ timeout: 30000 });
-    else if (s.clickRole) await frame.getByRole(s.clickRole[0], { name: s.clickRole[1] }).first().click({ timeout: 30000 });
+    else if (s.clickRole) await frame.getByRole(s.clickRole[0], { name: s.clickRole[1], exact: s.exact ?? false }).nth(s.nth ?? 0).click({ timeout: 30000 });
     else if (s.fill) await frame.getByLabel(s.fill[0]).first().fill(s.fill[1]);
-    else if (s.wait) await page.waitForTimeout(s.wait);
+    else if (s.press) await page.keyboard.press(s.press);
+    else if (s.type) await page.keyboard.type(s.type);
+    else if (s.wait)await page.waitForTimeout(s.wait);
     else if (s.waitText) await frame.getByText(s.waitText).first().waitFor({ timeout: s.timeout ?? 120000 });
-    else if (s.shot) await page.screenshot({ path: join(outDir, `${s.shot}.png`), fullPage: false });
+    else if (s.download) {
+      const [dl] = await Promise.all([
+        page.waitForEvent('download', { timeout: 20000 }),
+        frame.getByRole('button', { name: s.download }).first().click(),
+      ]);
+      await dl.saveAs(join(outDir, dl.suggestedFilename()));
+      console.log('downloaded', dl.suggestedFilename());
+    } else if (s.evalFrame) console.log('eval:', JSON.stringify(await frame.evaluate(s.evalFrame)).slice(0, 500));
+    else if (s.shot)await page.screenshot({ path: join(outDir, `${s.shot}.png`), fullPage: false });
     else if (s.text) {
       const t = await frame.locator('body').innerText();
       writeFileSync(join(outDir, `${s.name ?? 'text'}.txt`), t);
