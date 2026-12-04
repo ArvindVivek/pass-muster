@@ -42,10 +42,9 @@ const tests = results.map((r) => {
   const name = r.title;
   return { name, ruleRef: ruleRefOf(name), passed: r.status === 'passed' };
 });
-const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+// No version here: the resolver adds package.json's at run time, so the number is never stale.
 const report = {
   builtAt: new Date().toISOString(),
-  version: pkg.version,
   passed: tests.filter((t) => t.passed).length,
   total: tests.length,
   tests,

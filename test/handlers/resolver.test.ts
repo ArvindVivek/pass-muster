@@ -62,6 +62,7 @@ import { EVAL_LIMIT_TEXT } from '../../src/ai/budget';
 import { JOB } from '../../src/jobs/register';
 import { getSettings, updateSettings } from '../../src/store/settings';
 import { SAMPLE_GAPS } from '../../src/seed/sampleCompany';
+import pkg from '../../package.json';
 
 type Grant = { BROWSE_PROJECTS: boolean; EDIT_ISSUES: boolean; ADMINISTER: boolean };
 const VIEWER: Grant = { BROWSE_PROJECTS: true, EDIT_ISSUES: false, ADMINISTER: false };
@@ -341,6 +342,12 @@ describe('the calls', () => {
     const m = await call<{ canRerun: boolean; baselines: unknown[] }>('getMath');
     expect(m.ok && m.data.canRerun).toBe(true);
     expect(m.ok && m.data.baselines.length).toBeGreaterThan(0);
+  });
+
+  it('[ours] Check the math shows the version from package.json, the one source', async () => {
+    const m = await call<{ ruleTests: { version: string } }>('getMath');
+    expect(m.ok && m.data.ruleTests.version).toBe(pkg.version);
+    expect(pkg.version).toMatch(/^[1-9]\d*\.\d+\.\d+$/);
   });
 
   it('[design 5] setConditionalDate returns the plan view with a deadline', async () => {

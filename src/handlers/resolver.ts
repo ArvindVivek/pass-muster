@@ -10,6 +10,7 @@ import { isIsoDate, todayUtc } from '../engine/dates';
 import { getRequirement } from '../engine/table';
 import { baselineRows, EVAL_SET_ID } from '../eval/runEvidenceEval';
 import ruleTests from '../generated/rule-tests.json';
+import pkg from '../../package.json';
 import { JOB, idemKey } from '../jobs/register';
 import { canRerun, enqueue, lastEval, registerKitResolvers } from '../kit';
 import { saveAssessment } from '../services/assessment';
@@ -59,7 +60,9 @@ function startSeed(accountId: string): Promise<{ jobId: string }> {
 
 async function mathView(): Promise<MathView> {
   const [last, rerun] = await Promise.all([lastEval(EVAL_SET_ID), canRerun(EVAL_SET_ID)]);
-  return { ruleTests: ruleTests as RuleTestReport, lastEval: last, baselines: baselineRows(last), canRerun: rerun };
+  // The version shown is package.json's, the one source, kept equal to the deployed Forge version.
+  const report: RuleTestReport = { ...(ruleTests as Omit<RuleTestReport, 'version'>), version: pkg.version };
+  return { ruleTests: report, lastEval: last, baselines: baselineRows(last), canRerun: rerun };
 }
 
 export const handlers: { [N in ResolverName]: Handler<N> } = {

@@ -17,6 +17,7 @@ import { DAILY_TOKEN_CAP, EVAL_LIMIT_TEXT, EVAL_RUNS_PER_DAY, SAMPLE_CHECK_TOKEN
 import { gapFallback, SAMPLE_GAPS, SAMPLE_PROJECT, SAMPLE_SPECIAL, sampleEngineState, sampleOwnerOf } from '../../../../src/seed/sampleCompany';
 import { csvFilename, planCsv } from '../../../../src/services/csv';
 import ruleTests from '../../../../src/generated/rule-tests.json';
+import pkg from '../../../../package.json';
 import type { JobStatus } from '../../../../src/kit/types';
 
 type Handler<N extends ResolverName> = (payload: ResolverCalls[N]['payload']) => ResolverCalls[N]['data'];
@@ -200,7 +201,7 @@ function setupView(): SetupView {
 
 function mathView(): MathView {
   return {
-    ruleTests: ruleTests as MathView['ruleTests'],
+    ruleTests: { ...ruleTests, version: pkg.version },
     lastEval: {
       setId: 'co-evidence-40', n: 40, metrics: { accuracy: 0.9, offTopicCalledOnTopic: 0 },
       labelsHash: 'c66f9828c4421887d305ddecb34063ed8548f575a7d29c6e7de1fc31081e5dff', promptHash: '08fa7865cf20fa90570c28f11de224c75f58e16aa501b66ae10e4e427ccf01c4',
