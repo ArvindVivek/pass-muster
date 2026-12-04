@@ -19,6 +19,8 @@ const NAMED_IN_ANSWER = 3;
 
 export const COULD_NOT_READ = `${BRAND.displayName} could not read the data just now. Try again in a minute.`;
 export const TOO_SLOW = `${BRAND.displayName} took too long to answer. Try again in a minute.`;
+/** When nothing is recorded on this site: an empty store would otherwise score -203 as if real. */
+export const NO_ASSESSMENT = `No assessment found on this site. Open ${BRAND.displayName} in Jira first.`;
 export function accessAnswer(projectKey: string | null, needsSetup: string): string {
   return projectKey ? `You need access to project ${projectKey} to use ${BRAND.displayName}.` : needsSetup;
 }

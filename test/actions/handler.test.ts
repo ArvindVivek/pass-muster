@@ -44,7 +44,7 @@ import * as settings from '../../src/store/settings';
 import {
   ACTION_TIME_LIMIT_MS, checkPlanAction, getScoreAction, listGapsAction, shortestPathAction, whatIfAction,
 } from '../../src/handlers/actions';
-import { COULD_NOT_READ, LIMITS, RULE_DATE, TOO_SLOW } from '../../src/actions/format';
+import { COULD_NOT_READ, LIMITS, NO_ASSESSMENT, RULE_DATE, TOO_SLOW } from '../../src/actions/format';
 import { checkPlan, computeScore, requirements, RULES_CHECKED_ON, shortestPath } from '../../src/engine';
 import { sampleEngineState } from '../../src/seed/sampleCompany';
 import type { BoardView, ReqRow } from '../../src/contracts';
@@ -151,6 +151,29 @@ describe('access and identity', () => {
     h.allow = false;
     h.projectKey = null;
     expect((await getScoreAction({}, CTX)).answer).toBe('Ask a Jira admin to set up Pass Muster.');
+  });
+});
+
+describe('nothing recorded on this site', () => {
+  it('[ours] every action says no assessment was found instead of scoring an empty store at -203', async () => {
+    const board = seededBoard();
+    h.board = { ...board, rows: board.rows.map((r) => ({ ...r, status: 'not_assessed' })) };
+    vi.mocked(loadEngineState).mockResolvedValueOnce({ ...sampleEngineState('2026-12-01'), statuses: {} });
+    const answers = await Promise.all([
+      getScoreAction({}, CTX), checkPlanAction({}, CTX), shortestPathAction({}, CTX),
+      listGapsAction({ kind: 'gaps' }, CTX), whatIfAction({ changes: 'IA.L2-3.5.3=NOT_MET' }, CTX),
+    ]);
+    for (const a of answers) {
+      expect(a).toEqual({ ok: false, answer: NO_ASSESSMENT, data: null, ruleDate: RULE_DATE, limits: LIMITS });
+      expect(a.answer).not.toMatch(/-?\d{2,}/);
+    }
+    expect(NO_ASSESSMENT).toBe('No assessment found on this site. Open Pass Muster in Jira first.');
+  });
+
+  it('[ours] one recorded requirement is enough to answer with numbers', async () => {
+    const board = seededBoard();
+    h.board = { ...board, rows: board.rows.map((r, i) => ({ ...r, status: i === 0 ? 'met' : 'not_assessed' })) };
+    expect((await getScoreAction({}, CTX)).ok).toBe(true);
   });
 });
 
