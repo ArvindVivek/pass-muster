@@ -329,6 +329,38 @@ describe('BoardTab', () => {
     expect(go).toHaveBeenCalledWith('setup');
   });
 
+  it('[ours] a reload while the evidence check runs picks its progress bar back up at the live step', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    fireEvent.click(screen.getByRole('button', { name: 'Check evidence' }));
+    await screen.findByText(/^(Finding the evidence to check|Checking evidence: \d+ of 96)$/, undefined, WAIT);
+    cleanup();
+    calls = [];
+    // The page reloads: a new Board, nothing clicked, and the job still going on the backend.
+    render(<BoardTab go={vi.fn()} />);
+    expect(await screen.findByText(/^Checking evidence: [1-9]\d* of 96$/, undefined, WAIT)).toBeTruthy();
+    expect(calls.map((c) => c.name)).not.toContain('startEvidenceCheck');
+    expect(screen.queryByRole('button', { name: 'Check evidence' })).toBeNull();
+  });
+
+  it('[ours] a reload while the sample loads shows its progress, not the Load button', async () => {
+    const seeded = await seededBoard();
+    const started = (await mockTransport('seedSample', {})) as ApiResult<{ jobId: string }>;
+    if (!started.ok) throw new Error('the mock seed did not start');
+    const loading: BoardView = { ...seeded, projectKey: null, seed: 'none', running: { check: null, seed: started.data.jobId } };
+    setTransport(async (name, payload) => (name === 'getBoard' ? { ok: true, data: loading } : mockTransport(name, payload)));
+    render(<BoardTab go={vi.fn()} />);
+    expect(await screen.findByText(/^Loading the sample company: step [1-5] of 5$/, undefined, WAIT)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Load sample company' })).toBeNull();
+  });
+
+  it('[ours] a board with no running job shows no progress bar', async () => {
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    expect(screen.queryByText(/^(Finding the evidence to check|Checking evidence: \d+ of 96)$/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Check evidence' })).toBeTruthy();
+  });
+
   it('[ours] a failed sample load still shows after a reload, with its plain reason and Try again', async () => {
     const seeded = await seededBoard();
     const reason = 'The sample company did not finish loading. Try again.';

@@ -88,6 +88,12 @@ export function BoardTab({ go }: TabProps) {
         setFilter(startFilter(res.data.rows));
         setListRound((n) => n + 1);
       }
+      // After a reload, a check or sample load that is still going gets its progress bar back.
+      if (current.current === null) {
+        const { check: checkJob, seed: seedJob } = res.data.running;
+        if (checkJob) setCheck((c) => (c.jobId || c.starting ? c : { jobId: checkJob, starting: false, error: null }));
+        if (seedJob) setSeed((s) => (s.jobId || s.starting ? s : { jobId: seedJob, starting: false, error: null }));
+      }
       show(res.data, announce);
       return;
     }

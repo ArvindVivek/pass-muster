@@ -166,7 +166,15 @@ function board(): BoardView {
     weak: { points: items.reduce((a, w) => a + w.points, 0), items }, rows,
     lastAssessment: db.lastAssessment ? { score: db.lastAssessment.score, allowed: db.lastAssessment.allowed, savedAt: db.lastAssessment.savedAt } : null,
     rulesCheckedOn: RULES_CHECKED_ON, seed: db.seed, seedFailed: db.seedFailed,
+    running: { check: unfinishedJob('evidence'), seed: unfinishedJob('seed') },
   };
+}
+
+/** The newest job of this kind that has not finished, as src/services/runningJobs.ts reports it. */
+function unfinishedJob(kind: Job['kind']): string | null {
+  let found: string | null = null;
+  for (const [id, job] of db.jobs) if (job.kind === kind && !job.finished) found = id;
+  return found;
 }
 
 function planView(): PlanView {
