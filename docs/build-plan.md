@@ -318,7 +318,7 @@ Each package lists: **goal**, **files** (owned), **inputs and contracts**, **tie
   - the engine on the seeded state gives 84 with 3 reasons;
   - the weak points are 9 with AI and 6 without;
   - 96 AI pairs;
-  - a full sample check is at most 116,100 tokens and leaves room for two eval runs under the daily cap (`src/ai/budget.ts`; `test/ai/budget.test.ts` recomputes it pair by pair from the page texts);
+  - a full sample check is at most 116,400 tokens and leaves room for two eval runs under the daily cap (`src/ai/budget.ts`; `test/ai/budget.test.ts` recomputes it pair by pair from the page texts);
   - every evidence text is 120 to 250 words;
   - every gap has a plan item with an owner placeholder and a due date.
 - **The job test** (with fakes): running twice makes no duplicates, and remove deletes only seed-tagged rows.
@@ -622,7 +622,7 @@ Fill in the Devpost fields from [submission-form.md](submission-form.md) on Dec 
 | R7 | KG3: the model cannot separate Partly | Medium | Cut Partly. If 2 classes fail, ship the code flags only |
 | R8 | "It is a calculator" | Medium | 94-but-still-No, the plan reasons and `what_if` are all on screen before 2:10 |
 | R9 | The kit is not ready on Dec 5 | Medium | The engine, skill and eval do not need it. Report to Main on Dec 4. If it is late by more than 2 days, cut from the top of section 10 |
-| R10 | The first evidence run hits the token cap | Low | A full sample check is 116,100 tokens, recomputed by test from the measured rate, against a 220,000 cap that also holds two eval runs. If the owner forgets to set `LLM_DAILY_TOKENS_PER_INSTALL`, the kit default of 150,000 still holds the sample check but stops the eval partway. The cache makes a second press free |
+| R10 | The first evidence run hits the token cap | Low | A full sample check is 116,400 tokens, recomputed by test from the measured rate, against a 220,000 cap that also holds two eval runs. If the owner forgets to set `LLM_DAILY_TOKENS_PER_INSTALL`, the kit default of 150,000 still holds the sample check but stops the eval partway. The cache makes a second press free |
 | R11 | Evidence text sent to an outside AI | Certain (by design) | Button-driven, disclosed in Setup, off by a switch |
 | R12 | Sibling discount beside Day Zero | Medium | Different opener, surface, proof page, accent and closing beat (design.md section 13) |
 | R13 | No proven Jira buyer; no Government Cloud | Certain | Stated in "What we cannot claim" in research.md and the submission |

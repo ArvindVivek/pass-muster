@@ -858,7 +858,7 @@ The third weak item is MP.L2-3.8.9 "Protect backups" (1 point): Met, with **no l
 - **Remove** deletes only seeded objects and `seed_tag` rows.
 - **Token estimate** (`src/ai/budget.ts`; `test/ai/budget.test.ts` recomputes it pair by pair):
   - Measured on Nov 28 through the kit's Claude adapter: about 1,055 tokens per short paper-test pair (969 input, 85 output). A pair costs the kit's text estimate (characters / 3.5), plus about 320 tokens for the answer schema the adapter sends, plus 85 output tokens.
-  - The 96 sample pairs have longer pages, so they average about 1,210 tokens: 116,100 in all. At about 1.7 s a call with 4 in parallel, that is under a minute.
+  - The 96 sample pairs have longer pages, so they average about 1,212 tokens: 116,400 in all. At about 1.7 s a call with 4 in parallel, that is under a minute.
   - It fits under the 220,000-token daily cap with two eval runs (40 pairs, 42,700 tokens each). See section 12.
 
 ---
@@ -912,7 +912,7 @@ The third weak item is MP.L2-3.8.9 "Protect backups" (1 point): Met, with **no l
 
 | Guard | Value | Why |
 | --- | --- | --- |
-| Daily AI tokens per site | 220,000 (`DAILY_TOKEN_CAP` in `src/ai/budget.ts`, passed to the kit by `init({ dailyTokens })` in `src/index.ts`; the kit default is 150,000, and the Forge variable `LLM_DAILY_TOKENS_PER_INSTALL` still wins when set) | One full sample check (116,100) plus the one eval run the kit allows (42,700) plus room held for 4 running calls (5,200) is 164,000. The other 56,000 re-checks about 46 edited pages. Measured, not guessed: see section 9. The default of 150,000 would stop the eval run partway after a sample check |
+| Daily AI tokens per site | 220,000 (`DAILY_TOKEN_CAP` in `src/ai/budget.ts`, passed to the kit by `init({ dailyTokens })` in `src/index.ts`; the kit default is 150,000, and the Forge variable `LLM_DAILY_TOKENS_PER_INSTALL` still wins when set) | One full sample check (116,400) plus the one eval run the kit allows (42,700) plus room held for 4 running calls (5,200) is 164,300. The other 55,700 re-checks about 45 edited pages. Measured, not guessed: see section 9. The default of 150,000 would stop the eval run partway after a sample check |
 | `LLM_MONTHLY_USD_GLOBAL` | 40 | Portfolio guard from the kit |
 | Claude Console workspace limit | Set by the owner ($100 in December) | The only hard stop on spend |
 | `MAX_PAIRS_PER_RUN` | 120 | 110 requirements plus a few extra links. Bounds one press |

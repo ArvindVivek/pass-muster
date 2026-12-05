@@ -203,7 +203,7 @@ Cameras cover the front door, the shop floor entrance and the server room corrid
 
 Badges and keys are issued and tracked by Marcus. A lost badge is turned off the same day. Master keys are kept in a locked box that only Marcus and Elena Ortiz can open.
 
-Home offices are the only alternate work sites allowed. Staff who work from home reach controlled information only through the VPN on a company laptop with an encrypted drive, never print controlled drawings at home, and keep the laptop in a locked room or cabinet when not in use. Marcus checks each home worker's signed agreement every year.`,
+Home offices are the only alternate work sites allowed. Nobody works with controlled information at hotels, client sites, airports or other public places. Staff who work from home reach controlled information only through the VPN on a company laptop with an encrypted drive, never print controlled drawings at home, and keep the laptop in a locked room or cabinet when not in use. Marcus checks each home worker's signed agreement every year.`,
   },
   {
     id: 'risk-assessment-2026',
@@ -223,7 +223,7 @@ After a fix, Priya scans again and attaches the new result to the ticket to prov
     reqIds: ids('CA', '3.12.1-4'),
     text: `This page describes how Brightline Precision writes down, checks and improves its security controls. Priya Raman, the IT manager, keeps the system security plan. Gloria Nasser, the company owner, approves it.
 
-The system security plan describes the network, the systems that hold controlled information, the people who run them and how each of the 110 security requirements is met. Priya updates the plan every time a system changes and reviews it fully each January. Gloria signs the new version.
+The system security plan draws the system boundary (the office network, the shop floor network and the server room), lists every outside connection (the internet line, the VPN and the secure file share), and describes the systems that hold controlled information, the people who run them and how each of the 110 security requirements is met. Priya updates the plan every time a system changes and reviews it fully each January. Gloria signs the new version.
 
 Each year in March, Priya and Dana Whitfield assess every requirement against the plan. They record whether each one is met, and they keep notes on how they checked. Anything that is not met goes into the fix plan, which is a list of the work items in the SECFIX Jira project. Each item has an owner and a due date.
 

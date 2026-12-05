@@ -29,11 +29,12 @@ export const SAMPLE_PAIRS = 96;
 export const EVAL_PAIRS = 40;
 
 /**
- * Why 116,100: the 96 sample pairs sum to 116,025 tokens by the rule above, rounded up. It rose
- * from 112,500 on Dec 3 and 4, when sample pages gained the sentences the real model needed to
- * call every intended-good pair on topic.
+ * Why 116,400: the 96 sample pairs sum to 116,362 tokens by the rule above, rounded up. It rose
+ * from 112,500 on Dec 3 to 5, when sample pages gained the sentences the real model needed to
+ * call every intended-good pair on topic (the last two: other alternate work sites, and the
+ * system boundary and outside connections).
  */
-export const SAMPLE_CHECK_TOKENS = 116_100;
+export const SAMPLE_CHECK_TOKENS = 116_400;
 
 /** Why 42,700: the 40 eval pairs sum to 42,635 tokens by the rule above, rounded up. */
 export const EVAL_RUN_TOKENS = 42_700;
@@ -58,9 +59,9 @@ export const CALLS_IN_FLIGHT = 4;
 export const HELD_BACK_PER_CALL = 1_300;
 
 /**
- * Why 220,000: one full sample check (116,100), one eval run (42,700) and the room held back
- * for 4 running calls (5,200) come to 164,000. That leaves 56,000 tokens, enough to re-check
- * about 46 edited pages (or load the sample a second time partway) in one day. The kit's
+ * Why 220,000: one full sample check (116,400), one eval run (42,700) and the room held back
+ * for 4 running calls (5,200) come to 164,300. That leaves 55,700 tokens, enough to re-check
+ * about 45 edited pages (or load the sample a second time partway) in one day. The kit's
  * default of 150,000 would stop the eval run partway after a full sample check.
  * src/index.ts passes this to the kit with init({ dailyTokens }). The Forge variable
  * LLM_DAILY_TOKENS_PER_INSTALL still wins when set, so no owner step is needed before deploy.
