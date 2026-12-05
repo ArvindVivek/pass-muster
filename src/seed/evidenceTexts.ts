@@ -57,7 +57,7 @@ Duties are split so no one person controls a whole change: the manager requests 
 
 Every flow of controlled information is on Priya's approved flow list: drawings move only between the CAD vault, the file server and the secure file share. Firewall rules block every other path, and Microsoft Purview blocks any email, upload or USB copy that carries a drawing outside unless Priya approved that flow in a ticket.
 
-Administrator accounts are separate from daily accounts and used only to change systems. Entra ID blocks normal accounts from every admin function, and each admin action is logged for Dana's review.
+Administrator accounts are separate from daily accounts and used only to change systems. Entra ID blocks normal accounts from every admin function. Every admin action is recorded in the Wazuh audit log with the user, the action and the time, for Dana's weekly review.
 
 Each quarter managers confirm the list of accounts and roles within five working days. Devices not on the company device list cannot sign in to the CAD vault or the file server.`,
   },
@@ -113,7 +113,7 @@ Windows servers, the VPN, the firewall and Microsoft Entra ID send their logs to
 
 Every Monday morning Priya opens the Wazuh weekly report and reads the failed sign-ins, new accounts, changes to groups and changes to firewall rules. Wazuh joins related events into one alert, for example a failed sign-in followed by a success from another country. Priya can filter the report by user, system or date and can export it for an investigation. Once a year Priya reviews which events are logged and adds new ones when the systems change.
 
-The log server is protected. Only Priya and her backup, Dana Whitfield, can change its settings or delete logs. Logs are copied each night to a read-only backup folder.`,
+The logs and the Wazuh tools are protected from unauthorized access, change and deletion. Only Priya and her backup, Dana Whitfield, have accounts on the log server, so only they can read the logs, change Wazuh's settings or delete logs. Wazuh keeps the log files append-only, so a stored line cannot be edited, and each night the logs are copied to a read-only backup folder that nobody can change or delete.`,
   },
   {
     id: 'configuration-baselines',
