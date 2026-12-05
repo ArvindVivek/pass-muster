@@ -11,7 +11,7 @@ Built for Atlassian Codegeist 2026, in the Apps for Specialized Industries categ
 | Install link | `<INSTALL_LINK>` |
 | Demo video (under 4:30) | `<VIDEO_URL>` |
 | Sample data | Jira, then **Apps**, then **Pass Muster**, then **Setup**, then **Load sample company**. One click. **Remove sample data** deletes only what it made |
-| Judge guide (7 steps) | [docs/judge-guide.md](docs/judge-guide.md), with the numbers you should see (checked on a brand-new site, Dec 5, 2026). A short copy is in the Setup tab. **Tick Confluence as well as Jira when you install** |
+| Judge guide (7 steps) | [docs/judge-guide.md](docs/judge-guide.md), with the numbers you should see (checked on a brand-new site, Dec 4, 2026). A short copy is in the Setup tab. **Tick Confluence as well as Jira when you install** |
 | Outside MCP client steps | [MCP setup](#connect-an-outside-mcp-client) below. An admin must turn on outside MCP access first |
 | Standalone skill | [`skill/pass-muster/SKILL.md`](skill/pass-muster/SKILL.md) (MIT). It works with no app installed |
 | What is sent to Anthropic | Only when a person presses **Check evidence**, and only while AI is on: the requirement ID, short name and text, plus up to 6 KB of the linked page or work item text. Nothing else is sent, and the score, plan check and `what_if` never call AI. Setup has an **AI off** switch. With AI off, every feature works except the On topic / Partly / Off topic verdict |

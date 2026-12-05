@@ -1,7 +1,7 @@
 # Judge guide
 
 A fifteen-minute walkthrough. You need a Jira site with Confluence (the free plans work) and
-Rovo, if you want to try the agent. Each step below was checked on a brand-new site (Dec 5, 2026).
+Rovo, if you want to try the agent. Each step below was checked on a brand-new site (Dec 4, 2026).
 
 Pass Muster is for defense manufacturers and suppliers. It works out their NIST SP 800-171 score
 (110 security requirements, scored by the rule in 32 CFR 170.24) from the fix work they already

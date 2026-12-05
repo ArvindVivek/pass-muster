@@ -127,7 +127,7 @@ Load the sample company with one click to try it all. Pass Muster is a working a
 Atlassian Forge, Jira, Confluence, Rovo agent, rovo:mcp (Atlassian MCP), Forge SQL, Forge KVS, Forge events and queues, Custom UI, React, Atlaskit, Atlassian design tokens, TypeScript, Node.js, Vite, Vitest, Anthropic Claude, Model Context Protocol
 
 ## Testing instructions for judges (judge guide)
-The full guide, with the numbers you should see, is `docs/judge-guide.md` in the repository. Checked step by step on a brand-new site on Dec 5, 2026.
+The full guide, with the numbers you should see, is `docs/judge-guide.md` in the repository. Checked step by step on a brand-new site on Dec 4, 2026.
 
 1. Install from `<INSTALL_LINK>`. **Tick Confluence as well as Jira.** Open Jira, then **Apps**, then **Pass Muster**, then **Setup**, and click **Load sample company**. The Board shows 84 of 110, and the fix plan answer is No.
 2. On **Board**, mark any requirement Not met, and watch the working score and the plan reasons. Use **Undo** to go back to 84.
