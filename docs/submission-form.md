@@ -2,7 +2,7 @@
 
 Placeholders are for URLs only: `<INSTALL_LINK>`, `<VIDEO_URL>`, `<REPO_URL>`, `<SKILL_REPO_URL>` and `<APP_ID>`.
 
-Before pasting, replace every bracketed number below (for example `[eval: Pass Muster accuracy]`) with the real result from fresh-site test run 2 (Dec 13). These are measured results to fill in, not URLs; never paste a target as a result. Re-check all wording against [research.md](research.md) on Dec 20.
+Every number below is a measured result: 124 rule tests from the build, and the evidence-check numbers from the live Check the math run on the build site (`spikes/RESULTS.md`, Dec 4). If fresh-site test run 2 (Dec 13) measures different numbers, paste those instead; never paste a target as a result. Re-check all wording against [research.md](research.md) on Dec 20.
 
 ---
 
@@ -15,17 +15,27 @@ NIST 800-171 score and fix-plan rules, from your Jira work
 ## Category
 Apps for Specialized Industries (defense manufacturers and suppliers)
 
+## How it meets the technology requirement
+Pass Muster is a new app built on Atlassian Forge during the submission period (first deploy Dec 3, 2026). It integrates with Jira (required), Confluence (optional) and Rovo:
+- **Jira:** a `jira:globalPage` in Custom UI, a product-event trigger on work item updates, and reads with the user's own permissions (`asUser()`).
+- **Confluence:** the sample company's evidence pages, read for the evidence check.
+- **Rovo:** a `rovo:agent` with five read-only actions, and a `rovo:mcp` server that serves the same five tools to outside AI clients.
+- **Forge platform:** Forge SQL as the source of truth, Forge KVS for settings, a Forge queue consumer for long jobs and a scheduled trigger that resends stuck ones.
+
+One installation covers Jira and Confluence. The only outside host is `api.anthropic.com`, for the optional evidence check.
+
 ## Bonus prizes claimed
 **Best app with Atlassian MCP (`rovo:mcp`).**
 - Evidence: the app declares one `rovo:mcp` module (`co-mcp`) that serves five read-only tools: `get-score`, `check-plan`, `list-gaps`, `shortest-path` and `what-if`.
 - An outside MCP client connects to `https://mcp.atlassian.com/forge/<APP_ID>` with OAuth, and each tool runs with the caller's Jira permissions.
-- The video shows a coding agent calling `what-if` before a sign-in change and stopping (3:10). The setup steps are in the README.
+- Outside access is off until a site admin turns it on (Connected apps, Pass Muster, **Enable tools**). On our test site, the outside client's `get-score` gave the same 84 as the Board.
+- Near the end of the video, a coding agent calls `what-if` before a sign-in change and stops. The setup steps are in the README.
 - A standalone, MIT-licensed `SKILL.md` with 12 tested worked examples is at `<SKILL_REPO_URL>`. It works with no app installed.
 
 **Best Rovo agent (an equal claim).**
 - Evidence: the `rovo:agent` module "Pass Muster" uses the same five actions. Every number it gives comes from an action, never from the model.
 - Conversation starters include "What happens if we drop multi-factor sign-in for staff?"
-- In testing, its answers matched the board on 3 of 3 sampled questions (acceptance check 12). The video shows it at 3:50.
+- Its actions are the same code the MCP tools run, so it gives the Board's numbers. The video shows it answering the same what-if in Jira.
 
 ## Links
 - Install: `<INSTALL_LINK>`
@@ -65,12 +75,12 @@ Load the sample company with one click to try it all. Pass Muster is a working a
 - **Forge, Node 22, TypeScript.**
   - One Jira global page in Custom UI (React 18, Atlaskit, design tokens for light and dark).
   - Forge SQL as the source of truth, and KVS for settings.
-  - A product-event trigger for done work items, plus a Recheck button.
+  - A product-event trigger for done work items, plus a Recheck Jira button, because product events can arrive minutes late.
   - A queue consumer for long jobs (seeding, evidence checks, evals), and a scheduled reaper.
 - **A pure rule engine.**
   - Scoring (32 CFR 170.24, including the two partial-credit cases), plan eligibility (170.21), the 180-day dates and `what_if` live in one module with no Forge imports.
   - Every rule constant carries its section number.
-  - [rule test count] tests pin each rule, and the test names feed the Check the math page.
+  - 124 tests pin each rule, and the test names feed the Check the math page.
 - **One surface for people and agents.**
   - The Rovo agent and the `rovo:mcp` server use the same five `GET` actions.
   - `what_if` takes a small typed grammar (`IA.L2-3.5.3=not_met:mfa_remote_privileged`), because Rovo action inputs are scalars, and it returns typed errors instead of guesses.
@@ -97,8 +107,8 @@ Load the sample company with one click to try it all. Pass Muster is a working a
 ## Accomplishments that we're proud of
 - **The 94-but-still-No moment, from live Jira work.** The app teaches the rule that a high score alone does not decide, and the score moves only when a person confirms finished Jira fix work.
 - **The agent that stopped.** A coding agent asks `what_if` before weakening sign-in, and stops at "97 of 110 (−3), plan no longer allowed".
-- **[rule test count] rule tests,** each labeled with its section of 32 CFR part 170 and shown in the app.
-- **Measured evidence check.** On a frozen 40-pair set, Pass Muster called [eval: Pass Muster off-topic-called-on-topic] off-topic pairs on topic, against 12 for "a link exists", with accuracy of [eval: Pass Muster accuracy]% versus [eval: keyword accuracy]% for keyword matching.
+- **124 rule tests,** each labeled with its section of 32 CFR part 170 and shown in the app.
+- **Measured evidence check.** On a frozen 40-pair set, Pass Muster called 0 of 40 off-topic pairs on topic, against 12 for "a link exists" and 3 for keyword matching, with 83% accuracy versus 40% and 28%. Judges can rerun it on their own site from Check the math.
 - **One-click sample company,** that removes only what it made, and works on sites without Confluence.
 
 ## What we learned
