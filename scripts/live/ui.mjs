@@ -10,7 +10,9 @@ import { join } from 'node:path';
 import { openCopy, BUILD_SITE } from '/Users/arvind/Documents/Hackathons/Codegeist 2026/codegeist-2026/tools/browser/profile.mjs';
 
 // PM_SITE=https://<other>.atlassian.net points the driver at another site with the app installed.
-const APP_URL = `${process.env.PM_SITE ?? BUILD_SITE}/jira/apps/37311162-e7c1-46d8-8efb-522b88da66f1/f7a2f881-4bc4-473f-803a-560c2a8e9bfc`;
+// PM_ENV=production opens the production install (the judge link installs production).
+const ENV_IDS = { development: 'f7a2f881-4bc4-473f-803a-560c2a8e9bfc', production: '58dcf1f0-7cd0-4901-a424-63622a998606' };
+const APP_URL = `${process.env.PM_SITE ?? BUILD_SITE}/jira/apps/37311162-e7c1-46d8-8efb-522b88da66f1/${ENV_IDS[process.env.PM_ENV ?? 'development']}`;
 const [outDir, stepsJson = '[]', scheme = 'light'] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
 const steps = JSON.parse(stepsJson);

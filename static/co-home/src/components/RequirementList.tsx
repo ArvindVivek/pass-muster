@@ -489,14 +489,17 @@ export interface RequirementListProps extends RowActions {
   busyId: string | null;
   notice: RowNotice | null;
   rechecking: boolean;
-  /** How many work items the last "Recheck Jira" found ready; null before the first recheck. */
-  recheckReady: number | null;
+  /** True once "Recheck Jira" has answered; the line then counts the rows ready to confirm. */
+  rechecked: boolean;
   recheckError: string | null;
   onRecheck: () => void;
 }
 
 export function RequirementList(props: RequirementListProps) {
-  const { rows, filter, onFilter, busyId, notice, rechecking, recheckReady, recheckError, onRecheck } = props;
+  const { rows, filter, onFilter, busyId, notice, rechecking, rechecked, recheckError, onRecheck } = props;
+  // Counted from the board, not the recheck answer: Jira's own update event often marks a closed
+  // work item ready before the button is pressed, and the line must match the Ready to confirm chip.
+  const readyCount = rows.filter((r) => r.readyToConfirm).length;
   const { onStatus, onConfirm, onUndo, onDismissNotice, onRetryCheck } = props;
 
   const groups = useMemo(() => {
@@ -561,10 +564,10 @@ export function RequirementList(props: RequirementListProps) {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.s150 }}>
           {recheckError ? (
             <span role="alert" style={{ fontSize: 14, color: color.danger }}>{recheckError}</span>
-          ) : recheckReady !== null ? (
+          ) : rechecked ? (
             <span role="status" style={{ display: 'inline-flex', alignItems: 'center', gap: space.s100, fontSize: 14, color: color.subtle }}>
-              <span>{recheckReady} ready to confirm</span>
-              {recheckReady > 0 && filter !== 'ready'
+              <span>{readyCount} ready to confirm</span>
+              {readyCount > 0 && filter !== 'ready'
                 ? <button type="button" style={linkButton} onClick={() => onFilter('ready')}>Show them</button>
                 : null}
             </span>

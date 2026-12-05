@@ -116,6 +116,20 @@ describe('BoardTab', () => {
     expect(screen.getByRole('button', { name: 'All 110' }).getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('[ours] after Recheck Jira the line counts the ready rows, even when Jira had already marked them', async () => {
+    // Live on a new site, Jira's update event marked SECFIX-2 and SECFIX-3 ready before the press,
+    // so recheck answered 0 newly marked while two rows were ready ("0 ready to confirm" was wrong).
+    setTransport(async (name, payload) => {
+      const res = (await mockTransport(name, payload)) as ApiResult<{ ready: number; board: BoardView }>;
+      return name === 'recheck' && res.ok ? { ...res, data: { ...res.data, ready: 0 } } : res;
+    });
+    render(<BoardTab go={vi.fn()} />);
+    await boardAt('84');
+    fireEvent.click(screen.getByRole('button', { name: 'Recheck Jira' }));
+    expect(await screen.findByText('2 ready to confirm', undefined, WAIT)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ready to confirm 2' })).toBeTruthy();
+  });
+
   it('[ours] the score card says where the 26 points went, in the engine\'s own numbers', async () => {
     const seeded = await seededBoard();
     render(<BoardTab go={vi.fn()} />);

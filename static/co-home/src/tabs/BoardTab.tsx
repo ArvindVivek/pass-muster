@@ -54,7 +54,7 @@ export function BoardTab({ go }: TabProps) {
   const [notice, setNotice] = useState<UndoNotice | null>(null);
   const [pending, setPending] = useState<PendingConfirm | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
-  const [recheck, setRecheck] = useState<{ busy: boolean; ready: number | null; error: string | null }>({ busy: false, ready: null, error: null });
+  const [recheck, setRecheck] = useState<{ busy: boolean; done: boolean; error: string | null }>({ busy: false, done: false, error: null });
   const [check, setCheck] = useState<JobState>(NO_JOB);
   const [seed, setSeed] = useState<JobState>(NO_JOB);
 
@@ -202,10 +202,12 @@ export function BoardTab({ go }: TabProps) {
       if (!alive.current) return;
       if (!res.ok) {
         console.error('[board] recheck failed', res.error);
-        setRecheck({ busy: false, ready: null, error: res.error.message });
+        setRecheck({ busy: false, done: false, error: res.error.message });
         return;
       }
-      setRecheck({ busy: false, ready: res.data.ready, error: null });
+      // res.data.ready counts only rows this press newly marked; Jira's own update event often marks
+      // them first, so the line counts the board's ready rows instead (RequirementList).
+      setRecheck({ busy: false, done: true, error: null });
       show(res.data.board, true);
     },
     startCheck: async (reqId?: string) => {
@@ -347,7 +349,7 @@ export function BoardTab({ go }: TabProps) {
           busyId={busyId}
           notice={notice}
           rechecking={recheck.busy}
-          recheckReady={recheck.ready}
+          rechecked={recheck.done}
           recheckError={recheck.error}
           onRecheck={onRecheck}
           onStatus={onStatus}
