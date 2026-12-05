@@ -4,9 +4,9 @@ import { color, space } from '../theme';
 const STEPS = [
   'Install, open Pass Muster, and click Load sample company.',
   'Mark any requirement Not met, and watch the working score and the plan reasons.',
-  'Close two linked work items (SECFIX-2 and SECFIX-3), confirm them, and see 94 with the plan still not allowed.',
-  'Press Check evidence and read the weak-evidence list.',
-  'Edit a good evidence page to be about something else, and check again.',
+  'In Jira, move SECFIX-2 and SECFIX-3 to Done. Press Recheck Jira, confirm both, and see 94 with the plan still not allowed.',
+  'Press Check evidence and read the weak-evidence list. A Met row with no evidence link counts as weak.',
+  'Edit a good evidence page, such as Incident response plan, to be about something else, and check again.',
   'Ask the Rovo agent "What happens if we drop multi-factor sign-in for staff?"',
   'Open Check the math.',
 ];

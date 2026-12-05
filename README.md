@@ -11,7 +11,7 @@ Built for Atlassian Codegeist 2026, in the Apps for Specialized Industries categ
 | Install link | `<INSTALL_LINK>` |
 | Demo video (under 4:30) | `<VIDEO_URL>` |
 | Sample data | Jira, then **Apps**, then **Pass Muster**, then **Setup**, then **Load sample company**. One click. **Remove sample data** deletes only what it made |
-| Judge guide (7 steps) | In the Setup tab, and in [docs/submission-form.md](docs/submission-form.md) |
+| Judge guide (7 steps) | [docs/judge-guide.md](docs/judge-guide.md), with the numbers you should see (checked on a brand-new site, Dec 5, 2026). A short copy is in the Setup tab. **Tick Confluence as well as Jira when you install** |
 | Outside MCP client steps | [MCP setup](#connect-an-outside-mcp-client) below. An admin must turn on outside MCP access first |
 | Standalone skill | [`skill/pass-muster/SKILL.md`](skill/pass-muster/SKILL.md) (MIT). It works with no app installed |
 | What is sent to Anthropic | Only when a person presses **Check evidence**, and only while AI is on: the requirement ID, short name and text, plus up to 6 KB of the linked page or work item text. Nothing else is sent, and the score, plan check and `what_if` never call AI. Setup has an **AI off** switch. With AI off, every feature works except the On topic / Partly / Off topic verdict |
@@ -19,8 +19,8 @@ Built for Atlassian Codegeist 2026, in the Apps for Specialized Industries categ
 | What it is not | Not a certification, not legal advice, and not for Atlassian Government Cloud (Forge SQL is not supported there) |
 
 ### Connect an outside MCP client
-1. A site admin opens Atlassian Administration, then Apps, then Sites, picks the site, then Connected apps, then Pass Muster, then App details, and turns on the MCP tools. Outside MCP access is off by default.
-2. In the MCP client, add the server `https://mcp.atlassian.com/forge/<APP_ID>` and sign in with OAuth when it asks.
+1. A site admin opens Atlassian Administration, picks the organization, then Apps, then Sites, picks the site, then Connected apps, then **View app details** on Pass Muster. Under **Tools**, "Expose tools to MCP-compatible apps" reads Disabled by default; click **Enable tools**.
+2. In the MCP client, add the server address shown in Pass Muster's Setup tab (**Connect an outside AI tool**, with a Copy button) and sign in with your Atlassian account when it asks.
 3. Ask the client: "Use Pass Muster's what_if: what happens if IA.L2-3.5.3 becomes partly met, for remote and admin users only?"
 
 ## Status

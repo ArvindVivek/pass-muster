@@ -117,15 +117,17 @@ Load the sample company with one click to try it all. Pass Muster is a working a
 Atlassian Forge, Jira, Confluence, Rovo agent, rovo:mcp (Atlassian MCP), Forge SQL, Forge KVS, Forge events and queues, Custom UI, React, Atlaskit, Atlassian design tokens, TypeScript, Node.js, Vite, Vitest, Anthropic Claude, Model Context Protocol
 
 ## Testing instructions for judges (judge guide)
-1. Install from `<INSTALL_LINK>`, open Jira, then **Apps**, then **Pass Muster**, then **Setup**, and click **Load sample company**.
-2. On **Board**, mark any requirement Not met, and watch the working score and the plan reasons. Use **Undo** to go back.
-3. In Jira, move SECFIX-2 and SECFIX-3 to Done. In Pass Muster, press **Recheck**, then confirm both. You will see 94, with the plan still not allowed.
-4. Press **Check evidence** and read the weak-evidence list.
-5. Edit a good evidence page (for example "Incident response plan") to be about something else, and check again.
-6. Open Rovo, choose the Pass Muster agent, and ask "What happens if we drop multi-factor sign-in for staff?"
-7. Open **Check the math**.
+The full guide, with the numbers you should see, is `docs/judge-guide.md` in the repository. Checked step by step on a brand-new site on Dec 5, 2026.
 
-Optional: to connect an outside MCP client, a site admin first turns on outside access (Atlassian Administration, then Apps, then Sites, then your site, then Connected apps, then Pass Muster, then App details). Then add `https://mcp.atlassian.com/forge/<APP_ID>` to the client and sign in.
+1. Install from `<INSTALL_LINK>`. **Tick Confluence as well as Jira.** Open Jira, then **Apps**, then **Pass Muster**, then **Setup**, and click **Load sample company**. The Board shows 84 of 110, and the fix plan answer is No.
+2. On **Board**, mark any requirement Not met, and watch the working score and the plan reasons. Use **Undo** to go back to 84.
+3. In Jira, move SECFIX-2 and SECFIX-3 to Done. In Pass Muster, press **Recheck Jira**, then **Confirm** each one. You will see 94, with the plan still not allowed (2 reasons).
+4. Press **Check evidence** and read the weak-evidence list. A Met row with no evidence link counts as weak, so the two rows you just confirmed add 10 points unless you pasted a link.
+5. Edit a good evidence page (for example "Incident response plan") to be about something else, and check again. Only the changed page is read again.
+6. Open Rovo, choose the Pass Muster agent, and ask "What happens if we drop multi-factor sign-in for staff?" Without Rovo, ask an outside AI tool instead (below).
+7. Open **Check the math**: 124 of 124 rule tests, and how often the evidence check catches off-topic evidence.
+
+Optional: to connect an outside MCP client, a site admin first turns on outside access: Atlassian Administration, pick your organization, then **Apps**, **Sites**, your site, **Connected apps**, **View app details** on Pass Muster, and under **Tools** click **Enable tools** ("Expose tools to MCP-compatible apps"). Then copy the address from **Connect an outside AI tool** on Setup into the client and sign in.
 
 **What is sent to Anthropic:** only when you press Check evidence, and only with AI on, the requirement text and up to 6 KB of each linked page. Turn AI off in Setup to send nothing.
 
