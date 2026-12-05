@@ -47,15 +47,17 @@ fixed rules, never from AI.
    count in the next step.
 4. **Check the evidence.** Under the score, click **Check evidence**. AI reads each evidence page
    against the requirement it is linked to (a few minutes for all 20 pages). The line then
-   reads **19 points rest on weak evidence** (9 if you pasted evidence links in step 3). Click
-   **Show**: a draft training policy, a risk assessment page that is about office moves, a
-   media item with no evidence, and the two rows you confirmed without a link. Every AI verdict
-   quotes the page, and Pass Muster checks that the quote is really on the page.
+   reads "N points rest on weak evidence". On our brand-new test site it read **21**; the
+   exact number can move by a point or two with the AI's reading of a page. Click **Show**:
+   you will see a draft training policy, a risk assessment page that is about office moves, a
+   media item with no evidence, and the two rows you confirmed without a link (5 points
+   each). Every AI verdict quotes the page, and Pass Muster checks that the quote is really
+   on the page.
 5. **Break a good page.** In Confluence, open the "Security evidence" space, edit **Incident
    response plan** to be about something else (we pasted a note about the holiday party), and
    publish. Back in Pass Muster, click **Check evidence** again. Only the changed page is read
-   again, and the count rises by 6 (to 25): IR.L2-3.6.2 and IR.L2-3.6.3 now say "Evidence is
-   off topic".
+   again, and the count rises by 6 (21 to 27 on our test site): IR.L2-3.6.2 and IR.L2-3.6.3
+   now say "Evidence is off topic".
 6. **Ask the Rovo agent.** In Rovo chat, pick the **Pass Muster** agent and ask "What happens if
    we drop multi-factor sign-in for staff?" It answers from the same rules as the Board, with
    the new score and the plan answer. *Without Rovo:* skip this step, or ask the same question

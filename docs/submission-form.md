@@ -59,7 +59,7 @@ Pass Muster computes a **working score** from the Jira work that closes each gap
 - **Weak evidence:**
   - Pass Muster flags done items whose evidence is missing, still a draft, or about something else.
   - The last flag is an optional AI check that must quote the page word for word, or its verdict is thrown out.
-  - The flags are summed as "9 points rest on weak evidence".
+  - The flags are summed into one line, such as "21 points rest on weak evidence", so the score never hides how much of it rests on weak proof.
 - **Check the math:**
   - Every rule as a tested function next to its section number.
   - The evidence check measured on a frozen, hashed set of 40 labeled pairs, beside two simple baselines.
